@@ -1,6 +1,6 @@
 # Đồ án 2: Can thiệp dựa trên attention cho VLM khi đọc trang tài liệu tiếng Việt
 
-Crop training-free theo attention (ViCrop, HAVC, và HAVC với bước chẩn đoán head bằng chữ tiếng Việt có dấu), so với LoRA nhắm vào các head đã chẩn đoán. Đánh giá theo thiết kế 2 × 2: ngôn ngữ (Anh / Việt) × loại ảnh (ảnh cảnh / tài liệu dày chữ), ở chế độ trang đúng.
+Crop training-free theo attention (ViCrop, HAVC, và HAVC với bước chẩn đoán head bằng chữ tiếng Việt có dấu), so với LoRA trên các layer chứa head đã chẩn đoán. Đánh giá theo thiết kế 2 × 2: ngôn ngữ (Anh / Việt) × loại ảnh (ảnh cảnh / tài liệu dày chữ), ở chế độ trang đúng.
 
 Giai đoạn 1 của khóa luận tốt nghiệp. Truy xuất trên tài liệu nhiều trang (OCR+LLM, RAG văn bản, Multimodal RAG) và agent để dành cho khóa luận (đổi ngày 15/11/2026).
 
@@ -23,7 +23,7 @@ src/
   vlm/          # Chạy VLM: Qwen2.5-VL-3B, Vintern-1B; prompt dùng chung
   crop/         # Can thiệp crop theo attention: ViCrop (C3), HAVC (C4, C5), crop ngẫu nhiên (R)
   diagnosis/    # Sinh ảnh chẩn đoán, chọn head (K, ngưỡng, entropy, gradient)
-  lora/         # LoRA nhắm head (C6) và LoRA toàn bộ (C7)
+  lora/         # LoRA trên layer chọn theo chẩn đoán (C6) và trên mọi layer attention (C7)
   eval/         # EM, F1, LLM-judge, IoU, McNemar, paired bootstrap, Holm
   ocr/          # OCR tiếng Việt (dùng cho gán nhãn; nhánh A thuộc khóa luận)
   retrieval/    # Retriever (thuộc khóa luận)
@@ -53,7 +53,7 @@ Tất cả nhánh chạy trên cùng tập test, cùng câu hỏi, cùng prompt 
 | C4 | HAVC (head chọn bằng chữ tiếng Anh) | `src/crop/`, `src/diagnosis/` | `results/C4_havc_en/` |
 | C5 | HAVC với chẩn đoán tiếng Việt có dấu | `src/crop/`, `src/diagnosis/` | `results/C5_havc_vi/` |
 | R | Crop ngẫu nhiên cùng kích thước với C5 | `src/crop/` | `results/R_random_crop/` |
-| C6 | LoRA nhắm các head đã chẩn đoán | `src/lora/` | `results/C6_lora_heads/` |
-| C7 | LoRA toàn bộ attention (đối chứng C6) | `src/lora/` | `results/C7_lora_full/` |
+| C6 | LoRA trên 12 layer chứa head đã chẩn đoán | `src/lora/` | `results/C6_lora_heads/` |
+| C7 | LoRA trên mọi layer attention (đối chứng C6) | `src/lora/` | `results/C7_lora_full/` |
 
 So sánh chính khai báo trước: C5 vs C4. Thư mục `results/A_*`, `B_*`, `C1_*`, `C2_*` giữ lại cho phần truy xuất ở khóa luận.

@@ -1,10 +1,10 @@
 # ĐỀ XUẤT SCOPE ĐỒ ÁN 2
 
-**Tên đề tài đề xuất:** Can thiệp dựa trên attention cho Vision-Language Model khi đọc trang tài liệu tiếng Việt: crop training-free theo head chẩn đoán bằng chữ có dấu và LoRA nhắm vào các head đó
+**Tên đề tài đề xuất:** Can thiệp dựa trên attention cho Vision-Language Model khi đọc trang tài liệu tiếng Việt: crop training-free theo head chẩn đoán bằng chữ có dấu và LoRA trên các layer chọn theo chẩn đoán
 
 *Tên cũ (đến 14/11/2026): Can thiệp training-free dựa trên attention cho Vision-Language Model trong hỏi đáp tài liệu tiếng Việt: so sánh với OCR+LLM và các pipeline Multimodal RAG*
 
-**Vai trò:** Giai đoạn 1 của khóa luận tốt nghiệp. ĐA2 tập trung vào bài toán hẹp và sâu: VLM đọc chi tiết nhỏ và dấu thanh trên **một trang**. Gồm can thiệp training-free (crop theo attention) và LoRA nhắm vào các head đã chẩn đoán. Truy xuất trên tài liệu nhiều trang (OCR+LLM, RAG văn bản, Multimodal RAG) và agent để dành cho khóa luận.
+**Vai trò:** Giai đoạn 1 của khóa luận tốt nghiệp. ĐA2 tập trung vào bài toán hẹp và sâu: VLM đọc chi tiết nhỏ và dấu thanh trên **một trang**. Gồm can thiệp training-free (crop theo attention) và LoRA trên các layer chứa head đã chẩn đoán. Truy xuất trên tài liệu nhiều trang (OCR+LLM, RAG văn bản, Multimodal RAG) và agent để dành cho khóa luận.
 
 **Thời lượng:** 1 học kỳ (~14 tuần)
 
@@ -19,6 +19,12 @@
   - thêm baseline theo bậc;
   - bỏ bước khôi phục dấu, chỉ chấm thêm điểm khi bỏ dấu;
   - đưa LoRA (C6, C7) vào ĐA2, train trên dữ liệu tiếng Việt công khai có người viết hoặc người duyệt.
+- 19/11/2026, trước khi có kết quả dev của bất kỳ nhánh can thiệp hay LoRA nào:
+  - C6 đổi tên thành "LoRA trên các layer chọn theo chẩn đoán". Lý do: head chọn bằng tiếng Anh (35 head) và tiếng Việt (44 head) phủ đúng cùng 12 layer, nên C6 gắn theo layer không phân biệt được hai cách chọn head. RQ4 viết lại tương ứng (mục 4);
+  - bỏ biến thể che gradient theo head và không thêm C6-R (layer ngẫu nhiên). Lượt GPU đó dành để bảo đảm C6, C7 train xong và đánh giá đủ (mục 6);
+  - C6 vs C5 trong nhóm so sánh phụ thay bằng C6 vs B0 và C7 vs B0;
+  - thêm bước chấm mù kiểm judge (mục 6.1) và ba phân tích bổ sung không kiểm định (mục 9);
+  - chạy thử C7 song song với các nhánh crop ở tuần 6–7 (mục 11).
 
 ---
 
@@ -33,17 +39,17 @@ Một hướng sửa không cần huấn luyện là **crop theo attention**: d�
 **Khoảng trống (theo khảo sát hiện tại):**
 1. ViCrop và HAVC được đánh giá chủ yếu trên ảnh cảnh có ít chữ, bằng tiếng Anh, với model độ phân giải thấp (LLaVA-1.5, InstructBLIP). HAVC không có bộ tài liệu nào; ViCrop chỉ có DocVQA, mức tăng nhỏ. Chưa rõ các phương pháp này có còn tác dụng trên trang tài liệu dày chữ và trên tiếng Việt hay không.
 2. HAVC chẩn đoán head bằng chữ Latin không dấu (Synthdog). Chưa ai kiểm tra liệu head chọn theo chữ tiếng Anh có định vị tốt chữ **tiếng Việt có dấu** hay không.
-3. Chưa có so sánh giữa can thiệp training-free theo head và **fine-tune nhắm đúng các head đó** (LoRA), nhất là khi không có dữ liệu train cùng miền cho tiếng Việt.
+3. Chưa rõ **fine-tune nhẹ (LoRA) trên các layer chứa các head đó** có chuyển được từ dữ liệu tiếng Việt giàu chữ khác miền sang trang tài liệu hay không, khi không có dữ liệu train cùng miền.
 
 ## 2. Phát biểu bài toán
 
 Cho một ảnh trang (hoặc ảnh có chữ) và câu hỏi q, VLM sinh câu trả lời a bằng cách đọc chữ trên ảnh. Trang đưa vào là trang chứa đáp án (chế độ "trang đúng"), không có bước truy xuất. ĐA2 nghiên cứu:
 - **can thiệp training-free vào cách VLM nhìn ảnh** (crop theo attention của các head được chọn) có cải thiện câu trả lời không, và cách chọn head theo ngôn ngữ đích có quan trọng không;
-- **fine-tune nhẹ nhắm vào chính các head đó** (LoRA) có hơn can thiệp training-free không.
+- **fine-tune nhẹ (LoRA) trên các layer chứa các head đó** chuyển sang trang tài liệu tới đâu, và đánh đổi gì so với LoRA trên mọi layer attention.
 
 ## 3. Mục tiêu
 
-**Mục tiêu tổng quát:** Đánh giá có kiểm soát các can thiệp dựa trên attention cho VLM khi đọc ảnh có chữ, theo hai yếu tố ngôn ngữ (Anh / Việt) và loại ảnh (ảnh cảnh / tài liệu dày chữ). Đề xuất và kiểm chứng (i) bước chẩn đoán head bằng chữ tiếng Việt có dấu cho crop training-free, (ii) LoRA nhắm vào các head đã chẩn đoán.
+**Mục tiêu tổng quát:** Đánh giá có kiểm soát các can thiệp dựa trên attention cho VLM khi đọc ảnh có chữ, theo hai yếu tố ngôn ngữ (Anh / Việt) và loại ảnh (ảnh cảnh / tài liệu dày chữ). Đề xuất và kiểm chứng (i) bước chẩn đoán head bằng chữ tiếng Việt có dấu cho crop training-free, (ii) LoRA trên các layer chọn theo chẩn đoán, so với LoRA trên mọi layer attention.
 
 **Mục tiêu cụ thể:**
 - Xây dựng dataset hỏi đáp tài liệu tiếng Việt có dev và test chia theo tài liệu, có bbox vùng đáp án và nhãn loại câu hỏi.
@@ -51,7 +57,7 @@ Cho một ảnh trang (hoặc ảnh có chữ) và câu hỏi q, VLM sinh câu t
 - Chạy baseline theo bậc: model gốc → tiền xử lý → can thiệp.
 - Chẩn đoán head/layer của VLM: head nào định vị đúng vùng chữ tiếng Việt, so với head chọn theo chữ tiếng Anh (đã làm).
 - Triển khai ViCrop (C3), HAVC tái hiện (C4), HAVC với chẩn đoán tiếng Việt (C5), crop ngẫu nhiên (đối chứng).
-- Triển khai LoRA nhắm head (C6) và LoRA toàn bộ (C7).
+- Triển khai LoRA trên các layer chọn theo chẩn đoán (C6) và LoRA trên mọi layer attention (C7).
 - Phân tích kết quả theo loại câu hỏi (chi tiết nhỏ / dấu thanh / bảng / văn bản thường), có kiểm định thống kê.
 
 ## 4. Câu hỏi nghiên cứu
@@ -59,11 +65,11 @@ Cho một ảnh trang (hoặc ảnh có chữ) và câu hỏi q, VLM sinh câu t
 - **RQ1:** Mức cải thiện của crop theo attention (ViCrop, HAVC) so với model gốc thay đổi thế nào khi đổi **loại ảnh** (ảnh cảnh / tài liệu dày chữ) và **ngôn ngữ** (Anh / Việt)?
 - **RQ2:** Trên tài liệu tiếng Việt, crop training-free có cải thiện VLM không, đặc biệt ở câu hỏi cần đọc chi tiết nhỏ / dấu thanh?
 - **RQ3 (đóng góp chính):** Chọn head bằng tác vụ chẩn đoán **tiếng Việt có dấu** có cho crop tốt hơn chọn head bằng chữ tiếng Anh như HAVC gốc không?
-- **RQ4:** LoRA chỉ gắn vào các head đã chẩn đoán, train trên dữ liệu VQA tiếng Việt giàu chữ nhưng không phải tài liệu, có chuyển được sang tài liệu tiếng Việt không? Nó có hơn LoRA toàn bộ và hơn crop training-free C5 không?
+- **RQ4:** LoRA trên các layer chọn theo chẩn đoán, train trên dữ liệu VQA tiếng Việt giàu chữ nhưng không phải tài liệu, chuyển được sang trang tài liệu tiếng Việt đến mức nào, và đánh đổi gì về độ chính xác và chi phí so với LoRA trên toàn bộ layer attention? *(Viết lại 19/11/2026; bản trước hỏi về LoRA "chỉ gắn vào các head đã chẩn đoán" và so với C5.)*
 
 **Giả thuyết cho RQ3:** dấu thanh là chi tiết nhỏ, nằm trên/dưới ký tự; head định vị tốt chữ Latin không dấu chưa chắc khoanh đủ vùng dấu. Kết quả âm (không khác biệt) vẫn được báo cáo như một phát hiện. Kết quả chẩn đoán đã có: head chọn bằng tiếng Việt định vị chữ tiếng Việt tốt hơn head chọn bằng tiếng Anh khoảng 2 điểm %, rõ hơn ở chữ có dấu (báo cáo tuần 4). Câu hỏi còn mở là chênh lệch này có chuyển thành chênh lệch về câu trả lời không.
 
-**Giả thuyết cho RQ4:** LoRA nhắm head ít tham số hơn nhiều so với LoRA toàn bộ nên ít bị quá khớp khi dữ liệu nhỏ và khác miền. Kết quả âm (không chuyển được sang tài liệu, hoặc thua C5) vẫn được báo cáo.
+**Giả thuyết cho RQ4:** LoRA trên 12 layer chọn theo chẩn đoán có khoảng 1/3 số tham số của LoRA trên 36 layer, nên ít bị quá khớp khi dữ liệu nhỏ và khác miền, và có thể đạt gần C7 với chi phí thấp hơn. Thiết kế không trả lời được câu "chọn layer theo chẩn đoán có hơn chọn layer ngẫu nhiên không" (không có đối chứng C6-R cùng số tham số); báo cáo không kết luận về điều đó. Kết quả âm (không chuyển được sang tài liệu, hoặc C6 kém rõ so với C7) vẫn được báo cáo.
 
 ## 5. Phạm vi
 
@@ -91,15 +97,15 @@ Tất cả nhánh chạy trên **cùng tập test, cùng câu hỏi, cùng promp
 | **C5** | Qwen2.5-VL-3B + **HAVC với chẩn đoán tiếng Việt có dấu** | **Đề xuất của ĐA2** |
 | **R** | Qwen2.5-VL-3B + crop ngẫu nhiên cùng kích thước với C5 | Đối chứng: lợi ích có đến từ vị trí crop không |
 | **O** | Qwen2.5-VL-3B + crop theo `evidence_bbox` chuẩn, cùng kích thước và cách đưa ảnh với C5 (chỉ VisR-Bench tiếng Việt) | Trần trên của crop; chỉ để phân tích (mục 6.1) |
-| **C6** | Qwen2.5-VL-3B + **LoRA nhắm head**: chỉ gắn vào phép chiếu attention của các layer chứa head đã chẩn đoán ở C5 (biến thể chặt: chặn cập nhật ngoài các head đã chọn) | Đề xuất của ĐA2 (fine-tune) |
-| **C7** | Qwen2.5-VL-3B + **LoRA toàn bộ**: mọi layer attention, cùng dữ liệu và cùng số bước với C6 | Đối chứng cho C6 |
+| **C6** | Qwen2.5-VL-3B + **LoRA trên các layer chọn theo chẩn đoán**: chỉ gắn vào phép chiếu attention của 12 layer chứa head đã chẩn đoán | Đề xuất của ĐA2 (fine-tune) |
+| **C7** | Qwen2.5-VL-3B + **LoRA trên mọi layer attention** (36 layer), cùng dữ liệu và cùng số bước với C6 | Mốc fine-tune chuẩn; đối chứng cho C6 |
 
 - **So sánh chính (khai báo trước):** C5 vs C4, trên tài liệu tiếng Việt.
 - **So sánh phụ (hiệu chỉnh Holm):**
   - C3/C4/C5 vs B0 và vs B1;
   - C5 vs R;
-  - C6 vs C7;
-  - C6 vs C5;
+  - C6 vs B0 và C7 vs B0 (lợi ích của fine-tune, cùng thiết lập suy luận);
+  - C6 vs C7 (độ chính xác; số tham số và chi phí báo cáo kèm);
   - mức chênh của từng can thiệp giữa 4 ô của thiết kế 2 × 2.
 - Mọi siêu tham số (của crop và của LoRA) chọn trên **dev**, không chọn trên test.
 - Mỗi nhánh chọn **một cấu hình chung cho cả 4 bộ** trên dev gộp (khoảng 1.150 câu), không chọn riêng từng bộ: 300 câu dev mỗi bộ vẫn quá ít để phân biệt các cấu hình chênh nhau vài điểm, và thiết kế 2 × 2 so mức chênh của *cùng một* can thiệp giữa các ô (chốt 18/11/2026).
@@ -110,8 +116,11 @@ Tất cả nhánh chạy trên **cùng tập test, cùng câu hỏi, cùng promp
 - C5: ảnh chữ tiếng Việt có dấu, cùng số lượng và cùng font/cỡ chữ với C4, để **chỉ thay đổi một biến là ngôn ngữ**.
 
 **Phạm vi gắn LoRA của C6 và C7:** cả hai chỉ gắn vào các phép chiếu attention (`q_proj`, `k_proj`, `v_proj`, `o_proj`) của phần LLM. Vision tower, merger và MLP không gắn ở cả hai nhánh, để C6 và C7 chỉ khác nhau ở chỗ gắn.
-- C6: chỉ các layer có head đã chẩn đoán ở C5. Biến thể chặt che gradient ngoài các head đã chọn. Qwen2.5-VL-3B dùng GQA (16 query head, 2 KV head mỗi layer), nên ở `k_proj`/`v_proj` một KV head dùng chung cho 8 query head; biến thể chặt chỉ che được hoàn toàn ở `q_proj` và `o_proj`, phải ghi rõ trong báo cáo.
-- C7: cả 36 layer của LLM. Chữ "toàn bộ" nghĩa là toàn bộ layer attention, không phải toàn bộ model.
+- C6: 12 layer chứa head đã chẩn đoán: 5, 7, 20, 22, 25, 26, 27, 28, 29, 30, 31, 32 (`results/C5_havc_vi/expert_heads_config.json`). Bộ head chọn bằng tiếng Anh (`results/C4_havc_en/`) phủ đúng cùng 12 layer, nên C6 không phụ thuộc ngôn ngữ chẩn đoán và không dùng để kiểm RQ3.
+- C7: cả 36 layer của LLM. "Mọi layer attention" không có nghĩa là toàn bộ model.
+- **Không làm trong ĐA2 (chốt 19/11/2026):**
+  - Biến thể che gradient theo head: Qwen2.5-VL-3B dùng GQA (16 query head, 2 KV head mỗi layer), nên chỉ che được hoàn toàn ở `q_proj`/`o_proj`, tốn công mà vẫn không sạch.
+  - Đối chứng C6-R (12 layer ngẫu nhiên, cùng số tham số): cần thêm một lượt train. Ưu tiên bảo đảm C6, C7 train xong, nạp lại được adapter và đánh giá đủ.
 
 ### 6.1. Trần trên và quy tắc mở rộng (khai báo trước, 17/11/2026)
 
@@ -134,6 +143,14 @@ Mục này được ghi trước khi có kết quả dev của bất kỳ nhánh
 - Judge đối chứng: Gemma 4 12B-it, GGUF QAT `q4_0` của Google (`google/gemma-4-12B-it-qat-q4_0-gguf`), khác họ; chấm 50 câu mẫu để báo cáo κ giữa hai judge và kiểm thiên vị của judge Qwen.
 - Quy tắc chọn: Qwen3.8-27B là judge chính nếu chấm ≤ 2 giây/câu trên 50 câu mẫu; chậm hơn thì đổi vai cho Gemma 4 12B. Judge được chọn vẫn phải đạt κ ≥ 0,6. Không chọn judge theo κ.
 - Mốc so sánh báo cáo kèm: luật "câu trả lời chứa đáp án chuẩn" (κ = 0,72 với nhãn người trên 50 câu mẫu). Judge LLM không vượt mốc này thì ghi rõ trong báo cáo.
+- **Kết quả (19/11/2026):** Qwen3.8-27B chấm 1,94 s/câu, nên làm judge chính. κ với nhãn người = 0,92 (đồng thuận 96%), vượt ngưỡng 0,6 và vượt mốc luật "chứa đáp án" (0,72). Gemma 4 12B đạt κ 0,88; κ giữa hai judge 0,96. Người không sửa đề xuất nào của Codex trên 50 câu (κ người – Codex = 1,0), nên κ judge – Codex trùng κ judge – người. Llama.cpp commit `b5dbca1`. Chi tiết: `results/judge/judge_selection.json`. Judge cho qua một số lỗi dấu của model nhưng không nhất quán (`results/B0_base/README.md`), nên phần lỗi do dấu vẫn đo bằng F1 có dấu / bỏ dấu.
+- **Chấm mù kiểm judge trên nhánh can thiệp (chốt 19/11/2026, làm trên dev trước khi chốt test):**
+  - Lý do: κ = 0,92 chỉ đo trên câu trả lời của B0, còn so sánh chính được quyết định ở các câu mà C4 và C5 cho kết quả khác nhau.
+  - Mẫu, lấy theo seed cố định:
+    - (a) mọi cặp câu C4/C5 trong nhóm `short` của VisR dev mà judge chấm đảo đúng/sai (tối đa 40 cặp);
+    - (b) 30 câu ngẫu nhiên trong nhóm judge chấm hai nhánh giống nhau.
+  - Cách chấm: người chấm thấy câu hỏi, đáp án chuẩn và dự đoán, nhưng không biết dự đoán thuộc nhánh nào, không thấy nhãn judge, thứ tự câu xáo.
+  - Báo cáo: tỉ lệ đồng ý với judge ở (a) và (b); với (a), chiều của C5 − C4 theo người và theo judge có trùng nhau không. Không đổi judge hay prompt judge dựa trên kết quả này; nếu lệch nhiều thì ghi vào báo cáo như một giới hạn.
 - Đã loại: Granite 4.2 8B (tiếng Việt không có trong danh sách ngôn ngữ đã kiểm thử), UniRRM-14B (reward model tự sinh tiêu chí và chấm thang 1–5, sinh hàng nghìn token mỗi câu, không hợp chấm đúng/sai theo đáp án).
 
 **Ngưỡng: Y = 8 điểm %, X = 4 điểm %.**
@@ -186,7 +203,7 @@ Mục này được ghi trước khi có kết quả dev của bất kỳ nhánh
 | MTVQA tiếng Việt | tập train (4.011 câu) | Người bản ngữ gán |
 
 - Ô ảnh cảnh tiếng Việt (ViTextVQA) gần miền train của C6/C7; ô tài liệu tiếng Việt là chuyển miền. Phân tích RQ4 dựa trên sự khác biệt này.
-- Đang xin thêm dữ liệu cùng miền: phần tiếng Việt của SEA-Vision, Viet-Doc-VQA-II (kiểm 100 mẫu trước khi dùng). Chi tiết ở [Nguon_du_lieu_tieng_Viet.md](Nguon_du_lieu_tieng_Viet.md).
+- Dữ liệu cùng miền: SEA-Vision đã công bố và đã kiểm (19/11/2026). Không dùng: đáp án tiếng Việt là bản dịch ngược, không chép nguyên văn từ ảnh, và không có câu hỏi trên trang tài liệu. Viet-Doc-VQA-II vẫn chờ (kiểm 100 mẫu trước khi dùng). Chi tiết ở [Nguon_du_lieu_tieng_Viet.md](Nguon_du_lieu_tieng_Viet.md).
 
 ### 7.3. Ảnh chẩn đoán head
 
@@ -269,7 +286,23 @@ Giới hạn cần nêu trong báo cáo:
 - Ít tài liệu và lệch: 19 tài liệu, 5 tài liệu lớn nhất chiếm 64% số câu. Khoảng tin cậy báo cáo thêm bằng bootstrap theo tài liệu (`src/eval/stats.py`); báo cáo cả kết quả khi bỏ từng tài liệu lớn (leave-one-document-out) cho so sánh chính.
 - Nhóm có dưới 30 câu ở test chỉ báo cáo mô tả, không kiểm định riêng.
 
+**Phân tích bổ sung (chốt 19/11/2026; chỉ báo cáo mô tả kèm khoảng tin cậy, không đưa vào nhóm kiểm định Holm):**
+
+1. **Độ trùng head và cửa sổ crop giữa C4 và C5.**
+   - HAVC chọn tối đa 8 head **cho từng câu** từ 35 (C4) hoặc 44 (C5) head ứng viên: lọc entropy rồi chấm lại bằng gradient (`src/crop/havc.py`, `guidance_map`). Tập head thực tế vì vậy có thể khác nhau giữa hai nhánh ở từng câu.
+   - Trên lượt dev đã phải chạy, ghi `top_heads`, `weights` và cửa sổ crop từng câu. Báo cáo Jaccard của tập head, IoU giữa hai cửa sổ crop, và tỉ lệ câu có cửa sổ gần như trùng (IoU ≥ 0,9).
+   - Dùng để giải thích độ lớn của C5 − C4.
+2. **Fine-tune và crop có bổ sung cho nhau không** (VisR dev và test, nhóm `short`).
+   - B0 và C7, mỗi model đọc (i) ảnh nguyên và (ii) ảnh nguyên kèm cùng một cửa sổ crop C5. Cửa sổ do model gốc sinh ra, dùng chung cho cả hai model.
+   - Đại lượng báo cáo: (C7 có crop − C7 không crop) − (B0 có crop − B0 không crop), khoảng tin cậy bằng paired bootstrap theo câu.
+   - Chỉ cần checkpoint C7 và các cửa sổ crop đã có, không train thêm.
+3. **Cặp ảnh chỉ khác dấu.**
+   - Ảnh tổng hợp ghép cặp: giữ nguyên font, cỡ chữ, bố cục và câu hỏi, chỉ đổi dấu ở từ đích (ví dụ *mã / mạ*).
+   - Đo tỉ lệ model chép đúng **cả hai** ảnh của cặp, ở vài mức thu nhỏ, cho B0, C4, C5.
+   - Dùng bộ sinh ảnh chẩn đoán, nhưng chữ và font khác với ảnh đã dùng để chọn head. Số cặp, danh sách mức thu nhỏ và câu hỏi chốt trước khi chạy.
+
 **Kiểm định thống kê:**
+- Các quyết định thiết kế dựa trên dev được ghi rõ là đến từ dev. Cấu hình, giả thuyết, chỉ số và nhóm so sánh khóa ở tuần 10, trước khi mở test.
 - So sánh ghép cặp giữa các nhánh trên cùng câu hỏi bằng **McNemar** (đúng/sai) và **paired bootstrap** (F1, LLM-judge), báo cáo khoảng tin cậy 95%.
 - So sánh chính (C5 vs C4) khai báo trước; các so sánh phụ hiệu chỉnh **Holm**.
 - Ước lượng (power 80%, α = 0,05): với 10–20% câu đổi kết quả giữa hai cấu hình, 387 câu `short` ở test VisR phát hiện được chênh lệch khoảng 4,5–6,4 điểm %; 500 câu test mỗi bộ công khai khoảng 4,0–5,6 điểm %.
@@ -278,8 +311,8 @@ Giới hạn cần nêu trong báo cáo:
 
 1. **Phương pháp:** biến thể HAVC với tác vụ chẩn đoán head theo ngôn ngữ đích (tiếng Việt có dấu), kèm so sánh có kiểm soát với ViCrop và HAVC gốc (RQ2, RQ3).
 2. **Phân tích:** crop theo attention còn tác dụng tới đâu khi đổi loại ảnh và ngôn ngữ (RQ1); head/layer nào của VLM định vị chữ tiếng Việt, khác gì so với chữ tiếng Anh.
-3. **So sánh training-free với fine-tune nhắm head** khi không có dữ liệu train cùng miền (RQ4).
-4. **Tài nguyên:** dataset dev/test tài liệu tiếng Việt có bbox và nhãn loại câu hỏi; bộ ảnh chẩn đoán tiếng Việt; code tái hiện HAVC; code LoRA nhắm head.
+3. **Khả năng chuyển miền của LoRA trên các layer chọn theo chẩn đoán**, so với LoRA trên mọi layer attention, về độ chính xác và chi phí, khi không có dữ liệu train cùng miền (RQ4); thêm phân tích fine-tune và crop có bổ sung cho nhau không.
+4. **Tài nguyên:** dataset dev/test tài liệu tiếng Việt có bbox và nhãn loại câu hỏi; bộ ảnh chẩn đoán tiếng Việt; code tái hiện HAVC; code LoRA và hai adapter đã train.
 
 ## 11. Kế hoạch thực hiện (14 tuần)
 
@@ -287,8 +320,8 @@ Giới hạn cần nêu trong báo cáo:
 |---|---|---|
 | 1–4 (đã xong) | Đọc tài liệu; pilot ViCrop; xây quy trình gán nhãn, duyệt vòng 1; quét C3 trên dev cũ; chẩn đoán head EN/VI | Báo cáo tuần 1–4 |
 | 5–6 (đang làm) | Duyệt xong vòng 2, chia dev/test, gán `question_type`; script kiểm định thống kê; tải và lấy mẫu TextVQA, DocVQA, ViTextVQA; chạy B0 trên 4 bộ (dev) | Dataset v2; bảng B0 |
-| 6–7 | B1; C3, C4, C5, R trên dev 4 bộ; O (crop theo bbox chuẩn) trên dev VisR-Bench; đo VRAM/thời gian của HAVC; áp quy tắc mở rộng mục 6.1 | Kết quả RQ1–RQ3 trên dev; `extension_decision.json` |
-| 7–9 | Chuẩn bị dữ liệu train; chạy thử QLoRA (VRAM, thời gian); train C6, C7; chọn siêu tham số trên dev; C8 nếu quy tắc 6.1 kích hoạt | C6, C7 (và C8 nếu có) chạy được trên dev |
+| 6–7 | B1; C3, C4, C5, R trên dev 4 bộ; O (crop theo bbox chuẩn) trên dev VisR-Bench; đo VRAM/thời gian của HAVC; áp quy tắc mở rộng mục 6.1. Song song: chạy thử C7 QLoRA trên tập nhỏ (VRAM, thời gian, lưu/nạp adapter, sinh đáp án); chốt danh sách mẫu train chung cho C6/C7 | Kết quả RQ1–RQ3 trên dev; `extension_decision.json`; pipeline LoRA chạy trọn |
+| 7–9 | Train C7, rồi C6 cùng dữ liệu và số bước; chọn siêu tham số trên dev; chấm mù kiểm judge (mục 6.1); C8 nếu quy tắc 6.1 kích hoạt | C6, C7 (và C8 nếu có) chạy được trên dev |
 | 10 | Chốt toàn bộ cấu hình và ghi lại (khai báo trước khi chạy test) | Cấu hình cuối |
 | 11 | Chạy **một lần** tất cả nhánh trên test 4 bộ | Bảng kết quả |
 | 12 | Kiểm định thống kê, phân tích lỗi theo loại câu hỏi, phân tích head | Phân tích |
@@ -309,7 +342,9 @@ Giới hạn cần nêu trong báo cáo:
 | Chẩn đoán head EN/VI (C4, C5) | Xong, chạy lại với vision tower fp32 (17/11/2026). Danh sách expert head **trùng hoàn toàn** với lượt fp16 (EN 35/35, VI 44/44, cùng thứ tự top-8); tỉ lệ đọc đúng token VI tăng nhẹ 99,17% → 99,46%, EN giữ 99,68%. Chi phí: 1,24–1,26 s/ảnh (gấp khoảng 2 lần fp16), VRAM đỉnh 6,66 GB. Code inference HAVC đã có |
 | Dữ liệu train C6/C7 | Đã tải ViInfographicVQA; đã soạn thư xin dữ liệu ([Thu_xin_du_lieu.md](Thu_xin_du_lieu.md)) |
 
-Việc tiếp theo: chạy judge cục bộ (`notebooks/judge_local.ipynb`): chấm 50 câu mẫu, đo κ, chấm B0 dev → B1, C3–C5, R, O trên dev.
+| LLM-judge cục bộ | Xong (19/11/2026): Qwen3.8-27B, κ = 0,92 trên 50 câu; đã chấm B0 cả 4 bộ dev. Judge đúng: TextVQA 75,3, DocVQA 87,7, ViTextVQA 66,7, VisR `short` 58,3 (`results/B0_base/README.md`) |
+
+Việc tiếp theo: B1, C3–C5, R, O trên dev, chấm bằng judge đã chọn.
 
 ## 12. Rủi ro và phương án dự phòng
 
@@ -319,7 +354,7 @@ Việc tiếp theo: chạy judge cục bộ (`notebooks/judge_local.ipynb`): ch�
 | Tự cài HAVC sai khác paper | C4 không tái hiện được | Kiểm tra trên TextVQA một tập nhỏ, so với số trong paper; báo cáo rõ sai khác |
 | Can thiệp không cải thiện trên tiếng Việt | RQ2/RQ3 cho kết quả âm | Vẫn báo cáo được; nhánh O (crop theo bbox chuẩn) tách lỗi định vị khỏi lỗi đọc; thiết kế 2 × 2 và phân tích cơ chế (entropy, số head qua lọc) giải thích nguyên nhân; nhánh thêm C8 chỉ theo quy tắc khai báo trước ở mục 6.1 |
 | QLoRA vượt VRAM hoặc quá chậm trên T4 | Không chạy được C6/C7 | Giảm `max_pixels`, rank, độ dài chuỗi; gradient checkpointing; giảm số mẫu train; dùng Vintern-1B nếu Qwen 3B không vừa (ghi rõ) |
-| Dữ liệu train lệch miền | LoRA không chuyển được sang tài liệu | Là một kết quả của RQ4, vẫn báo cáo; xin thêm dữ liệu cùng miền (SEA-Vision, Viet-Doc-VQA-II) |
+| Dữ liệu train lệch miền | LoRA không chuyển được sang tài liệu | Là một kết quả của RQ4, vẫn báo cáo; xin thêm dữ liệu cùng miền (Viet-Doc-VQA-II; SEA-Vision đã kiểm, không dùng được) |
 | Hết hạn mức Kaggle | Chậm tiến độ | Đo trước thời gian mỗi lượt; ưu tiên C5, C4, C6, C7; giảm số cấu hình dò |
 | Annotation chậm | Không đủ câu test | Ưu tiên test hơn dev; giữ đủ nhóm chi tiết nhỏ; nếu dưới 300 câu thì báo cáo là kết quả khảo sát, không kết luận mạnh |
 | LLM-judge thiếu ổn định | Đánh giá kém tin cậy | Đáp án chuẩn do người duyệt; đo κ với người; báo cáo kèm EM/F1 |
@@ -327,7 +362,7 @@ Việc tiếp theo: chạy judge cục bộ (`notebooks/judge_local.ipynb`): ch�
 ## 13. Kết quả đầu ra
 
 - Dataset dev/test tài liệu tiếng Việt có bbox và nhãn loại câu hỏi; bộ ảnh chẩn đoán head tiếng Việt.
-- Code các nhánh B0, B1, C3–C7 và R; code tái hiện HAVC; code LoRA nhắm head; script đánh giá và kiểm định thống kê.
+- Code các nhánh B0, B1, C3–C7 và R; code tái hiện HAVC; code LoRA (C6, C7); script đánh giá và kiểm định thống kê.
 - Bảng kết quả 2 × 2, phân tích theo loại câu hỏi, phân tích head/layer, case study crop đúng/sai.
 - Báo cáo ĐA2.
 

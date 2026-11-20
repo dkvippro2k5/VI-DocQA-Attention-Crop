@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Đồ án 2: can thiệp dựa trên attention cho VLM khi đọc một trang tài liệu tiếng Việt. Gồm crop training-free (ViCrop, HAVC, HAVC chẩn đoán bằng chữ có dấu) và LoRA nhắm vào các head đã chẩn đoán, đánh giá theo thiết kế 2 × 2 (Anh/Việt × ảnh cảnh/tài liệu). Truy xuất nhiều trang (OCR+LLM, RAG, ColQwen/ColVintern) và agent thuộc khóa luận (đổi ngày 15/11/2026, GVHD đã đồng ý). Scope, RQ và timeline nằm ở [docs/De_xuat_scope_Do_an_2.md](docs/De_xuat_scope_Do_an_2.md); cấu trúc thư mục và bảng nhánh nằm ở [README.md](README.md). Đọc scope trước khi đề xuất thay đổi thí nghiệm.
+Đồ án 2: can thiệp dựa trên attention cho VLM khi đọc một trang tài liệu tiếng Việt. Gồm crop training-free (ViCrop, HAVC, HAVC chẩn đoán bằng chữ có dấu) và LoRA trên các layer chứa head đã chẩn đoán (C6, so với LoRA mọi layer attention C7), đánh giá theo thiết kế 2 × 2 (Anh/Việt × ảnh cảnh/tài liệu). Truy xuất nhiều trang (OCR+LLM, RAG, ColQwen/ColVintern) và agent thuộc khóa luận (đổi ngày 15/11/2026, GVHD đã đồng ý). Scope, RQ và timeline nằm ở [docs/De_xuat_scope_Do_an_2.md](docs/De_xuat_scope_Do_an_2.md); cấu trúc thư mục và bảng nhánh nằm ở [README.md](README.md). Đọc scope trước khi đề xuất thay đổi thí nghiệm.
 
 ## Quy tắc nghiên cứu (không được vi phạm)
 

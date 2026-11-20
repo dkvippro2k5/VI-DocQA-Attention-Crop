@@ -29,7 +29,7 @@ Lưu ý về tiêu chí 1: bộ test của mình cũng làm theo quy trình "LLM
 |---|---|---|---|---|---|---|
 | **ViInfographicVQA** (arXiv 2512.12424) | Infographic | Train 18.399 câu / 6.096 ảnh; test 2.010 câu / 651 ảnh | Gemini 2.0 Flash sinh, người duyệt và sửa | Paper có bước trích vùng nhưng **không công bố tọa độ** | HF `duytranus/ViInfographicVQA` (không khóa); README không ghi giấy phép | Train chính (gần tài liệu nhất trong nhóm có người duyệt). **Đã tải 13/11** vào `data/raw/viinfographicvqa` (commit `db06072`); số câu, số ảnh khớp paper |
 | **ChartTableViVQA** (AACL 2026) | Biểu đồ, bảng từ nền tảng giáo dục | Bảng 1: train 9.121 / dev 1.951 / test 1.931 câu trên 868 ảnh. Phần tóm tắt ghi 13.003 bộ ba, chưa khớp | GPT-4o sinh, người Việt duyệt | Không | GitHub `sonlam1102/charttablevivqa`; giấy phép chưa ghi | Train cho câu hỏi dạng bảng |
-| **SEA-Vision** (CVPR 2026, arXiv 2603.15409) | Tài liệu (9 loại) và ảnh cảnh, 11 ngôn ngữ Đông Nam Á | Tổng 15.234 trang phân tích tài liệu, 7.496 câu VQA; chưa rõ phần tiếng Việt | MLLM gán, người bản ngữ duyệt nhẹ | Nhãn phân cấp trang/khối/dòng (có thể có tọa độ) | Chưa thấy link tải | **Nên xin tác giả**: là bộ duy nhất có trang tài liệu tiếng Việt kèm nhãn mức dòng |
+| **SEA-Vision** (CVPR 2026, arXiv 2603.15409) | Tài liệu (9 loại) và ảnh cảnh, 11 ngôn ngữ Đông Nam Á | Tổng 15.234 trang phân tích tài liệu, 7.496 câu VQA; chưa rõ phần tiếng Việt | MLLM gán, người bản ngữ duyệt nhẹ | Nhãn phân cấp trang/khối/dòng (có thể có tọa độ) | Đã công bố tại `huggingface.co/datasets/xingranzhao/SEA-Vision` (17,2 GB; chưa có dataset card, chưa ghi giấy phép) | **Kiểm 19/11/2026:** phần VQA tiếng Việt 854 câu / 225 ảnh, nhiều ảnh chụp màn hình; đáp án là bản dịch ngược từ tiếng Trung, không chép nguyên văn; không có khung bằng chứng. Không dùng để train. Phần parsing (1.678 trang tiếng Việt, tọa độ + chữ theo khối/dòng) không có câu hỏi. **Kiểm 20/11/2026:** chữ lấy từ lớp chữ PDF, không do người gõ; 18/20 trang mẫu phần lớn đúng; lọc tự động còn 1.351 trang. Dùng được làm nguồn trang cho pilot C9 nếu người viết câu hỏi (xem `docs/De_xuat_giam_sat_attention_Do_an_2.md` mục 3.1) |
 | **ViExam** (arXiv 2508.13680) | Đề thi có hình | 2.548 câu, 7 lĩnh vực | 3 người bản ngữ duyệt | Không | *[cần kiểm chứng]* | Chỉ để đánh giá suy luận; trắc nghiệm, lệch đề tài |
 | **VLSP 2025 MLQA-TSR** | Luật giao thông kèm biển báo | *[cần kiểm chứng]* | *[cần kiểm chứng]* | Không | Qua VLSP | Lệch đề tài (trắc nghiệm, truy xuất luật) |
 
@@ -65,7 +65,7 @@ Dùng được cho phần định vị (ví dụ loss kéo attention của head 
 
 Thứ tự theo mức hữu ích cho đề tài:
 
-1. **SEA-Vision** (Xiamen University, Shopee, Tongji University): xin phần tiếng Việt, gồm trang tài liệu kèm nhãn khối/dòng và câu VQA. Chưa có link công khai.
+1. **SEA-Vision** (Xiamen University, Shopee, Tongji University): đã công bố trên Hugging Face (xem bảng trên); không cần xin nữa. Đã kiểm 19/11/2026: không dùng được để train cho ĐA2.
 2. **ViInfographicVQA**: xin tọa độ vùng bằng chứng. Paper có bước trích vùng nhưng chỉ công bố đáp án. Nếu có tọa độ, đây sẽ là bộ train tiếng Việt có bbox lớn nhất.
 3. **VisR-Bench**: xin đáp án tham chiếu và vùng bằng chứng cho phần tiếng Việt. File công khai chỉ có `page_index`. Đáp án gốc giúp đối chiếu chéo với nhãn mình đã duyệt.
 4. **UIT** (nhóm UIT-Together và nhóm NLP): ký thỏa thuận để lấy UIT-DODV-Ext, ViTextVQA, OpenViVQA.

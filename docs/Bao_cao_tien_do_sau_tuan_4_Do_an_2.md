@@ -16,7 +16,7 @@
 - **Bộ dữ liệu VisR-Bench tiếng Việt đã chốt:** duyệt tay đủ 936 câu vòng 2; giữ **831 câu** trên 19 tài liệu, 320 trang. Chia dev/test theo tài liệu: dev 251 câu, test 580 câu.
 - **Ba bộ công khai** (TextVQA, DocVQA, ViTextVQA): mỗi bộ 300 câu dev và 500 câu test.
 - **Baseline B0 đã chạy xong trên cả 4 bộ dev**, tái lập được từng ký tự. Phát hiện chính: ở tiếng Việt, model trả lời dài hơn đáp án chuẩn nhiều, nên EM không đo đúng khả năng đọc. Trên VisR-Bench, EM chỉ 13,7% trong khi 50,6% câu trả lời có chứa đáp án.
-- **Chỉ số chính đổi từ EM sang LLM-judge,** ghi là sửa đổi trước khi có kết quả của bất kỳ nhánh can thiệp nào. Judge chạy cục bộ trên Kaggle; đang chạy, chưa có kết quả.
+- **Chỉ số chính đổi từ EM sang LLM-judge,** ghi là sửa đổi trước khi có kết quả của bất kỳ nhánh can thiệp nào. Judge chạy cục bộ trên Kaggle; judge chính Qwen3.8-27B đạt κ = 0,92 với nhãn người.
 
 ## 2. Điều chỉnh scope
 
@@ -190,7 +190,29 @@ Nhận xét (chỉ là quan sát trên dev, chưa qua kiểm định):
 - Judge chỉ được dùng khi Cohen's κ với nhãn người đạt ≥ 0,6; không đạt thì quay về EM.
 - Mốc so sánh: luật đơn giản "câu trả lời chứa đáp án" đã đạt κ = 0,72 trên 50 câu này. Judge LLM cần vượt mốc này mới có giá trị.
 
-**Tình trạng:** notebook judge đang chạy trên Kaggle; chưa có κ và chưa có điểm judge của B0.
+**Kết quả (19/11/2026):**
+- Qwen3.8-27B chấm 1,94 s/câu, nên theo quy tắc làm judge chính.
+- κ với nhãn người = 0,92 (đồng thuận 96%), vượt ngưỡng 0,6 và vượt mốc luật "chứa đáp án" (0,72). Gemma 4 12B đạt κ 0,88; κ giữa hai judge 0,96.
+- Hai câu judge Qwen chấm khác người đều là "judge cho đúng, người cho sai": một câu sai dấu ("Máy ép đạp" thay vì "dập"), một câu đủ ý nhưng kèm nhiều nội dung thừa.
+
+*Bảng 9b. B0 trên dev theo judge (khoảng tin cậy 95% bằng bootstrap)*
+
+| Bộ | n | Judge đúng | KTC 95% | EM | Chứa đáp án |
+|---|---|---|---|---|---|
+| TextVQA | 300 | 75,3 | 70,3–80,3 | 62,7 | 78,3 |
+| DocVQA | 300 | 87,7 | 84,0–91,3 | 82,0 | 86,0 |
+| ViTextVQA | 300 | 66,7 | 61,3–72,0 | 25,7 | 50,7 |
+| VisR-Bench-VI (đáp án ngắn) | 168 | 58,3 | 51,2–66,1 | 13,7 | 50,6 |
+
+Đọc bảng:
+- Khoảng cách giữa tiếng Việt và tiếng Anh vẫn còn khi chấm bằng judge, nhưng nhỏ hơn nhiều so với EM.
+  - Ảnh cảnh: 66,7 so với 75,3.
+  - Tài liệu: 58,3 so với 87,7.
+- Trên VisR-Bench, nhóm bảng yếu nhất (17,5; 34/40 câu thuộc một tài liệu); nhóm small_detail và text lần lượt 72,4 và 70,7.
+- **Judge cho qua một số lỗi dấu một cách không nhất quán.**
+  - Ví dụ cho qua: "Lê Nguyên" vs "lê nguyễn", "Điện Biên Phú" vs "Phủ".
+  - Ví dụ không cho qua: bắt lỗi "nhiều động" vs "nhiễu động".
+  - Vì vậy phần lỗi do dấu vẫn đo bằng F1 có dấu và bỏ dấu, không đo bằng judge.
 
 ## 7. Tình trạng các nhánh
 
@@ -199,7 +221,7 @@ Nhận xét (chỉ là quan sát trên dev, chưa qua kiểm định):
 | Nhánh | Tình trạng |
 |---|---|
 | B0 | Xong trên dev 4 bộ |
-| Judge | Đang chạy (chấm 50 câu mẫu, tính κ, chấm B0 dev) |
+| Judge | Xong: Qwen3.8-27B, κ = 0,92; đã chấm B0 cả 4 bộ dev |
 | B1a, B1b | Chưa chạy |
 | C3 | Code có sẵn; kết quả cũ (prompt p1, dev cũ) đã chuyển sang thư mục lưu trữ, sẽ chạy lại với cấu hình mới |
 | C4, C5 | Head đã chẩn đoán lại với fp32; code suy luận có sẵn, chưa đo VRAM |
@@ -212,7 +234,7 @@ Nhận xét (chỉ là quan sát trên dev, chưa qua kiểm định):
 - **So sánh chính có thể cho kết quả không có ý nghĩa thống kê.** Với 387 câu đáp án ngắn ở test, độ lệch C5 – C4 nhỏ nhất phát hiện được là khoảng 4,5–6,4 điểm %. Trong khi đó, ở mức định vị, head tiếng Việt chỉ hơn head tiếng Anh khoảng 2 điểm (báo cáo tuần 4), và lỗi do dấu của B0 trên VisR-Bench chỉ 0,6 điểm F1. Kết quả âm sẽ được báo cáo kèm phân tích cơ chế.
 - **Dữ liệu lệch về vài tài liệu:** 19 tài liệu, 5 tài liệu lớn nhất chiếm 64% số câu; 41% dev đến từ một tài liệu. Khoảng tin cậy báo cáo thêm bằng bootstrap theo tài liệu, và báo cáo kết quả khi bỏ lần lượt từng tài liệu lớn.
 - **Một số nhóm quá nhỏ để kiểm định riêng:** câu hỏi về hình chỉ 39 câu (5 câu ở dev); nhóm độ phân giải thấp chỉ 9 câu đáp án ngắn. Các nhóm dưới 30 câu ở test chỉ báo cáo mô tả.
-- **Độ tin cậy của judge chưa được xác nhận;** nhãn người dùng để đo κ được duyệt từ đề xuất của Codex nên có thể bị ảnh hưởng bởi đề xuất đó. Báo cáo kèm κ giữa judge và Codex, và mốc luật "chứa đáp án".
+- **Độ tin cậy của judge** đạt κ = 0,92, nhưng nhãn người dùng để đo κ được duyệt từ đề xuất của Codex (người không sửa câu nào), nên có thể bị ảnh hưởng bởi đề xuất đó. Judge cũng cho qua một số lỗi dấu, không nhất quán.
 - **Hạn mức GPU Kaggle** khoảng 30 giờ/tuần. Mỗi nhánh crop dự kiến tốn 2–3 giờ trên dev; test của khoảng 8 nhánh tốn khoảng 40–50 giờ.
 
 ## 9. Việc tiếp theo
@@ -221,7 +243,6 @@ Nhận xét (chỉ là quan sát trên dev, chưa qua kiểm định):
 
 | Việc | Sản phẩm |
 |---|---|
-| Nhận kết quả judge: κ của hai judge, chọn judge chính theo quy tắc, điểm judge của B0 | `results/judge/judge_selection.json`; bảng B0 theo judge |
 | B1a, B1b trên dev 4 bộ | Mốc so sánh công bằng cho các nhánh crop |
 | C3, C4, C5, R trên dev 4 bộ; O trên dev VisR-Bench; đo VRAM và thời gian HAVC | Kết quả RQ1–RQ3 trên dev |
 | Áp quy tắc mở rộng | `results/extension_decision.json` |
