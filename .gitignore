@@ -52,3 +52,6 @@ data/diagnostic/fonts/
 data/diagnostic/corpus_*.jsonl
 # Ma trận attention/peak (lớn)
 results/**/*.npz
+
+# Shard tạm của src/crop/run_dev.py (đã gộp vào results/<nhánh>/dev_*.jsonl)
+results/_shards/

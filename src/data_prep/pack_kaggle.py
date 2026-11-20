@@ -6,6 +6,8 @@ Chỉ đóng ảnh của split được chọn (mặc định dev và pilot). �
 Chạy từ gốc repo:
     python -m src.data_prep.pack_kaggle --name da2-eval --splits dev pilot
     python -m src.data_prep.pack_kaggle --name da2-havc --datasets --diagnostic
+    python -m src.data_prep.pack_kaggle --name da2-eval --splits dev            # notebooks/crop_dev.ipynb, sweep
+    python -m src.data_prep.pack_kaggle --name da2-eval --splits dev --results 'C5_havc_vi/dev_sweep_s0.30_*.jsonl'  # final
 Đầu ra: data/processed/kaggle/<name>.zip (không commit).
 """
 
@@ -23,12 +25,21 @@ def main() -> None:
     ap.add_argument("--splits", nargs="+", default=["dev", "pilot"])
     ap.add_argument("--datasets", nargs="*", default=list(eval_sets.ALL), help="để trống: không đóng câu hỏi, ảnh")
     ap.add_argument("--diagnostic", action="store_true", help="thêm data/diagnostic/corpus_*.jsonl và fonts/")
+    ap.add_argument("--results", nargs="*", default=[],
+                    help="mẫu glob trong results/ cần gói kèm, ví dụ 'C5_havc_vi/dev_sweep_s0.30_*.jsonl' (giai đoạn final)")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
     out = Path("data/processed/kaggle") / f"{args.name}.zip"
     out.parent.mkdir(parents=True, exist_ok=True)
     files = {p for p in Path("src").rglob("*.py") if "__pycache__" not in p.parts}
+    # expert head của C4, C5 (src/crop/run_dev.py đọc từ đây); nhỏ, luôn gói kèm
+    files |= set(Path("results").glob("C*_havc_*/expert_heads_config.json"))
+    for pat in args.results:
+        hit = set(Path("results").glob(pat))
+        if not hit:
+            sys.exit(f"--results {pat}: không có file nào")
+        files |= hit
     files |= {Path(f"data/qa/public/{d}.jsonl") for d in eval_sets.PUBLIC if d in args.datasets}
     if "visr_bench_vi" in args.datasets:
         files.add(eval_sets.VISR_FILE)

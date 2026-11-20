@@ -53,6 +53,7 @@ Tất cả nhánh chạy trên cùng tập test, cùng câu hỏi, cùng prompt 
 | C4 | HAVC (head chọn bằng chữ tiếng Anh) | `src/crop/`, `src/diagnosis/` | `results/C4_havc_en/` |
 | C5 | HAVC với chẩn đoán tiếng Việt có dấu | `src/crop/`, `src/diagnosis/` | `results/C5_havc_vi/` |
 | R | Crop ngẫu nhiên cùng kích thước với C5 | `src/crop/` | `results/R_random_crop/` |
+| O | Crop theo `evidence_bbox` chuẩn (trần trên, chỉ VisR-Bench, chỉ phân tích) | `src/crop/` | `results/O_oracle_crop/` |
 | C6 | LoRA trên 12 layer chứa head đã chẩn đoán | `src/lora/` | `results/C6_lora_heads/` |
 | C7 | LoRA trên mọi layer attention (đối chứng C6) | `src/lora/` | `results/C7_lora_full/` |
 

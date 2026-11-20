@@ -25,6 +25,7 @@
   - C6 vs C5 trong nhóm so sánh phụ thay bằng C6 vs B0 và C7 vs B0;
   - thêm bước chấm mù kiểm judge (mục 6.1) và ba phân tích bổ sung không kiểm định (mục 9);
   - chạy thử C7 song song với các nhánh crop ở tuần 6–7 (mục 11).
+- 20/11/2026, trước khi chạy bất kỳ nhánh crop nào trên dev 4 bộ: thêm mục 6.2, gồm cách định nghĩa kích thước crop, lưới kích thước, quy tắc chọn s* và cách dựng B1a, R, O.
 
 ---
 
@@ -175,6 +176,31 @@ Mục này được ghi trước khi có kết quả dev của bất kỳ nhánh
 - C8 phải chạy được trên dev trước khi chốt cấu hình ở tuần 10; không kịp thì không chạy trên test và ghi rõ trong báo cáo.
 - Nhiều nhất một nhánh thêm. So sánh chính vẫn là C5 vs C4. C8 vs C5 và C8 vs B1 thêm vào nhóm so sánh phụ, hiệu chỉnh Holm.
 - Ngưỡng X, Y và quy tắc trên không được đổi sau khi đã thấy kết quả dev.
+
+### 6.2. Cấu hình crop trên dev và cách chọn (khai báo trước, 20/11/2026)
+
+Ghi trước khi chạy C4, C5, B1a, R, O trên dev 4 bộ (`src/crop/run_dev.py`, `notebooks/crop_dev.ipynb`).
+
+**Cố định, không dò:**
+- Siêu tham số HAVC theo paper: K = 8, α = 0,4, τ = 0,1, ngưỡng entropy 0,3; λ_c, λ_d như trong `src/crop/havc.py`. Scope mục 6 cho phép tinh chỉnh trên dev, nhưng không làm vì chi phí GPU; ghi là giới hạn.
+- Cách đưa ảnh: ảnh gốc + ảnh crop (như mục 6.1), không quét chế độ chỉ ảnh crop.
+- Ảnh crop phóng (bicubic) tới diện tích `max_pixels`, nên khoảng 1.024 token ảnh. Không phóng thì crop của ảnh cảnh, vốn nhỏ hơn `max_pixels`, không thêm điểm ảnh nào so với ảnh gốc.
+- Prompt p2, giải mã tham lam, LLM fp16, vision tower fp32, như B0.
+
+**Kích thước crop:**
+- Cạnh cơ sở = s · √(W·H) của ảnh gốc. Dùng kích thước tương đối vì phải chọn một cấu hình chung cho 4 bộ có diện tích ảnh chênh nhau khoảng 8 lần; ViCrop dùng cạnh theo pixel. Hàm lấy hộp của ViCrop giữ nguyên (thử các tỉ lệ 1–2 lần cạnh cơ sở, chọn theo độ nhọn).
+- Lưới: s ∈ {0,20; 0,30; 0,45}, tức diện tích cơ sở 4%, 9%, 20% ảnh. Ba mức thay cho bốn mức của lượt quét C3 cũ, để lượt quét vừa khoảng 5–7 giờ trên 2 × T4.
+
+**Quy tắc chọn s\*:**
+- s\* = argmax theo s của trung bình J(C4, s) và J(C5, s), với J là tỉ lệ đúng theo judge chính trên dev gộp 4 bộ (1.151 câu, mọi dạng đáp án). Bằng nhau thì lấy s nhỏ hơn.
+- C4 và C5 dùng chung s\*, vì hai nhánh chỉ được khác nhau ở bộ head. Lấy trung bình hai nhánh để không nghiêng về nhánh nào.
+- Kết quả ghi vào `results/crop_size_selection.json` (lệnh `python -m src.crop.run_dev select`). Không đổi lưới hay quy tắc sau khi thấy kết quả.
+
+**B1a, R, O:**
+- **B1a:** ảnh gốc với `max_pixels` gấp đôi (2 × 1.024 · 28 · 28), tức cùng ngân sách token ảnh với nhánh crop; không phóng ảnh. Ảnh nhỏ hơn mức này (TextVQA, ViTextVQA) thì B1a trùng B0; phóng to thuộc B1b. Số token ảnh được ghi từng câu để báo cáo.
+- **R:** hộp cùng chiều rộng, chiều cao với hộp C5 của từng câu ở s\*, đặt ngẫu nhiên đều trong trang (seed theo `qid`).
+- **O:** hợp các `evidence_bbox`, nới ra (giữ tâm) tới ít nhất kích thước hộp C5 của câu đó ở s\*, dời vào trong trang; hợp lớn hơn thì giữ nguyên. Đây là cách hiểu cụ thể của "kích thước crop đã chọn cho C5" ở mục 6.1.
+- Với VisR-Bench, mỗi nhánh crop ghi thêm tỉ lệ diện tích bằng chứng nằm trong hộp, dùng cho phân tích ở mục 6.1 và mục 9.
 
 ## 7. Dataset
 
