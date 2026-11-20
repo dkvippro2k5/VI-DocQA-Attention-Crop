@@ -2,6 +2,10 @@
 
 - Chỉ số nhị phân (em, contains, em_nodiac): McNemar chính xác (nhị thức trên các cặp bất đồng), kèm paired bootstrap.
 - Chỉ số liên tục (f1, item_cover, f1_nodiac): paired bootstrap trên hiệu từng câu, khoảng tin cậy 95% theo phân vị.
+- Chỉ số `judge` (chỉ số chính, scope mục 6.1): nhãn đúng/sai của LLM-judge, tra trong cache results/judge/cache_<model>.jsonl
+  theo đúng khóa judge.py dùng (model, phiên bản prompt, câu hỏi, đáp án chuẩn, câu trả lời). Tra theo câu trả lời
+  nên không lấy nhầm nhãn cũ khi một nhánh được chạy lại. Model mặc định là judge chính trong
+  results/judge/judge_selection.json. Câu nào chưa được chấm thì dừng với lỗi (chạy judge trước).
 - So sánh chính (--primary, khai báo trước: C5 vs C4) báo cáo p chưa hiệu chỉnh.
   Các so sánh phụ (--secondary) hiệu chỉnh Holm, theo từng chỉ số.
 - Bootstrap mặc định lấy mẫu lại theo câu, như scope ghi. Câu cùng tài liệu không độc lập, nên có thêm
@@ -15,7 +19,7 @@ Chạy từ gốc repo, ví dụ:
         --branch C4=results/C4_havc_en/dev_raw.jsonl:pred --branch C5=results/C5_havc_vi/dev_raw.jsonl:pred \
         --branch B0=results/B0_base/dev_raw.jsonl:pred \
         --primary C5:C4 --secondary C5:B0 --secondary C4:B0 \
-        --subset answer_form=short --out results/stats/dev_short.json
+        --metrics judge,em,f1 --subset answer_form=short --out results/stats/dev_short.json
 """
 
 import argparse
@@ -36,7 +40,23 @@ METRICS = {
     "em_nodiac": lambda p, g: exact_match(strip_diacritics(p), strip_diacritics(g)),
     "f1_nodiac": lambda p, g: f1(strip_diacritics(p), strip_diacritics(g)),
 }
-BINARY = {"em", "contains", "em_nodiac"}
+BINARY = {"em", "contains", "em_nodiac", "judge"}
+JUDGE_SELECTION = Path("results/judge/judge_selection.json")
+
+
+def load_judge_labels(model: str) -> dict:
+    """{khóa judge: 0/1} từ cache của judge.py; bỏ các dòng chưa có phán quyết."""
+    from src.eval.judge import CACHE_DIR
+    path = CACHE_DIR / f"cache_{model.replace('/', '_')}.jsonl"
+    if not path.exists():
+        sys.exit(f"Không có cache judge {path}; chạy src.eval.judge (hoặc notebooks/judge_local.ipynb) trước.")
+    labels = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            c = json.loads(line)
+            if c.get("verdict") in (0, 1):
+                labels[c["key"]] = int(c["verdict"])
+    return labels
 
 
 def load_branch(spec: str) -> tuple[str, dict]:
@@ -57,6 +77,7 @@ def load_branch(spec: str) -> tuple[str, dict]:
             "document_id": r.get("document_id") or r["qid"].split("_")[0],
             "answer_form": r.get("answer_form") or answer_form(r["gold"], bool(r.get("long_answer"))),
             "question_type": r.get("question_type"),
+            "question": r.get("question", ""),
         }
     return name, {"path": path, "column": col, "rows": rows}
 
@@ -106,7 +127,8 @@ def main() -> None:
     ap.add_argument("--branch", action="append", required=True, help="TÊN=file.jsonl:cột")
     ap.add_argument("--primary", help="B:A, so sánh chính khai báo trước")
     ap.add_argument("--secondary", action="append", default=[], help="B:A, so sánh phụ (hiệu chỉnh Holm)")
-    ap.add_argument("--metrics", default="em,f1,em_nodiac,f1_nodiac")
+    ap.add_argument("--metrics", default="em,f1,em_nodiac,f1_nodiac", help="thêm `judge` cho chỉ số chính")
+    ap.add_argument("--judge-model", help="nhãn model judge trong cache; mặc định judge chính trong judge_selection.json")
     ap.add_argument("--subset", action="append", default=[], help="trường=giá_trị, ví dụ answer_form=short")
     ap.add_argument("--cluster", choices=["document_id"], help="bootstrap theo tài liệu (phân tích độ nhạy)")
     ap.add_argument("--n-boot", type=int, default=10000)
@@ -134,10 +156,35 @@ def main() -> None:
         sys.exit("Không còn câu nào sau khi lọc --subset.")
 
     metrics = args.metrics.split(",")
+    unknown = [m for m in metrics if m not in METRICS and m != "judge"]
+    if unknown:
+        sys.exit(f"Chỉ số không có: {unknown}")
     def score(m: str, pred: str, answers: list[str]) -> float:
         return max(METRICS[m](pred, g) for g in answers)
 
-    scores = {n: {m: np.array([score(m, branches[n]["rows"][q]["pred"], ref[q]["answers"]) for q in qids], dtype=float)
+    judge_info, judge_scores = None, {}
+    if "judge" in metrics:
+        from src.eval.judge import JUDGE_VERSION, item_key
+        jmodel = args.judge_model
+        if not jmodel:
+            if not JUDGE_SELECTION.exists():
+                sys.exit(f"Thiếu {JUDGE_SELECTION}; truyền --judge-model.")
+            jmodel = json.loads(JUDGE_SELECTION.read_text(encoding="utf-8"))["main_judge"]
+        labels = load_judge_labels(jmodel)
+        missing = {}
+        for n in names:
+            # câu hỏi và đáp án lấy từ nhánh tham chiếu: mọi nhánh chỉ khác nhau ở câu trả lời
+            keys = [item_key(jmodel, ref[q]["question"], ref[q]["answers"], branches[n]["rows"][q]["pred"]) for q in qids]
+            miss = [q for q, k in zip(qids, keys) if k not in labels]
+            if miss:
+                missing[n] = miss
+            judge_scores[n] = np.array([labels.get(k, -1) for k in keys], dtype=float)
+        if missing:
+            sys.exit("Chưa có nhãn judge cho: " + "; ".join(f"{n}: {len(v)} câu (ví dụ {v[:2]})" for n, v in missing.items()))
+        judge_info = {"model": jmodel, "version": JUDGE_VERSION}
+
+    scores = {n: {m: (judge_scores[n] if m == "judge" else
+                      np.array([score(m, branches[n]["rows"][q]["pred"], ref[q]["answers"]) for q in qids], dtype=float))
                   for m in metrics} for n in names}
     clusters = np.array([ref[q]["document_id"] for q in qids]) if args.cluster else None
     if clusters is not None and len(set(clusters)) < 10:
@@ -159,7 +206,8 @@ def main() -> None:
     out = {
         "config": {"branches": {n: {"path": branches[n]["path"], "column": branches[n]["column"]} for n in names},
                    "subset": args.subset, "n_questions": len(qids), "n_documents": len({ref[q]["document_id"] for q in qids}),
-                   "metrics": metrics, "n_boot": args.n_boot, "seed": args.seed, "cluster": args.cluster},
+                   "metrics": metrics, "n_boot": args.n_boot, "seed": args.seed, "cluster": args.cluster,
+                   "judge": judge_info},
         "means": {n: {m: float(scores[n][m].mean()) for m in metrics} for n in names},
         "primary": compare(args.primary) if args.primary else None,
         "secondary": [compare(s) for s in args.secondary],

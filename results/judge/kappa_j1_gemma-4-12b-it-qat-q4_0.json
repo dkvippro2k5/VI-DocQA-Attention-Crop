@@ -1,0 +1,47 @@
+{
+ "date": "2026-11-19",
+ "n": 50,
+ "kappa": 0.88,
+ "human_reviewed_from_codex": true,
+ "human_changed_codex": 0,
+ "kappa_judge_vs_codex": 0.88,
+ "kappa_human_vs_codex": 1.0,
+ "agreement": 0.94,
+ "human_correct": 25,
+ "judge_correct": 28,
+ "judge_model": "gemma-4-12b-it-qat-q4_0",
+ "judge_version": "j1",
+ "threshold": 0.6,
+ "passed": true,
+ "sample": {
+  "source": "results/B0_base/dev_visr_bench_vi.jsonl",
+  "form": "short",
+  "n": 50,
+  "seed": 20261118,
+  "created": "2026-11-18",
+  "judge_version": "j1"
+ },
+ "disagreements": [
+  {
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p1_v3",
+   "human": 0,
+   "judge": 1,
+   "judge_reason": "The prediction correctly identifies the NSC 2000 ton press and includes the specific calculation for the lifespan extension.",
+   "human_note": ""
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p14_v44",
+   "human": 0,
+   "judge": 1,
+   "judge_reason": "The prediction includes all the required elements from the gold answer (phương tiện thông tin liên lạc and thiết bị đầu cuối hệ thống thông tin nối mạng cơ sở dữ liệu (CSDL) khí tượng) without any conflicting information.",
+   "human_note": ""
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p12_v36",
+   "human": 0,
+   "judge": 1,
+   "judge_reason": "The prediction includes the gold answer and provides additional context without contradicting it.",
+   "human_note": ""
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "date": "2026-11-19",
+ "n": 50,
+ "kappa": 0.92,
+ "human_reviewed_from_codex": true,
+ "human_changed_codex": 0,
+ "kappa_judge_vs_codex": 0.92,
+ "kappa_human_vs_codex": 1.0,
+ "agreement": 0.96,
+ "human_correct": 25,
+ "judge_correct": 27,
+ "judge_model": "Qwen3.8-27B-UD-Q4_K_M",
+ "judge_version": "j1",
+ "threshold": 0.6,
+ "passed": true,
+ "sample": {
+  "source": "results/B0_base/dev_visr_bench_vi.jsonl",
+  "form": "short",
+  "n": 50,
+  "seed": 20261118,
+  "created": "2026-11-18",
+  "judge_version": "j1"
+ },
+ "disagreements": [
+  {
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p1_v3",
+   "human": 0,
+   "judge": 1,
+   "judge_reason": "The prediction correctly identifies the 'Máy ép dập NSC 2000 tấn' as the answer, matching the gold answer, and the additional calculation does not contradict the core fact.",
+   "human_note": ""
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p14_v44",
+   "human": 0,
+   "judge": 1,
+   "judge_reason": "The prediction explicitly lists both required items from the gold answer: 'phương tiện thông tin liên lạc' and 'thiết bị đầu cuối hệ thống thông tin nối mạng cơ sở dữ liệu (CSDL) khí tượng'.",
+   "human_note": ""
+  }
+ ]
+}

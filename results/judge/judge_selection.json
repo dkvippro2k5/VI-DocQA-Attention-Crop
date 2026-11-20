@@ -1,0 +1,43 @@
+{
+ "date": "2026-11-19",
+ "judge_version": "j1",
+ "llama_cpp_commit": "b5dbca1e4422f7f35e1a9662e9a2c8892098c3a0",
+ "server": {
+  "ctx": 16384,
+  "parallel": 8,
+  "seed": 0,
+  "temperature": 0
+ },
+ "rule": "Qwen3.8-27B nếu <= 2.0 s/câu, ngược lại Gemma 4 12B; judge được chọn cần κ >= 0.6",
+ "stats": {
+  "gemma": {
+   "label": "gemma-4-12b-it-qat-q4_0",
+   "repo": "google/gemma-4-12B-it-qat-q4_0-gguf",
+   "file": "gemma-4-12b-it-qat-q4_0.gguf",
+   "kappa": 0.88,
+   "agreement": 0.94,
+   "judge_correct": 28,
+   "human_correct": 25,
+   "n_new": 50,
+   "sec_total": 58.1,
+   "sec_per_item": 1.16
+  },
+  "qwen": {
+   "label": "Qwen3.8-27B-UD-Q4_K_M",
+   "repo": "unsloth/Qwen3.8-27B-GGUF",
+   "file": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+   "kappa": 0.92,
+   "agreement": 0.96,
+   "judge_correct": 27,
+   "human_correct": 25,
+   "n_new": 50,
+   "sec_total": 97.2,
+   "sec_per_item": 1.94
+  }
+ },
+ "kappa_between_judges": 0.9596,
+ "kappa_rule_contains": 0.72,
+ "main_judge": "Qwen3.8-27B-UD-Q4_K_M",
+ "main_key": "qwen",
+ "decision": "Qwen 1.94 s/câu <= 2.0"
+}
