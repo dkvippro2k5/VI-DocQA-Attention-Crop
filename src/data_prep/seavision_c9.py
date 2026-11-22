@@ -274,6 +274,20 @@ def max_copied_words(question: str, evidence: str) -> int:
     return best
 
 
+LEX_OVERLAP_WARN = 0.3  # cảnh báo khi ≥ 30% cặp âm tiết liền nhau của câu hỏi có mặt trong dòng bằng chứng
+QUESTION_WORDS = set("bao nhiêu gì nào là của theo trong được có những các và ở với cho đâu ai khi mấy tại sao như thế".split())
+
+
+def lexical_overlap(question: str, evidence: str) -> float:
+    """Tỉ lệ cặp âm tiết liền nhau của câu hỏi (bỏ từ để hỏi, hư từ) xuất hiện trong dòng bằng chứng (đã bỏ khoảng
+    trắng). Đo việc câu hỏi dò được bằng cụm từ đặc trưng, thứ mà max_copied_words (chỉ đếm cụm chép liên tiếp) bỏ sót.
+    Thêm 22/11/2026 sau khi người duyệt thấy câu hỏi gần như lặp lại dòng bằng chứng."""
+    q = [t for t in re.findall(r"\w+", nfc(question).lower()) if t not in QUESTION_WORDS]
+    bi = [a + b for a, b in zip(q, q[1:])]
+    ev = squash(evidence)
+    return round(sum(b in ev for b in bi) / len(bi), 3) if bi and ev else 0.0
+
+
 def load_proposals():
     """Đọc trang đã chuẩn bị và đề xuất của Codex; trả về (pages, props, errors). props có thêm các trường _ tự tính."""
     pages = {}
@@ -333,6 +347,7 @@ def load_proposals():
             ev_text = " ".join(items[i].get("text") or items[i].get("html") or "" for i in ev_ids)
             r["_answer_in_layer"] = squash(r.get("answer")) in squash(ev_text) if ev_text else None
             r["_copied_words"] = max_copied_words(r.get("question", ""), ev_text)
+            r["_overlap"] = lexical_overlap(r.get("question", ""), ev_text) if kinds == {"line"} else 0.0
             r["_answer_words"] = len(re.findall(r"\w+", nfc(r.get("answer"))))
             r["_evidence_boxes"] = [mb] if kinds & {"table", "figure"} else [union([items[i]["bbox"] for i in ev_ids])]
             r["_context_boxes"] = [items[i]["bbox"] for i in r.get("context_item_ids") or [] if i in items]
@@ -357,6 +372,8 @@ def cmd_check(a) -> None:
         "copied_words_ge8": sum(r["_copied_words"] >= 8 for r in ok),
         "copied_words_hist": Counter(min(r["_copied_words"], 10) for r in ok),
         "answer_words_gt12": sum(r["_answer_words"] > 12 for r in ok),
+        f"lexical_overlap_ge{LEX_OVERLAP_WARN}": sum(r["_overlap"] >= LEX_OVERLAP_WARN for r in ok),
+        "lexical_overlap_pages": [r["page_key"] for r in ok if r["_overlap"] >= LEX_OVERLAP_WARN][-30:],
         "sensitive_flagged_by_codex": sum(bool((r.get("sensitive") or {}).get("flag")) for r in props),
     }
     if DUPS.exists():
@@ -387,7 +404,8 @@ textarea,input[type=text]{width:100%;font-size:16px;padding:4px;box-sizing:borde
 <div id="bar"><b>Duyệt câu hỏi C9 (SEA-Vision)</b>
 <label>Lô <select id="batch"></select></label>
 <label>Lọc <select id="filt"><option value="all">tất cả</option><option value="todo">chưa duyệt</option>
-<option value="flag">cờ nhạy cảm / độ tin thấp / chép ≥ 8 từ</option><option value="table">câu hỏi bảng/hình</option></select></label>
+<option value="flag">cờ nhạy cảm / độ tin thấp / chép ≥ 8 từ</option><option value="lex">trùng chữ với dòng bằng chứng ≥ 30%</option>
+<option value="table">câu hỏi bảng/hình</option></select></label>
 <button onclick="exportJ()">Xuất kết quả</button>
 <label>Nhập kết quả cũ <input type="file" id="imp" accept=".json"></label><span id="cnt"></span></div>
 <main id="list"></main>
@@ -407,15 +425,18 @@ function count(){
   document.getElementById("cnt").textContent = n + "/" + DATA.length + " câu đã duyệt";
 }
 function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-function draw(d, img, full, zoom){
+// Vẽ trang và vùng phóng to; ev: khung bằng chứng hiện hành (của Codex hoặc người duyệt vẽ lại).
+// Trả về phép đổi tọa độ của hai canvas để chuột kéo được khung mới theo pixel ảnh gốc.
+function draw(d, img, full, zoom, ev, drag){
   const W = 760, s = W / img.naturalWidth;
   full.width = W; full.height = img.naturalHeight * s;
   const c = full.getContext("2d"); c.drawImage(img, 0, 0, full.width, full.height);
   c.lineWidth = 2;
   d.ctx_boxes.forEach(b => { c.strokeStyle = "#2f6fd6"; c.strokeRect(b[0]*s, b[1]*s, (b[2]-b[0])*s, (b[3]-b[1])*s); });
-  d.ev_boxes.forEach(b => { c.strokeStyle = "#e0442e"; c.lineWidth = 3; c.strokeRect(b[0]*s, b[1]*s, (b[2]-b[0])*s, (b[3]-b[1])*s); });
+  ev.forEach(b => { c.strokeStyle = "#e0442e"; c.lineWidth = 3; c.strokeRect(b[0]*s, b[1]*s, (b[2]-b[0])*s, (b[3]-b[1])*s); });
+  if (drag && drag.on === "full") { c.strokeStyle = "#0a0"; c.setLineDash([6, 4]); c.strokeRect(drag.b[0]*s, drag.b[1]*s, (drag.b[2]-drag.b[0])*s, (drag.b[3]-drag.b[1])*s); c.setLineDash([]); }
   // vùng phóng to: khung bằng chứng nới rộng để thấy chữ xung quanh
-  const all = d.ev_boxes.concat(d.ctx_boxes);
+  const all = ev.concat(d.ctx_boxes);
   let x0 = Math.min(...all.map(b => b[0])), y0 = Math.min(...all.map(b => b[1]));
   let x1 = Math.max(...all.map(b => b[2])), y1 = Math.max(...all.map(b => b[3]));
   const mx = Math.max(60, (x1 - x0) * 0.3), my = Math.max(60, (y1 - y0) * 1.5);
@@ -425,13 +446,22 @@ function draw(d, img, full, zoom){
   zoom.width = (x1 - x0) * z; zoom.height = (y1 - y0) * z;
   const zc = zoom.getContext("2d"); zc.drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, zoom.width, zoom.height);
   zc.lineWidth = 2;
-  d.ev_boxes.forEach(b => { zc.strokeStyle = "#e0442e"; zc.strokeRect((b[0]-x0)*z, (b[1]-y0)*z, (b[2]-b[0])*z, (b[3]-b[1])*z); });
+  ev.forEach(b => { zc.strokeStyle = "#e0442e"; zc.strokeRect((b[0]-x0)*z, (b[1]-y0)*z, (b[2]-b[0])*z, (b[3]-b[1])*z); });
+  if (drag && drag.on === "zoom") { zc.strokeStyle = "#0a0"; zc.setLineDash([6, 4]); zc.strokeRect((drag.b[0]-x0)*z, (drag.b[1]-y0)*z, (drag.b[2]-drag.b[0])*z, (drag.b[3]-drag.b[1])*z); zc.setLineDash([]); }
+  return {full: {s, ox: 0, oy: 0}, zoom: {s: z, ox: x0, oy: y0}};
+}
+// Đổi tọa độ chuột trên canvas (đã co theo CSS) về pixel ảnh gốc
+function toImg(ev, cv, t, img){
+  const r = cv.getBoundingClientRect();
+  const px = (ev.clientX - r.left) * cv.width / r.width, py = (ev.clientY - r.top) * cv.height / r.height;
+  return [Math.max(0, Math.min(img.naturalWidth, Math.round(px / t.s + t.ox))),
+          Math.max(0, Math.min(img.naturalHeight, Math.round(py / t.s + t.oy)))];
 }
 function render(){
   const b = bsel.value, f = document.getElementById("filt").value;
   const items = DATA.filter(d => d.batch === b).filter(d =>
     f === "all" || (f === "todo" && !(dec[d.key] && dec[d.key].verdict)) || (f === "flag" && isFlag(d)) ||
-    (f === "table" && d.etype !== "text"));
+    (f === "lex" && d.overlap >= 0.3) || (f === "table" && d.etype !== "text"));
   const L = document.getElementById("list"); L.innerHTML = "";
   items.forEach(d => {
     const v = dec[d.key] || {};
@@ -440,6 +470,7 @@ function render(){
     card.innerHTML = `<div class="pics"><canvas class="full"></canvas><canvas class="zoom"></canvas></div>
 <div class="form"><div class="meta">${esc(d.key)} · ${esc(d.source)} · loại: <b>${esc(d.etype)}</b> · độ tin: ${esc(d.confidence)}
  · chép liên tiếp: <span class="${d.copied >= 8 ? "warn" : ""}">${d.copied} từ</span>
+ · trùng chữ: <span class="${d.overlap >= 0.3 ? "warn" : ""}">${Math.round(d.overlap * 100)}%</span>
  · đáp án trong lớp chữ: ${esc(d.in_layer)} (${esc(d.layer)})</div>
 ${d.sensitive_flag ? `<div class="warn">Cờ nhạy cảm (${esc(d.sensitive_cat)}): ${esc(d.sensitive_note)}</div>` : ""}
 ${d.kw.length ? `<div class="meta">Từ khóa dò được: ${esc(d.kw.join(", "))}</div>` : ""}
@@ -447,26 +478,53 @@ ${d.kw.length ? `<div class="meta">Từ khóa dò được: ${esc(d.kw.join(", "
 <div class="row"><span class="lbl">Câu hỏi</span><textarea rows="2" class="q">${esc(v.question ?? d.question)}</textarea></div>
 <div class="row"><span class="lbl">Đáp án</span><input type="text" class="a" value="${esc(v.answer ?? d.answer)}"></div>
 <div class="row"><label><input type="radio" name="v_${d.key}" value="keep"> Giữ</label>
- <label><input type="radio" name="v_${d.key}" value="edit"> Sửa (đã sửa câu hỏi/đáp án)</label>
+ <label><input type="radio" name="v_${d.key}" value="edit"> Sửa (đã sửa câu hỏi/đáp án/khung)</label>
  <label><input type="radio" name="v_${d.key}" value="drop"> Bỏ</label>
  <select class="why"><option value="">lý do bỏ…</option><option>đáp án sai</option><option>khung sai</option>
  <option>câu hỏi mơ hồ / nhiều đáp án</option><option>quá dễ / chép chữ</option><option>nhạy cảm</option><option>ảnh không đọc được</option><option>khác</option></select></div>
 <div class="row"><span class="lbl">Ghi chú</span><input type="text" class="n" value="${esc(v.note || "")}"></div>
-<div class="meta">Khung đỏ: bằng chứng · khung xanh: tiêu đề/đề mục tham chiếu. Ảnh dưới là vùng bằng chứng phóng to.</div></div>`;
+<div class="row"><span class="lbl">Khung bằng chứng</span><span class="boxinfo"></span>
+ <button class="reset">Khôi phục khung Codex</button></div>
+<div class="meta">Khung đỏ: bằng chứng · khung xanh: tiêu đề/đề mục tham chiếu. Ảnh dưới là vùng bằng chứng phóng to.
+ <b>Vẽ lại khung:</b> kéo chuột trên ảnh trang (thô) hoặc ảnh phóng to (chính xác); khung mới thay toàn bộ khung đỏ cũ.
+ Câu chữ: bao cả cụm đáp án (có thể cả dòng). Câu bảng/hình: chỉ bao ô hoặc vùng chứa đáp án.</div></div>`;
     L.appendChild(card);
     if (v.verdict) card.querySelector(`input[value="${v.verdict}"]`).checked = true;
     if (v.drop_reason) card.querySelector(".why").value = v.drop_reason;
-    const img = new Image(); img.onload = () => draw(d, img, card.querySelector(".full"), card.querySelector(".zoom"));
+    const full = card.querySelector(".full"), zoom = card.querySelector(".zoom");
+    let ev = v.ev_boxes || d.ev_boxes, tf = null, drag = null;
+    const info = () => { card.querySelector(".boxinfo").textContent = (v.ev_boxes ? "đã vẽ lại: " : "của Codex: ") +
+      ev.map(b => "[" + b.join(", ") + "]").join(" "); };
+    const img = new Image();
+    const redraw = () => { tf = draw(d, img, full, zoom, ev, drag); };
+    img.onload = redraw;
     img.src = d.image;
-    const upd = () => {
+    info();
+    [["full", full], ["zoom", zoom]].forEach(([name, cv]) => {
+      cv.style.cursor = "crosshair";
+      cv.addEventListener("mousedown", e => { if (!tf) return; e.preventDefault();
+        const p = toImg(e, cv, tf[name], img); drag = {on: name, p0: p, b: [p[0], p[1], p[0], p[1]]}; });
+      cv.addEventListener("mousemove", e => { if (!drag || drag.on !== name) return;
+        const p = toImg(e, cv, tf[name], img);
+        drag.b = [Math.min(drag.p0[0], p[0]), Math.min(drag.p0[1], p[1]), Math.max(drag.p0[0], p[0]), Math.max(drag.p0[1], p[1])];
+        redraw(); });
+    });
+    window.addEventListener("mouseup", () => { if (!drag) return;
+      const b = drag.b; drag = null;
+      if (b[2] - b[0] >= 4 && b[3] - b[1] >= 4) { ev = [b]; v.ev_boxes = ev; upd(true); }
+      redraw(); info(); });
+    card.querySelector(".reset").onclick = () => { delete v.ev_boxes; ev = d.ev_boxes; upd(true); redraw(); info(); };
+    const upd = (boxChanged) => {
       const r = card.querySelector(`input[name="v_${d.key}"]:checked`);
       const q = card.querySelector(".q").value, a = card.querySelector(".a").value;
       let verdict = r ? r.value : null;
-      if (verdict === "keep" && (q !== d.question || a !== d.answer)) {
+      if ((verdict === "keep" || (boxChanged === true && v.ev_boxes && !verdict)) &&
+          (q !== d.question || a !== d.answer || v.ev_boxes)) {
         verdict = "edit"; card.querySelector('input[value="edit"]').checked = true;
       }
       dec[d.key] = {verdict, question: q, answer: a, drop_reason: card.querySelector(".why").value,
                     note: card.querySelector(".n").value, at: new Date().toISOString()};
+      if (v.ev_boxes) dec[d.key].ev_boxes = v.ev_boxes;
       card.className = "card" + (verdict === "drop" ? " drop" : verdict ? " done" : "") + (isFlag(d) ? " flag" : "");
       save();
     };
@@ -503,7 +561,7 @@ def cmd_review(a) -> None:
                      "source": pg["data_source"], "kw": pg["sensitive_keywords"],
                      "question": nfc(r["question"]), "answer": nfc(r["answer"]), "etype": r.get("evidence_type"),
                      "ev_boxes": r["_evidence_boxes"], "ctx_boxes": r["_context_boxes"],
-                     "copied": r["_copied_words"], "in_layer": r["_answer_in_layer"], "layer": r.get("answer_text_layer"),
+                     "copied": r["_copied_words"], "overlap": r["_overlap"], "in_layer": r["_answer_in_layer"], "layer": r.get("answer_text_layer"),
                      "confidence": r.get("confidence"), "distractor": r.get("distractor_note", ""), "note": r.get("note", ""),
                      "sensitive_flag": bool(sens.get("flag")), "sensitive_cat": sens.get("category", ""),
                      "sensitive_note": sens.get("note", "")})
@@ -532,18 +590,25 @@ def cmd_merge(a) -> None:
             continue
         pg = pages[r["page_key"]]
         q, ans = nfc(d.get("question") or r["question"]).strip(), nfc(d.get("answer") or r["answer"]).strip()
+        # Khung người duyệt vẽ lại (trang duyệt, từ 22/11/2026) thay khung của Codex
+        W, H = pg["image_size"]
+        ev_boxes = d.get("ev_boxes") or r["_evidence_boxes"]
+        ev_boxes = [[max(0, min(W, int(b[0]))), max(0, min(H, int(b[1]))), max(0, min(W, int(b[2]))), max(0, min(H, int(b[3])))]
+                    for b in ev_boxes]
+        assert all(b[2] > b[0] and b[3] > b[1] for b in ev_boxes), (r["page_key"], ev_boxes)
         group = dups["doc_group"][r["page_key"]]
         h = int(hashlib.sha1(f"{SEED}:{group}".encode()).hexdigest(), 16) % 100
         rows.append({
             "qid": f"sea_{r['page_key']}", "document_id": group, "raw_document_id": pg["document_id"],
             "page_id": r["page_key"],
             "image": pg["image"].replace("images/", "data/raw/seavision/images/"), "image_size": pg["image_size"],
-            "question": q, "answer": ans, "evidence_bbox": r["_evidence_boxes"], "bbox_mode": "all",
+            "question": q, "answer": ans, "evidence_bbox": ev_boxes, "bbox_mode": "all",
             "context_bbox": r["_context_boxes"], "evidence_type": r.get("evidence_type"),
             "has_diacritic": any(c in VOWELS - set("aeiouy") or c == "đ" for c in ans.lower()),
             "data_source": pg["data_source"], "split": "pilot_holdout" if h < 20 else "pilot_train",
             "proposer": "codex", "review_verdict": d["verdict"], "review_note": d.get("note", ""),
             "question_edited": q != nfc(r["question"]).strip(), "answer_edited": ans != nfc(r["answer"]).strip(),
+            "bbox_edited": bool(d.get("ev_boxes")),
             "source": "xingranzhao/SEA-Vision@49cd8bd", "version": "seavision_c9_v1"})
     out = ROOT / "data/qa/seavision_c9_v1.jsonl"
     with open(out, "w", encoding="utf-8") as f:
@@ -551,7 +616,8 @@ def cmd_merge(a) -> None:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     summ = {"rows": len(rows), "verdicts": verdicts, "split": Counter(r["split"] for r in rows),
             "documents": len({r["document_id"] for r in rows}), "evidence_type": Counter(r["evidence_type"] for r in rows),
-            "edited_question": sum(r["question_edited"] for r in rows), "edited_answer": sum(r["answer_edited"] for r in rows)}
+            "edited_question": sum(r["question_edited"] for r in rows), "edited_answer": sum(r["answer_edited"] for r in rows),
+            "edited_bbox": sum(r["bbox_edited"] for r in rows)}
     print(json.dumps(summ, ensure_ascii=False, indent=1, default=dict))
     print("ghi", out)
 

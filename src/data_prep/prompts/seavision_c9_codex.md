@@ -57,6 +57,7 @@ Mọi câu bạn đề xuất sẽ được người duyệt từng câu (giữ 
 - **Ưu tiên đáp án có dấu tiếng Việt** khi trang cho phép (dấu là đối tượng nghiên cứu), nhưng không bắt buộc.
 - **Câu hỏi bảng:** nếu trang có bảng, chọn câu hỏi về một ô bảng ở khoảng một nửa số trang có bảng. Câu hỏi phải nêu đủ hàng và cột để xác định duy nhất một ô.
 - **Diễn đạt lại, không chép:** không chép từ 6 từ liên tiếp trở lên của dòng bằng chứng vào câu hỏi, trừ tên riêng hoặc thuật ngữ bắt buộc. Lệnh kiểm đếm số từ chép liên tiếp; từ 8 từ trở lên sẽ bị trả lại.
+- **Không để câu hỏi dò được bằng cụm từ đặc trưng (thêm 22/11/2026):** tránh rải lại nhiều cụm của dòng bằng chứng vào câu hỏi, kể cả khi mỗi cụm ngắn. Ví dụ dòng "Xây dựng trường đạt chuẩn quốc gia: xây dựng mới 03 trường chuẩn quốc gia (MN Trà Tân, …)": câu "Chỉ tiêu đặt mục tiêu xây dựng mới bao nhiêu trường đạt chuẩn quốc gia?" là quá sát; nên hỏi theo nghĩa, ví dụ "Theo chỉ tiêu năm học 2024–2025, có bao nhiêu trường mầm non sẽ được nâng lên chuẩn quốc gia?". Lệnh kiểm tính `_overlap` (tỉ lệ cặp âm tiết liền nhau của câu hỏi có trong dòng bằng chứng) và liệt kê câu ≥ 0,3 ở `lexical_overlap_pages`; viết lại các câu của lô bạn nằm trong danh sách đó.
 - **Không hỏi:**
   - có/không;
   - đếm số lần trên cả trang, hoặc tính toán;

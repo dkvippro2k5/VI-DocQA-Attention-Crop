@@ -370,7 +370,17 @@ Giới hạn cần nêu trong báo cáo:
 
 | LLM-judge cục bộ | Xong (19/11/2026): Qwen3.8-27B, κ = 0,92 trên 50 câu; đã chấm B0 cả 4 bộ dev. Judge đúng: TextVQA 75,3, DocVQA 87,7, ViTextVQA 66,7, VisR `short` 58,3 (`results/B0_base/README.md`) |
 
-Việc tiếp theo: B1, C3–C5, R, O trên dev, chấm bằng judge đã chọn.
+**Cập nhật 21/11/2026 (tuần 6–7):**
+
+| Việc | Trạng thái |
+|---|---|
+| Chỉ số judge trong `src/eval/stats.py` | Xong (20/11): tra nhãn theo khóa cache của judge chính; câu chưa chấm thì dừng |
+| C4, C5, B1a, R, O trên dev 4 bộ | Code và notebook xong (`src/crop/run_dev.py`, `notebooks/crop_dev.ipynb`); quy tắc chọn kích thước crop khai báo trước ở mục 6.2 (20/11). Chưa chạy trên Kaggle |
+| C3 (ViCrop) trên dev 4 bộ | Chưa làm; cần cho Δ_best ở mục 6.1. Sẽ dùng cùng lưới kích thước và cách đưa ảnh |
+| Chạy thử C7 QLoRA, danh sách mẫu train chung C6/C7 | Chưa bắt đầu |
+| Đề xuất C9 (giám sát attention, ngoài phạm vi đã duyệt) | Bản đề xuất đã viết (`docs/De_xuat_giam_sat_attention_Do_an_2.md`), chờ gửi GVHD. Dữ liệu pilot: SEA-Vision 1.351 trang (1.198 sau khi bỏ trùng); Codex đề xuất câu hỏi, người duyệt 100%. Đến 21/11: 354/1.351 trang, 295 câu chờ duyệt, 0 lỗi định dạng |
+
+Việc tiếp theo: chạy `crop_dev.ipynb` (sweep), chấm judge, chọn s*, chạy final; thêm C3; chạy thử C7.
 
 ## 12. Rủi ro và phương án dự phòng
 
