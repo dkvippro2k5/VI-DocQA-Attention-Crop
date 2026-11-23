@@ -6,7 +6,7 @@ Chỉ đóng ảnh của split được chọn (mặc định dev và pilot). �
 Chạy từ gốc repo:
     python -m src.data_prep.pack_kaggle --name da2-eval --splits dev pilot
     python -m src.data_prep.pack_kaggle --name da2-havc --datasets --diagnostic
-    python -m src.data_prep.pack_kaggle --name da2-eval --splits dev            # notebooks/crop_dev.ipynb, sweep
+    python -m src.data_prep.pack_kaggle --name da2-eval --splits dev --results 'B0_base/dev_*.jsonl'  # crop_dev, sweep (kèm B0 để kiểm tái lập)
     python -m src.data_prep.pack_kaggle --name da2-eval --splits dev --results 'C5_havc_vi/dev_sweep_s0.30_*.jsonl'  # final
 Đầu ra: data/processed/kaggle/<name>.zip (không commit).
 """

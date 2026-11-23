@@ -318,6 +318,38 @@ def cmd_merge(a):
         print("CẢNH BÁO: còn câu thiếu; chạy lại lệnh sweep/final (tự bỏ qua câu đã xong) rồi merge lại")
 
 
+def cmd_repro(a):
+    """Kiểm tái lập B0 trước khi chạy nhánh crop ở môi trường khác lượt B0 (ví dụ Colab, bản torch khác Kaggle):
+    chạy B0 (ảnh gốc, max_pixels mặc định, prompt p2) trên a.n câu đầu mỗi bộ dev, so từng ký tự với
+    results/B0_base/dev_<bộ>.jsonl. Không giống hết thì vẫn chạy được, nhưng phải ghi vào báo cáo và cân nhắc chạy lại
+    B0 ở cùng môi trường với các nhánh khác."""
+    from PIL import Image
+    from src.vlm.prompts import answer_suffix, MAX_NEW_TOKENS
+    import unicodedata
+    import torch
+    run = Runner()
+    res, n_same, n_all = [], 0, 0
+    for d in DATASETS:
+        ref = {r["qid"]: r["pred"] for r in read_jsonl(Path(f"results/B0_base/dev_{d}.jsonl"))}
+        if not ref:
+            print(f"thiếu results/B0_base/dev_{d}.jsonl trong gói dữ liệu, bỏ qua {d}")
+            continue
+        for it in items_for(0, 1, a.n):
+            if it["dataset"] != d or it["qid"] not in ref:
+                continue
+            img = Image.open(it["image"]).convert("RGB")
+            pred, n_tok, sec = run.generate([img], unicodedata.normalize("NFC", it["question"]), answer_suffix(d),
+                                            MAX_NEW_TOKENS)
+            same = pred == ref[it["qid"]]
+            n_same, n_all = n_same + same, n_all + 1
+            res.append({"qid": it["qid"], "same": same, "pred": pred, "b0_pred": ref[it["qid"]], "sec": sec})
+            print(f"{d:14s} {'GIỐNG' if same else 'KHÁC '} | {pred[:50]!r} | B0: {ref[it['qid']][:50]!r}", flush=True)
+    out = {"same": n_same, "n": n_all, "torch": torch.__version__, "gpu": torch.cuda.get_device_name(0), "rows": res}
+    SHARDS.mkdir(parents=True, exist_ok=True)
+    (SHARDS / "repro_b0.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"tái lập B0: {n_same}/{n_all} câu giống hệt từng ký tự")
+
+
 def cmd_select(a):
     """Chọn s* theo quy tắc khai báo trước (scope mục 6.2): tỉ lệ đúng theo judge chính trên dev gộp 4 bộ, lấy trung
     bình của C4 và C5 (hai nhánh dùng chung một kích thước); bằng nhau thì lấy kích thước nhỏ hơn. Ghi
@@ -364,8 +396,10 @@ def main():
     p.add_argument("--stage", choices=["sweep", "final"], required=True)
     p.add_argument("--size", type=float, default=None)
     sub.add_parser("select")
+    p = sub.add_parser("repro")
+    p.add_argument("--n", type=int, default=5, help="số câu đầu mỗi bộ")
     a = ap.parse_args()
-    {"sweep": cmd_sweep, "final": cmd_final, "merge": cmd_merge, "select": cmd_select}[a.cmd](a)
+    {"sweep": cmd_sweep, "final": cmd_final, "merge": cmd_merge, "select": cmd_select, "repro": cmd_repro}[a.cmd](a)
 
 
 if __name__ == "__main__":

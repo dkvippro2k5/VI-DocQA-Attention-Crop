@@ -67,29 +67,64 @@ def _minmax(x: np.ndarray) -> np.ndarray:
     return (x - x.min()) / (x.max() - x.min() + 1e-12)
 
 
+def build_inputs(processor, image, prompt: str, device):
+    msgs = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt}]}]
+    text = processor.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+    return processor(text=[text], images=[image], return_tensors="pt").to(device)
+
+
 def head_maps_and_grads(model, processor, image, prompt: str, heads):
-    """Một lần forward + backward. Trả về (maps {(l, h): (H_grid, W_grid)}, grads {(l, h): G_h}, y*).
+    """Trả về (maps {(l, h): (H_grid, W_grid)}, grads {(l, h): G_h}, y*). Xem maps_and_grads_from_inputs."""
+    return maps_and_grads_from_inputs(model, build_inputs(processor, image, prompt, model.device), heads)
+
+
+def _attn_rows_full(model, inp, layers):
+    """Cách cũ (đến 22/11/2026): một forward giữ đồ thị qua cả 36 layer, lấy attention đầy đủ. Đúng nhưng tốn bộ nhớ
+    (khoảng 9 GB đồ thị ở khoảng 1.200 token), không vừa một T4 khi model nằm trọn trên GPU đó. Giữ lại để đối chiếu."""
+    import torch
+    out = model(**inp, output_attentions=True)
+    return out.logits[0, -1], [out.attentions[l] for l in layers]
+
+
+def _attn_rows_incremental(model, inp, layers):
+    """Cách hiện hành (23/11/2026), cùng giá trị với _attn_rows_full:
+    prefill N−1 token đầu không giữ gradient (lấy KV cache), rồi chạy lại riêng token cuối có gradient.
+    Hàng attention của token cuối ở layer l chỉ ảnh hưởng tới logit của token cuối qua trạng thái của chính token cuối
+    ở các layer sau; K, V của các token trước không phụ thuộc vào nó (attention nhân quả). Nên ∂ log p(y*) / ∂ a_l[cuối]
+    tính trên đồ thị một token cho đúng cùng giá trị như đồ thị đầy đủ. Đã kiểm trên model tí hon cấu hình ngẫu nhiên
+    (scratch test, sai khác cỡ sai số làm tròn fp32)."""
+    import torch
+    ids, mask = inp["input_ids"], inp["attention_mask"]
+    n = ids.shape[1]
+    pre = dict(inp)
+    pre["input_ids"], pre["attention_mask"] = ids[:, :-1], mask[:, :-1]
+    with torch.no_grad():
+        cache = model(**pre, use_cache=True).past_key_values
+    out = model(input_ids=ids[:, -1:], attention_mask=mask, past_key_values=cache, use_cache=True,
+                cache_position=torch.tensor([n - 1], device=ids.device), output_attentions=True)
+    return out.logits[0, -1], [out.attentions[l] for l in layers]
+
+
+def maps_and_grads_from_inputs(model, inp, heads, incremental: bool = True):
+    """Attention của token đầu vào cuối lên token ảnh và độ nhạy gradient G_h của từng head.
 
     Cần attn_implementation='eager' và tham số model đã requires_grad_(False) (chỉ cần gradient theo attention).
     Gradient chạy được nhờ hook đặt requires_grad cho embedding đầu vào; phần vision encoder không giữ đồ thị.
     """
     import torch
-    msgs = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": prompt}]}]
-    text = processor.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-    inp = processor(text=[text], images=[image], return_tensors="pt").to(model.device)
     vis = (inp["input_ids"][0] == model.config.image_token_id).nonzero().flatten()
     t, gh2, gw2 = inp["image_grid_thw"][0].tolist()
-    grid = (gh2 // 2, gw2 // 2)
+    m = model.config.vision_config.spatial_merge_size
+    grid = (gh2 // m, gw2 // m)
     assert t == 1 and len(vis) == grid[0] * grid[1], (t, grid, len(vis))
 
     layers = sorted({l for l, _ in heads})
-    hook = model.get_input_embeddings().register_forward_hook(lambda m, i, o: o.requires_grad_(True))
+    hook = model.get_input_embeddings().register_forward_hook(lambda m_, i, o: o.requires_grad_(True))
     try:
         with torch.enable_grad():
-            out = model(**inp, output_attentions=True)
-            logp = out.logits[0, -1].float().log_softmax(-1)
+            logits, atts = (_attn_rows_incremental if incremental else _attn_rows_full)(model, inp, layers)
+            logp = logits.float().log_softmax(-1)
             y = int(logp.argmax())
-            atts = [out.attentions[l] for l in layers]
             grads = torch.autograd.grad(logp[y] * GRAD_SCALE, atts)
     finally:
         hook.remove()
@@ -104,7 +139,7 @@ def head_maps_and_grads(model, processor, image, prompt: str, heads):
         for (ll, h) in heads:
             if ll == l:
                 maps[(l, h)], g_h[(l, h)] = a_q[h], float(sens[h])
-    del out, atts, grads
+    del atts, grads, logits
     return maps, g_h, y
 
 
