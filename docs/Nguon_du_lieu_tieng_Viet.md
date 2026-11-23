@@ -37,7 +37,7 @@ Lưu ý về tiêu chí 1: bộ test của mình cũng làm theo quy trình "LLM
 
 | Bộ | Lý do loại |
 |---|---|
-| Viet-Doc-VQA, Viet-Doc-VQA-II (64.765 trang sách giáo khoa, 388.277 mục), Viet-Doc-VQA-verIII, Viet-OCR-VQA, Viet-Receipt-VQA, Viet-Menu-VQA, Viet-Handwriting-VQA (5CD-AI) | Gemini 1.5 Flash sinh, không người duyệt; đã nằm trong dữ liệu train của Vintern-1B (paper Vintern, bảng 1) |
+| Viet-Doc-VQA, Viet-Doc-VQA-II (64.765 trang sách giáo khoa, 388.277 mục), Viet-Doc-VQA-verIII, Viet-OCR-VQA, Viet-Receipt-VQA, Viet-Menu-VQA, Viet-Handwriting-VQA, Viet-ComputerScience-VQA (6.899 trang sách tin học, khoảng 40.000 mục mô tả + hỏi đáp; gated, card không ghi giấy phép, không có khung; kiểm card 23/11/2026) (5CD-AI) | Gemini 1.5 Flash sinh, không người duyệt; đã nằm trong dữ liệu train của Vintern-1B (paper Vintern, bảng 1) |
 | VietnameseTableVQA (`YuukiAsuna`, CC BY 4.0) | Gemini 1.5 Flash sinh từ bảng Wikipedia, không người duyệt |
 | AutoViVQA (arXiv 2603.09689) | Sinh tự động bằng LLM; ảnh tự nhiên |
 | V-Doc (khảo sát 10/2026) | Đáp án do Qwen sinh; ảnh lấy từ Viet-Doc-VQA-II, nên rò rỉ với Vintern |
@@ -80,6 +80,22 @@ Thư xin dữ liệu nên do GVHD hoặc sinh viên gửi bằng email trường
 - **Cho LoRA ở khóa luận:** gộp nhóm A và nhóm B được khoảng 80 nghìn câu tiếng Việt có người viết hoặc người duyệt (ViTextVQA 50 nghìn, ViInfographicVQA 18 nghìn, ChartTableViVQA 9 nghìn, MTVQA 4 nghìn). Nhưng **lệch miền** so với tài liệu dày chữ, và gần như không có bbox. Muốn có tài liệu dày chữ kèm bbox thì phải xin được SEA-Vision hoặc tọa độ của ViInfographicVQA.
 - **Trước khi dùng bất kỳ bộ nào:** kiểm 100 mẫu ngẫu nhiên, ghi tỉ lệ lỗi; kiểm tra giấy phép; kiểm tra bộ đó có trong dữ liệu train của Vintern/Qwen2.5-VL không.
 
+## 9. Bổ sung 23/11/2026: nguồn trang dày chữ cho C6/C7
+
+Tìm lại trên arXiv, ACL Anthology, Hugging Face (API tìm kiếm) và bài khảo sát arXiv 2506.05061. Kết luận mục 8 không đổi: **chưa có bộ hỏi đáp trang tài liệu dày chữ tiếng Việt nào có nhãn người được công bố.** Vì vậy cần tìm *nguồn trang*, còn nhãn thì tự làm (Codex đề xuất, sau đó người duyệt hết hoặc kiểm 100 mẫu theo ngưỡng đặt trước, như SEA-Vision).
+
+| Nguồn | Nội dung | Quy mô | Nhãn có sẵn | Truy cập | Nhận xét |
+|---|---|---|---|---|---|
+| `Tucker6742/Vietnamese-government-document` | PDF văn bản quy phạm (nghị định, thông tư, quyết định của bộ, UBND), nhiều file `.signed.pdf` | 3.610 PDF, 9,9 GB (liệt kê bằng HTTP Range ngày 23/11, chưa tải) | Không | HF, không khóa, card ghi Apache-2.0 (card chỉ có dòng này) | Văn bản quy phạm pháp luật không thuộc đối tượng bảo hộ quyền tác giả (Luật SHTT, Điều 15) *[cần kiểm chứng điều khoản]*. Chưa biết tỉ lệ bản scan và bản PDF chữ. Phải lọc văn bản quốc phòng, chính trị (ví dụ file `-bqp`). Tập đánh giá VisR có văn bản cùng loại (Nghị định 148/2020/NĐ-CP, Quyết định 12/2007/QĐ-BGTVT): phải loại các văn bản này nếu dùng nguồn này |
+| Ảnh trang của Viet-Doc-VQA-II (5CD-AI) | Trang sách giáo khoa | 64.765 trang | Gemini, không duyệt (bỏ, không dùng) | HF, tác giả duyệt tay; đang chờ duyệt (23/11) | Chỉ lấy ảnh rồi gán nhãn lại. Lý do loại "rò rỉ Vintern" không áp dụng cho C6/C7 (train trên Qwen2.5-VL) |
+| Ảnh trang của Viet-ComputerScience-VQA | 31 cuốn sách tin học | 6.899 trang; 6.809 sau khi bỏ trang gần trùng và giống VisR/SEA | Gemini, không duyệt: đáp án trung vị khoảng 62 từ, 0,1% ≤ 5 từ (bỏ, không dùng) | HF, tự động duyệt quyền; **đã tải 23/11** (commit `0d41147`); card không ghi giấy phép | Chỉ lấy ảnh; Codex viết câu hỏi, người duyệt một mẫu (`src/data_prep/codex_page_qa.py`). Ít sách nên kém đa dạng. Ảnh rộng 700 px, vào model gần như không bị thu nhỏ; trang VisR rộng 1.550–3.300 px và bị thu nhỏ mạnh. Vì vậy chỉ gần VisR về mật độ chữ, không gần về cỡ chữ thực tế; phải ghi điều này khi bàn RQ4 |
+| `trannhiem/TranNhiem-Vietnamese-DocumentImage-Reasoning` | Chính là ảnh của Viet-Doc-VQA-II | 64.516 ảnh | Qwen3.5 sinh lời giải | HF, giấy phép "other" | Loại: nhãn LLM, trùng ảnh với Viet-Doc-VQA-II |
+| ReceiptVQA (arXiv 2502.19202, UIT) | Hóa đơn | 9.500 ảnh, 64.812 câu | Người gán | Paper hứa công bố cho nghiên cứu, chưa thấy link | Nhãn người, nhưng là hóa đơn, không phải trang dày chữ. Phải xin tác giả |
+| UIT-ViQuAD 1.0/2.0 (COLING 2020; VLSP 2021) | Đoạn Wikipedia (chỉ có chữ) | Khoảng 23.000 câu người viết, có span đáp án | Người viết | Công khai | Nếu dàn trang đoạn văn thành ảnh thì có câu hỏi do người viết và khung bằng chứng chính xác. Đổi lại, ảnh là ảnh dựng, không phải trang thật; cần quyết định có chấp nhận không |
+| CC-OCR (đa ngôn ngữ) | Phần tiếng Việt: 10 ảnh tài liệu, 140 ảnh cảnh | 150 ảnh | OCR | HF `wulipc/CC-OCR` | Quá nhỏ |
+| VNDoc (khảo sát 2506.05061) | Văn bản pháp luật, hóa đơn, CV | 226 tài liệu | Phát hiện chữ | Chưa rõ | Quá nhỏ |
+| ViOCRVQA (khảo sát 2506.05061) | Ảnh có chữ | 28.000 ảnh, 120.000 câu | Chưa rõ | arXiv | Khảo sát chỉ ghi "ảnh có chữ"; *[cần kiểm chứng loại ảnh]* |
+
 ## Nguồn
 
 - ViTextVQA: https://arxiv.org/abs/2404.10652 ; https://huggingface.co/datasets/minhquan6203/ViTextVQA
@@ -99,3 +115,4 @@ Thư xin dữ liệu nên do GVHD hoặc sinh viên gửi bằng email trường
 - VieBookRead: https://arxiv.org/abs/2410.13305 ; https://huggingface.co/datasets/thaodd11/VieBookRead
 - BBox-DocVQA: https://arxiv.org/html/2511.15090v1 ; BoundingDocs v2.0 (qua): https://arxiv.org/pdf/2509.10129
 - Vi-ViDoRe: https://github.com/Ducduyzs/Vi-ViDoRe-A-Governed-Multi-Domain-Benchmark-for-Vietnamese-Visual-Document-Retrieval
+- Bổ sung 23/11/2026: https://huggingface.co/datasets/Tucker6742/Vietnamese-government-document ; https://huggingface.co/datasets/trannhiem/TranNhiem-Vietnamese-DocumentImage-Reasoning ; ReceiptVQA: https://arxiv.org/abs/2502.19202 ; UIT-ViQuAD: https://aclanthology.org/2020.coling-main.233 , https://arxiv.org/abs/2203.11400 ; CC-OCR: https://arxiv.org/html/2412.02210v3 ; khảo sát: https://arxiv.org/abs/2506.05061
