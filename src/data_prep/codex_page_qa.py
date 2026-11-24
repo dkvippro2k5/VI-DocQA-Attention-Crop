@@ -32,6 +32,14 @@ VisR và 1.325 tài liệu SEA: chỉ chung cụm thông dụng (nhiều nhất 
 danh sách cả 25 tài liệu VisR: không có sách tin học; gần chủ đề nhất là hướng dẫn bo mạch Gigabyte và một bài C++ của
 vimentor, cả hai không nằm trong tập đánh giá. `vietdoc2` phải kiểm lại từ đầu.
 
+KẾT QUẢ CỔNG `cs` (24/11/2026): ĐẠT, 145/145 câu trên 77 trang (23/100 trang Codex bỏ), trong đó 1 câu "đúng nhưng dở"
+(cs_98_1); 73/145 đáp án có dấu. Codex: model sol, mức suy luận ultra (theo người dùng; Codex tự ghi "GPT-6 (Codex)").
+  - Người duyệt chấm trên trang duyệt v1, không ghi ảnh đã hiện. Khi bộ đếm ở 21/145 người duyệt có báo ảnh đứng yên; sau
+    đó xác nhận ảnh có đổi theo trang và đã chấm hết. Trang v2 (vẽ canvas, ghi ảnh đã hiện) làm sau.
+  - Kiểm chéo: Claude đọc lại cả 145 câu trên đúng ảnh (đã thấy đáp án Codex), đáp án đều khớp ảnh; nghi ngờ 1 câu
+    (cs_98_1, quy tắc a). Nếu tính câu này không đạt thì 144/145 = 99,3%, vẫn qua cổng.
+  - Khi báo cáo: "người duyệt một mẫu, kèm kiểm chéo", không phải người duyệt toàn bộ. cs_98_1 không dùng để train.
+
 Giới hạn cần ghi khi báo cáo: `cs` chỉ có 31 cuốn sách; ảnh rộng 700 px nên vào model gần như không bị thu nhỏ, còn trang
 VisR rộng 1.550–3.300 px (mẫu 30 ảnh) và bị thu nhỏ mạnh. `cs` giống VisR về mật độ chữ, không giống về cỡ chữ thực tế.
 
@@ -327,6 +335,10 @@ def cmd_summarize(a) -> None:
     if stale:
         sys.exit(f"{len(stale)} câu đã đổi sau khi chấm, phải chấm lại: {stale[:5]}")
     v = {q["key"]: dec.get(q["key"], {}) for q in qs}
+    # Chỉ tính quyết định chấm khi đúng ảnh của câu đang hiện (lỗi ảnh đứng yên của trang duyệt, sửa 24/11/2026)
+    unseen = [k for k, c in v.items() if (c.get("v") or c.get("sens")) and c.get("seen") != pages[k.rsplit("_", 1)[0]]["image"]]
+    if unseen and not a.attest:
+        sys.exit(f"{len(unseen)} câu chấm khi chưa chắc đúng ảnh, phải chấm lại: {unseen[:5]}")
     valid = [q for q in qs if not v[q["key"]].get("sens")]
     judged = [q for q in valid if v[q["key"]].get("v") in ("pass", "weak", "fail")]
     ok = [q for q in judged if v[q["key"]]["v"] in ("pass", "weak")]
@@ -339,6 +351,7 @@ def cmd_summarize(a) -> None:
         d[1] += 1
     usable = json.loads((src["work"] / "prepare_summary.json").read_text(encoding="utf-8"))["pages_usable"]
     res = {"source": src["hf"], "seed": SEED, "coverage": coverage(pages, rows, qs),
+           "image_shown_check": {"not_logged_by_page": len(unseen), "reviewer_attestation": a.attest if unseen else None},
            "sensitive_by_reviewer": len(qs) - len(valid), "judged": len(judged), "unjudged": len(valid) - len(judged),
            "ok": len(ok), "rate": round(len(ok) / len(judged), 4) if judged else None,
            "wilson95_ignoring_page_clusters": wilson(len(ok), len(judged)),
@@ -362,7 +375,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",sys
 header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:2}
 main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);gap:16px;padding:16px}
 .box{background:var(--card);border:1px solid var(--line);overflow:auto;max-height:calc(100vh - 90px)}
-.box img{display:block;width:100%}.panel{padding:12px 16px}
+.box canvas{display:block;width:100%}#cap{padding:4px 10px}#cap.bad{color:#c62828;font-weight:700}.panel{padding:12px 16px}
 h3{margin:14px 0 4px;font-size:13px;color:var(--mute)}.q{font-weight:600;font-size:17px}.a{font-size:20px;font-weight:700;color:var(--acc)}
 button{border:1px solid var(--line);background:#fff;padding:6px 10px;border-radius:4px;cursor:pointer;font:inherit}
 button.on{background:var(--acc);color:#fff}.opts{display:flex;gap:6px;flex-wrap:wrap}.mute{color:var(--mute)}
@@ -370,7 +383,7 @@ input[type=text],textarea{width:100%;box-sizing:border-box;border:1px solid var(
 </style></head><body><header><b>Duyệt câu hỏi Codex · __SRC__</b><button id="prev">← Trước</button><span id="pos"></span><button id="next">Sau →</button>
 <label><input type="checkbox" id="todo"> chỉ câu chưa chấm</label><label>Phóng ảnh <input type="range" id="zoom" min="100" max="300" value="100"></label>
 <span id="stat" class="mute"></span><button id="exp">Tải file quyết định</button></header>
-<main><div class="box"><img id="im" alt="trang"></div><div class="box panel"><div class="mute" id="meta"></div>
+<main><div class="box" id="ibox"><div id="cap" class="mute"></div><canvas id="im"></canvas></div><div class="box panel"><div class="mute" id="meta"></div>
 <h3>Câu hỏi</h3><div class="q" id="q"></div><p><button id="show">Hiện đáp án (phím cách)</button></p>
 <div id="ans"><h3>Đáp án Codex</h3><div class="a" id="a"></div><h3>Dòng bằng chứng Codex chép</h3><div id="ev"></div><p class="mute" id="info"></p>
 <h3>Chấm</h3><div class="opts" id="v"><button data-v="pass">1 Đạt</button><button data-v="weak">2 Đúng nhưng dở (quá dễ / chép sát)</button><button data-v="fail">3 Không đạt</button></div>
@@ -378,24 +391,32 @@ input[type=text],textarea{width:100%;box-sizing:border-box;border:1px solid var(
 <p><label><input type="checkbox" id="sens"> Nhạy cảm (chính trị, tôn giáo): loại, không tính vào cổng</label></p>
 <h3>Sửa câu hỏi / đáp án (nếu có; câu phải sửa mới đúng thì chấm Không đạt)</h3><input type="text" id="fq" placeholder="câu hỏi sửa"><input type="text" id="fa" placeholder="đáp án sửa">
 <h3>Ghi chú</h3><textarea id="note" rows="2"></textarea></div></main><script>
-const D=__DATA__,KEY='codex_page_qa___SRC___v1';let dec={};try{dec=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const D=__DATA__,KEY='codex_page_qa___SRC___v2',OLD='codex_page_qa___SRC___v1';let dec={};try{dec=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD)||'{}')}catch(e){}
 let i=0,open=false;const $=x=>document.getElementById(x),txt=d=>d.question+'\n'+d.answer;
 const cur=()=>dec[D[i].key]||(dec[D[i].key]={});
 // Câu Codex viết lại sau khi đã chấm: bỏ quyết định cũ
 D.forEach(d=>{const c=dec[d.key];if(c&&c.text!==txt(d))delete dec[d.key]});
-const done=d=>{const c=dec[d.key];return !!c&&(!!c.sens||c.v==='pass'||c.v==='weak'||(c.v==='fail'&&!!c.why))};
+// Quyết định không ghi ảnh đã hiện (bản v1, ảnh có thể đứng yên): không tính, giữ lại để tham khảo khi chấm lại
+D.forEach(d=>{const c=dec[d.key];if(c&&(c.v||c.sens)&&c.seen!==d.image){c.old={v:c.v,why:c.why,sens:c.sens};delete c.v;delete c.why;delete c.sens;delete c.seen}});
+let shown='';const VN={pass:'Đạt',weak:'Đúng nhưng dở',fail:'Không đạt'};
+// Vẽ lên canvas: tiện ích trình duyệt sửa thẻ img không làm ảnh đứng yên được
+function draw(d){if(shown===d.image)return;shown='';const c=$('im'),cap=$('cap');c.width=c.height=1;cap.className='mute';cap.textContent='Đang tải '+d.image;$('ibox').scrollTop=0;
+const m=new Image();m.onload=()=>{if(D[i].image!==d.image)return;c.width=m.naturalWidth;c.height=m.naturalHeight;c.getContext('2d').drawImage(m,0,0);shown=d.image;cap.textContent='Ảnh: '+d.image};
+m.onerror=()=>{if(D[i].image===d.image){cap.className='bad';cap.textContent='KHÔNG TẢI ĐƯỢC ẢNH '+d.image+' — không chấm câu này'}};m.src=d.image}
+const ready=()=>shown===D[i].image;
+const done=d=>{const c=dec[d.key];return !!c&&c.seen===d.image&&(!!c.sens||c.v==='pass'||c.v==='weak'||(c.v==='fail'&&!!c.why))};
 function save(){cur().text=txt(D[i]);try{localStorage.setItem(KEY,JSON.stringify(dec))}catch(e){}stat()}
 function stat(){$('stat').textContent='đã chấm '+D.filter(done).length+'/'+D.length}
-function show(){const d=D[i],c=dec[d.key]||{};if($('im').getAttribute('src')!==d.image)$('im').src=d.image;$('pos').textContent=(i+1)+'/'+D.length;
+function show(){const d=D[i],c=dec[d.key]||{};draw(d);$('pos').textContent=(i+1)+'/'+D.length;
 $('meta').textContent=d.key+' · '+(d.doc||'');$('q').textContent=d.question;$('a').textContent=d.answer;$('ev').textContent=d.evidence_quote;
-$('info').textContent='loại: '+d.evidence_type+' · độ tin Codex: '+d.confidence+' · trùng chữ '+Math.round(d.overlap*100)+'% · chép liền '+d.copied+' từ'+(d.sens.flag?' · Codex báo nhạy cảm: '+(d.sens.note||d.sens.category):'')+(d.note?' · '+d.note:'');
+$('info').textContent='loại: '+d.evidence_type+' · độ tin Codex: '+d.confidence+' · trùng chữ '+Math.round(d.overlap*100)+'% · chép liền '+d.copied+' từ'+(d.sens.flag?' · Codex báo nhạy cảm: '+(d.sens.note||d.sens.category):'')+(d.note?' · '+d.note:'')+(c.old?' · lần chấm trước (ảnh có thể sai): '+(c.old.sens?'nhạy cảm ':'')+(VN[c.old.v]||''):'');
 const o=open||!!c.v;$('ans').hidden=!o;$('show').hidden=o;$('whyBox').hidden=c.v!=='fail';
 for(const id of ['v','why'])$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',c[id]===b.dataset.v));
 $('sens').checked=!!c.sens;$('fq').value=c.fq||'';$('fa').value=c.fa||'';$('note').value=c.note||'';stat()}
-function setv(x){const c=cur();c.v=x;if(x!=='fail')delete c.why;save();show()}
+function setv(x){if(!ready())return;const c=cur();c.v=x;c.seen=shown;if(x!=='fail')delete c.why;save();show()}
 $('v').onclick=e=>{const b=e.target.closest('button');if(b)setv(b.dataset.v)};
 $('why').onclick=e=>{const b=e.target.closest('button');if(b){cur().why=b.dataset.v;save();show()}};
-$('sens').onchange=e=>{cur().sens=e.target.checked;save()};for(const f of ['fq','fa','note'])$(f).oninput=e=>{cur()[f]=e.target.value;save()};
+$('sens').onchange=e=>{if(!ready()){e.target.checked=!e.target.checked;return}const c=cur();c.sens=e.target.checked;c.seen=shown;save()};for(const f of ['fq','fa','note'])$(f).oninput=e=>{cur()[f]=e.target.value;save()};
 $('show').onclick=()=>{open=true;show()};$('zoom').oninput=e=>{$('im').style.width=e.target.value+'%'};
 function step(k){open=false;let j=i,n=0;do{j=(j+k+D.length)%D.length;n++}while($('todo').checked&&done(D[j])&&n<D.length);i=j;show()}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
@@ -404,7 +425,7 @@ if(e.key==='ArrowRight'&&e.target.type!=='range')step(1);else if(e.key==='ArrowL
 else if(e.key===' '&&e.target.type!=='checkbox'){e.preventDefault();open=true;show()}
 else if(['1','2','3'].includes(e.key)&&!$('ans').hidden)setv(['pass','weak','fail'][e.key-1])});
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({source:'__SRC__',decisions:dec},null,1)],{type:'application/json'}));a.download='codex_page_qa___SRC___decisions.json';a.click()};
-if(D.length)show();</script></body></html>"""
+if(D.length){i=Math.max(0,D.findIndex(d=>!done(d)));show()}</script></body></html>"""
 
 
 def main() -> None:
@@ -420,6 +441,7 @@ def main() -> None:
             p.add_argument("--extend", type=int, default=0)
         if name == "summarize":
             p.add_argument("--decisions", required=True)
+            p.add_argument("--attest", help="lời người duyệt xác nhận đã thấy đúng ảnh, cho câu trang duyệt không ghi ảnh đã hiện")
     a = ap.parse_args()
     cmds[a.cmd](a)
 
