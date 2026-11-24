@@ -40,6 +40,13 @@ KẾT QUẢ CỔNG `cs` (24/11/2026): ĐẠT, 145/145 câu trên 77 trang (23/10
     (cs_98_1, quy tắc a). Nếu tính câu này không đạt thì 144/145 = 99,3%, vẫn qua cổng.
   - Khi báo cáo: "người duyệt một mẫu, kèm kiểm chéo", không phải người duyệt toàn bộ. cs_98_1 không dùng để train.
 
+CHẠY PHẦN CÒN LẠI (`cs_full`, quy tắc ghi 24/11/2026 trước khi chạy; người dùng xác nhận trần 250 trang mỗi sách):
+  - Lấy tiếp theo đúng thứ tự trang theo seed, bỏ 100 trang mẫu, tối đa MAX_PAGES_PER_BOOK trang mỗi sách (tính cả trang
+    mẫu), đủ FULL_PAGES trang. Đúng prompt (so mã băm) và model của mẫu. Không có cổng riêng.
+  - Danh sách train lấy câu theo đúng thứ tự trang này cho tới khoảng 6.000 câu (gồm cả câu của mẫu), không chọn theo nội
+    dung. Câu lỗi định dạng và trang Codex đánh dấu nhạy cảm không lấy.
+  - Nhãn của phần này do LLM viết, không có người duyệt từng câu.
+
 Giới hạn cần ghi khi báo cáo: `cs` chỉ có 31 cuốn sách; ảnh rộng 700 px nên vào model gần như không bị thu nhỏ, còn trang
 VisR rộng 1.550–3.300 px (mẫu 30 ảnh) và bị thu nhỏ mạnh. `cs` giống VisR về mật độ chữ, không giống về cỡ chữ thực tế.
 
@@ -48,9 +55,12 @@ Lệnh (chạy từ gốc repo; `prepare` cần pyarrow nên dùng python của 
     python -X utf8 -m src.data_prep.codex_page_qa check --source cs
     python -X utf8 -m src.data_prep.codex_page_qa review --source cs
     python -X utf8 -m src.data_prep.codex_page_qa summarize --source cs --decisions <file tải từ trang duyệt>
+    python -X utf8 -m src.data_prep.codex_page_qa plan-full --source cs_full   # sau khi mẫu qua cổng
+    python -X utf8 -m src.data_prep.codex_page_qa check --source cs_full
 """
 
 import argparse
+import hashlib
 import io
 import json
 import math
@@ -72,6 +82,8 @@ SOURCES = {
            "raw": ROOT / "data/raw/viet_cs_vqa", "work": ROOT / "data/processed/codex_page_qa_cs"},
     "vietdoc2": {"hf": "5CD-AI/Viet-Doc-VQA-II@f4979e402c3f3c528404ecb2d9ef470c96a04238",
                  "raw": ROOT / "data/raw/viet_doc_vqa_ii", "work": ROOT / "data/processed/codex_page_qa_vietdoc2"},
+    "cs_full": {"hf": "5CD-AI/Viet-ComputerScience-VQA@0d411478bf22f08039951b98977e6f87b15a2419", "sample": "cs",
+                "raw": ROOT / "data/raw/viet_cs_vqa", "work": ROOT / "data/processed/codex_page_qa_cs_full"},
 }
 PROMPT = Path(__file__).parent / "prompts" / "codex_page_qa.md"
 SEED = 20261123
@@ -80,6 +92,7 @@ NEAR_DUP_BITS = 10   # dhash 256 bit; trang cách một trang đứng trước �
 EVAL_BITS = 20       # nới hơn khi so với VisR / SEA: thà loại nhầm còn hơn để lọt
 MAX_Q_PER_PAGE, MAX_ANSWER_WORDS, MAX_COPIED = 2, 12, 8
 GATE_PERCENT, MIN_Q = 95, 100
+MAX_PAGES_PER_BOOK, FULL_PAGES = 250, 4050
 SKIP_REASONS = {"unreadable_image", "mostly_code_or_foreign", "sensitive", "no_good_question", "other"}
 ETYPES = {"text", "table", "figure"}
 
@@ -167,8 +180,9 @@ def usable_pages(src: dict) -> tuple:
 
 
 def cmd_prepare(a) -> None:
-    from PIL import Image
     src = SOURCES[a.source]
+    if "sample" in src:
+        sys.exit("Nguồn này dùng plan-full, không dùng prepare.")
     work, pages_path = src["work"], src["work"] / "pages.jsonl"
     old = jsonl(pages_path) if pages_path.exists() else []
     if old and not a.extend:
@@ -181,18 +195,7 @@ def cmd_prepare(a) -> None:
     order = sorted(p["id"] for p in pages)
     random.Random(SEED).shuffle(order)  # thứ tự cố định theo seed; --extend lấy tiếp theo đúng thứ tự này
     pick = order[len(old):len(old) + (a.extend or a.n)]
-    meta, need, size = {p["id"]: p for p in pages}, set(pick), {}
-    for d in ("images", "batches", "proposals", "scratch"):
-        (work / d).mkdir(parents=True, exist_ok=True)
-    for pid, _, data in iter_images(src["raw"]):
-        if pid not in need:
-            continue
-        with Image.open(io.BytesIO(data)) as im:
-            size[pid], ext = im.size, {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}[im.format]
-        meta[pid]["image"] = f"images/{a.source}_{pid}.{ext}"
-        (work / meta[pid]["image"]).write_bytes(data)  # giữ nguyên byte gốc, không nén lại
-    new = [{"page_key": f"{a.source}_{i}", "image": meta[i]["image"], "image_size": list(size[i]),
-            "document_id": meta[i]["document_id"], "page": meta[i]["page"]} for i in pick]
+    new = export_pages(work, src["raw"], pick, {p["id"]: p for p in pages}, a.source)
     allp = old + new
     pages_path.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in allp), encoding="utf-8")
     for bi in range(len(old), len(allp), BATCH):
@@ -204,6 +207,62 @@ def cmd_prepare(a) -> None:
          "sampled_documents": Counter(x["document_id"] for x in allp).most_common(),
          "gate": {"pass_percent": GATE_PERCENT, "min_questions": MIN_Q}}
     (work / "prepare_summary.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(s, ensure_ascii=False, indent=1))
+
+
+def export_pages(work: Path, raw: Path, pick: list, meta: dict, prefix: str) -> list:
+    """Chép ảnh gốc của các trang trong `pick` vào WORK/images, trả về dòng mô tả trang theo đúng thứ tự `pick`."""
+    from PIL import Image
+    need, size, image = set(pick), {}, {}
+    for d in ("images", "batches", "proposals", "scratch"):
+        (work / d).mkdir(parents=True, exist_ok=True)
+    for pid, _, data in iter_images(raw):
+        if pid in need:
+            with Image.open(io.BytesIO(data)) as im:
+                size[pid], ext = im.size, {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}[im.format]
+            image[pid] = f"images/{prefix}_{pid}.{ext}"
+            (work / image[pid]).write_bytes(data)  # giữ nguyên byte gốc, không nén lại
+    return [{"page_key": f"{prefix}_{i}", "image": image[i], "image_size": list(size[i]),
+             "document_id": meta[i]["document_id"], "page": meta[i]["page"]} for i in pick]
+
+
+def cmd_plan_full(a) -> None:
+    src = SOURCES[a.source]
+    if "sample" not in src:
+        sys.exit("plan-full chỉ dùng cho nguồn chạy phần còn lại, ví dụ cs_full.")
+    base, work = SOURCES[src["sample"]]["work"], src["work"]
+    if (work / "pages.jsonl").exists():
+        sys.exit(f"{work / 'pages.jsonl'} đã có, không lập lại kế hoạch.")
+    if not json.loads((base / "audit_result.json").read_text(encoding="utf-8"))["gate"]["pass"]:
+        sys.exit("Mẫu chưa qua cổng.")
+    frozen = (base / "PROMPT_codex_page_qa.md").read_bytes()
+    run = json.loads((base / "codex_run.json").read_text(encoding="utf-8"))
+    if hashlib.sha256(frozen).hexdigest() != run["prompt_sha256"]:
+        sys.exit("Prompt của mẫu khác mã băm lúc chạy mẫu.")
+    c = json.loads((base / "page_filter.json").read_text(encoding="utf-8"))
+    meta = {p["id"]: p for p in c["pages"]}
+    order = sorted(meta)
+    random.Random(SEED).shuffle(order)  # cùng thứ tự với prepare: 100 trang đầu là mẫu
+    sample = [int(p["page_key"].rsplit("_", 1)[1]) for p in jsonl(base / "pages.jsonl")]
+    if order[:len(sample)] != sample:
+        sys.exit("100 trang đầu của thứ tự seed không khớp trang mẫu.")
+    used, pick = Counter(meta[i]["document_id"] for i in sample), []
+    for i in order[len(sample):]:
+        if len(pick) < FULL_PAGES and used[meta[i]["document_id"]] < MAX_PAGES_PER_BOOK:
+            used[meta[i]["document_id"]] += 1
+            pick.append(i)
+    if len(pick) < FULL_PAGES:
+        sys.exit(f"Chỉ có {len(pick)} trang, thiếu so với {FULL_PAGES}.")
+    rows = export_pages(work, src["raw"], pick, meta, src["sample"])
+    (work / "pages.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
+    for bi in range(0, len(rows), BATCH):
+        (work / "batches" / f"batch_{bi // BATCH:03d}.jsonl").write_text(
+            "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows[bi:bi + BATCH]), encoding="utf-8")
+    (work / "PROMPT_codex_page_qa.md").write_bytes(frozen)
+    s = {"source": src["hf"], "seed": SEED, "sample_pages": len(sample), "pages": len(rows), "batches": -(-len(rows) // BATCH),
+         "max_pages_per_book_including_sample": MAX_PAGES_PER_BOOK, "prompt_sha256": run["prompt_sha256"],
+         "codex_required": run["reported_by_user"], "pages_per_book_including_sample": used.most_common()}
+    (work / "plan_summary.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(s, ensure_ascii=False, indent=1))
 
 
@@ -323,6 +382,8 @@ def wilson(k: int, n: int, z: float = 1.96):
 
 def cmd_summarize(a) -> None:
     src = SOURCES[a.source]
+    if "sample" in src:
+        sys.exit("Phần chạy còn lại không có cổng riêng.")
     pages, rows, qs, errors = load_proposals(src["work"])
     if errors:
         sys.exit(f"{len(errors)} lỗi định dạng trong đề xuất Codex; sửa trước khi tính cổng.")
@@ -432,7 +493,8 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    cmds = {"prepare": cmd_prepare, "check": cmd_check, "review": cmd_review, "summarize": cmd_summarize}
+    cmds = {"prepare": cmd_prepare, "check": cmd_check, "review": cmd_review, "summarize": cmd_summarize,
+            "plan-full": cmd_plan_full}
     for name in cmds:
         p = sub.add_parser(name)
         p.add_argument("--source", choices=sorted(SOURCES), required=True)
