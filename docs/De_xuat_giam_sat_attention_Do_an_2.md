@@ -132,7 +132,8 @@ L_att = − log Σ_{patch ∈ khung} ā(patch)
 - **Nguồn ưu tiên (cập nhật 20/11/2026):** 1.351 trang tiếng Việt đã lọc của SEA-Vision, còn 1.198 trang sau khi bỏ trùng (mục 3.1).
   - Cùng miền với VisR-Bench, có tọa độ dòng.
   - Người viết câu hỏi trên trang, đáp án điền sẵn từ chữ nhãn rồi người xác nhận theo ảnh.
-  - Chia train/holdout của pilot theo tài liệu (phần mã trước số trang trong `image_path`).
+  - Chia train/holdout của pilot theo cụm tài liệu sau khi bỏ trùng (mục 3.1), không theo mã trong tên file vì cùng một trang có thể mang nhiều mã.
+  - Câu hỏi do Codex đề xuất (một câu mỗi trang, xem ảnh), người duyệt từng câu: giữ, sửa (cả câu hỏi, đáp án lẫn khung) hoặc bỏ. Đến 22/11/2026 Codex đã làm 819/1.351 trang.
 - **Sàng lọc các nguồn dự phòng:** xem 30–50 ảnh từ mỗi nguồn trước khi gán:
   - câu `image-span` của ViInfographicVQA;
   - ảnh dạng tài liệu trong phần train MTVQA tiếng Việt (CC BY-NC 4.0, dùng cho học thuật);
@@ -147,9 +148,9 @@ L_att = − log Σ_{patch ∈ khung} ā(patch)
 
 **Pilot (khai báo trước):**
 - **Ba nhánh rút gọn:** C6-pilot, C9-pilot và C9-R-pilot, cùng dữ liệu, cùng số bước.
-- **Dữ liệu:** 500 câu có khung, chia train/holdout **theo ảnh infographic** (khoảng 400/100 câu), không ảnh nào nằm ở cả hai phần.
+- **Dữ liệu:** 500 câu có khung lấy từ các câu SEA-Vision đã duyệt, chia train/holdout **theo cụm tài liệu** (khoảng 400/100 câu), không tài liệu nào nằm ở cả hai phần.
 - **Khung sai của C9-R:** cùng kích thước với khung thật, đặt ở vùng có mật độ chữ tương tự, và không đè lên khung bằng chứng thật.
-- Trước khi gán khung, kiểm lại điều khoản sử dụng của ViInfographicVQA.
+- SEA-Vision chưa có dataset card và giấy phép (commit 49cd8bd). Dữ liệu chỉ dùng cho nghiên cứu, không phân phối lại ảnh; hỏi tác giả về giấy phép trước khi công bố bộ câu hỏi. Nếu dùng nguồn dự phòng (ViInfographicVQA, MTVQA) thì kiểm điều khoản của nguồn đó trước khi gán khung.
 
 **Cổng dừng hai bước:**
 1. **Trên 100 câu holdout:** tỉ lệ attention trong khung của C9-pilot phải cao hơn **cả** C6-pilot và C9-R-pilot. Báo cáo cả mức tăng tuyệt đối lẫn tương đối, vì tăng 1,5 lần có thể đến từ một mức nền rất thấp. Ngưỡng: tăng tuyệt đối ít nhất 10 điểm % so với C6-pilot. Đồng thời, tỉ lệ đúng theo judge của C9-pilot không thấp hơn C6-pilot quá 5 điểm.
@@ -162,13 +163,13 @@ L_att = − log Σ_{patch ∈ khung} ā(patch)
 - **Không đạt:**
   - Dừng C9, báo cáo như một kết quả âm kèm số liệu pilot, và chuyển hướng này sang khóa luận. C6, C7 không bị ảnh hưởng.
   - Nếu attention và độ trúng crop tăng mà tỉ lệ đúng đi ngang, báo cáo như một kết quả về cơ chế.
-  - Nếu C9 tiến bộ trên holdout infographic mà VisR dev đi ngang, bước tiếp theo (ở khóa luận) là đổi nguồn dữ liệu sang trang tài liệu tiếng Việt thật có khung do người duyệt, không gán thêm cùng loại.
+  - Nếu C9 tiến bộ trên holdout SEA-Vision mà VisR dev đi ngang, khả năng là khác biệt giữa hai bộ trang (SEA lấy từ PDF tải trên mạng, VisR là tài liệu nhiều trang) hoặc giữa cách đặt câu hỏi của Codex và của VisR. Không gán thêm cùng loại trước khi xem lỗi trên VisR dev.
 
 ## 7. Rủi ro
 
 | Rủi ro | Ảnh hưởng | Cách xử lý |
 |---|---|---|
-| Lệch miền: khung học trên infographic, đánh giá trên trang chữ đều | C9 không chuyển sang tài liệu | Đo tỉ lệ attention trong khung trên VisR-Bench dev ngay sau pilot; báo cáo cả khi âm |
+| Lệch miền: khung học trên trang SEA-Vision (hoặc infographic nếu phải dùng nguồn dự phòng), đánh giá trên VisR | C9 không chuyển sang VisR | Đo tỉ lệ attention trong khung trên VisR-Bench dev ngay sau pilot; báo cáo cả khi âm |
 | Học vùng nổi bật thay vì dùng câu hỏi: trên infographic đáp án thường nổi về cỡ chữ, màu, vị trí | Attention dồn vào vùng nổi bật, không phân biệt được các ô giống nhau trên trang tài liệu | Chọn mẫu gần miền trước khi gán (trang dày chữ, có vùng gây nhầm); cổng dừng bước 2 đo trên VisR dev |
 | Giám sát vài head kém hơn giám sát mọi layer (ablation của 2511.12738) | C9 yếu vì thiết kế nhắm head | Ghi nhận như một phát hiện; nếu còn tài nguyên, thêm C9-all (giám sát mọi layer) như phân tích phụ, không kiểm định |
 | Mức tăng chỉ do điều chuẩn | Kết luận sai về cơ chế | Đối chứng C9-R |
@@ -191,8 +192,9 @@ Với thứ tự này, C9 đầy đủ rất sát hạn tuần 10. Khả năng t
 ## 9. Điều em xin ý kiến
 
 1. Có đồng ý thêm C9 và C9-R vào ĐA2 ở mức pilot có điều kiện (sau C6/C7, kèm cổng dừng ở mục 6) không ạ? Nếu đồng ý, em sẽ sửa scope mục 5 và 6 trước khi có kết quả dev của C3–C5.
-2. Có chấp nhận nguồn khung là "đề xuất tự động + người duyệt từng câu" trên ViInfographicVQA không ạ?
-3. Có nên thêm thí nghiệm phụ tiếng Anh trên 1.623 câu người gán của BBox-DocVQA (đo tỉ lệ attention trong khung, không train) không, hay để sang khóa luận?
+2. Có chấp nhận nguồn câu hỏi và khung là "Codex đề xuất + người duyệt từng câu" trên trang tài liệu SEA-Vision không ạ? (Nguồn dự phòng: ViInfographicVQA, MTVQA.)
+3. **Đối chứng đúng dữ liệu cho bản C9 đầy đủ (sửa 24/11/2026).** Nếu thầy/cô đồng ý đưa các câu SEA-Vision đã duyệt (`pilot_train`) vào dữ liệu train chung của C6/C7 (scope mục 7.2), C9 train đúng trên dữ liệu của C6 và chỉ khác loss, nên không cần thêm lượt C6 nào. Phần `pilot_holdout` vẫn nằm ngoài dữ liệu train. Nếu không đồng ý, em giữ phương án (a) thêm một lượt C6 trên dữ liệu công khai + SEA (khoảng 5–8 giờ GPU) hoặc (b) chỉ kết luận ở mức pilot. Thầy/cô thấy thế nào ạ?
+4. Có nên thêm thí nghiệm phụ tiếng Anh trên 1.623 câu người gán của BBox-DocVQA (đo tỉ lệ attention trong khung, không train) không, hay để sang khóa luận?
 
 ## Tài liệu tham khảo
 

@@ -94,7 +94,12 @@ Tìm lại trên arXiv, ACL Anthology, Hugging Face (API tìm kiếm) và bài k
 | UIT-ViQuAD 1.0/2.0 (COLING 2020; VLSP 2021) | Đoạn Wikipedia (chỉ có chữ) | Khoảng 23.000 câu người viết, có span đáp án | Người viết | Công khai | Nếu dàn trang đoạn văn thành ảnh thì có câu hỏi do người viết và khung bằng chứng chính xác. Đổi lại, ảnh là ảnh dựng, không phải trang thật; cần quyết định có chấp nhận không |
 | CC-OCR (đa ngôn ngữ) | Phần tiếng Việt: 10 ảnh tài liệu, 140 ảnh cảnh | 150 ảnh | OCR | HF `wulipc/CC-OCR` | Quá nhỏ |
 | VNDoc (khảo sát 2506.05061) | Văn bản pháp luật, hóa đơn, CV | 226 tài liệu | Phát hiện chữ | Chưa rõ | Quá nhỏ |
+| VieBookRead (`thaodd11`) | Sách scan 1850–2003 | 27.025 trang | Chữ và khung do Azure OCR (giả nhãn) | HF, đã được duyệt quyền 13/11 | Nguồn trang dày chữ dự phòng; chưa tải. Sách cũ nên phải lọc kỹ nội dung chính trị, tôn giáo |
 | ViOCRVQA (khảo sát 2506.05061) | Ảnh có chữ | 28.000 ảnh, 120.000 câu | Chưa rõ | arXiv | Khảo sát chỉ ghi "ảnh có chữ"; *[cần kiểm chứng loại ảnh]* |
+
+**Các bộ 5CD-AI đang chờ duyệt quyền (24/11/2026; card đang khóa nên đánh giá theo tên bộ):** Viet-Doc-VQA-II và Viet-Doc-VQA-verIII có thể thêm nguồn ảnh trang. Viet-ViTextVQA-gemini-VQA và Viet-OpenViVQA-gemini-VQA nhiều khả năng dùng lại ảnh ViTextVQA, OpenViVQA với nhãn Gemini: không dùng thay nhãn người, và có nguy cơ chứa ảnh test của ViTextVQA trong thiết kế 2 × 2. Viet-LAION-Gemini-VQA (ảnh web) và Viet-Handwriting-OCR-v2 (chữ viết tay) lệch đề tài.
+
+**ChartTableViVQA, câu tra ô (24/11/2026):** luật cũ đếm khoảng 3.900 câu vì tính cả câu so sánh, đếm, "nội dung gì". Luật chặt: 1.906 câu (717 biểu đồ, 1.189 bảng). Xem 36 câu biểu đồ: 36/36 có in con số trên hình; 1 câu nhãn sai (biểu đồ 0872: đáp án 65,5% trong khi phần "Cây hàng năm" năm 2005 in 34.5); vài câu khác cách viết số (362,0 và 362).
 
 ## Nguồn
 

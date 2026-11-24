@@ -8,6 +8,9 @@ Luật "tra ô" cho ChartTableViVQA (bộ không có nhãn loại câu; đáp á
 kết quả tính hoặc loại khác; đáp án không có số thì tra ô khi khớp hoặc nằm trong chữ của các ô. Đây là xấp xỉ để ước
 lượng, không phải nhãn. Lưu ý dữ liệu biểu đồ là số liệu gốc, số đọc trên ảnh có thể không hiện đủ.
 
+Luật chặt (24/11/2026, `lookup_strict`, dùng để chọn câu train): đáp án có đúng một số, số đó có trong ô, đáp án ≤ 8 từ, và
+câu hỏi không có từ chỉ so sánh, đếm, tính, diễn giải (NOT_LOOKUP). Luật cũ tính cả "năm nào thấp nhất", "nội dung gì".
+
 Chạy từ gốc repo: python -X utf8 -m src.data_prep.count_train_sources [--mtvqa-vi-train N_CÂU:N_ẢNH]
 Ghi data/processed/train_sources_count.json.
 """
@@ -66,6 +69,17 @@ def eval_image_ids() -> set:
     return {json.loads(l)["document_id"] for l in p.read_text(encoding="utf-8").splitlines() if l.strip()}
 
 
+NOT_LOOKUP = re.compile(
+    r"nhất|chênh lệch|khác biệt|so với|so sánh|tăng|giảm|tổng|trung bình|gấp|hơn|kém|có bao nhiêu|nội dung|thể hiện|xu hướng|"
+    r"bao nhiêu (năm|tháng|vùng|nước|quốc gia|loại|nhóm|mặt hàng|tỉnh)|đơn vị|mấy|nhận xét|tốc độ|trở lên|trên \d|dưới \d|"
+    r"từ năm .* đến|giai đoạn|năm nào|những|liệt kê|lớn|vượt|ít|nhiều")
+
+
+def is_strict_lookup(question: str, answer: str, cell_nums: set) -> bool:
+    nums = re.findall(r"\d+(?:[.,]\d+)*", nfc(answer))
+    return len(nums) == 1 and nums[0] in cell_nums and words(answer) <= 8 and not NOT_LOOKUP.search(nfc(question).lower())
+
+
 def vitextvqa():
     d = RAW / "vitextvqa"
     res = {}
@@ -109,7 +123,7 @@ def charttable():
     res = {}
     for kind in ("chart", "table"):
         rows = json.loads((d / f"{kind}.json").read_text(encoding="utf-8"))
-        qs, lab = [], []
+        qs, lab, strict, strict_imgs = [], [], 0, set()
         for r in rows:
             if kind == "table":
                 cells = list(r["columns"]) + [v for row in r["rows"] for v in row.values()]
@@ -122,13 +136,17 @@ def charttable():
                 a = norm(q["answer"])
                 nums = re.findall(r"\d+(?:[.,]\d+)*", nfc(q["answer"]))
                 qs.append(q["answer"])
+                if is_strict_lookup(q["question"], q["answer"], cell_nums):
+                    strict += 1
+                    strict_imgs.add(r["document_id"])
                 # Đáp án thường kèm đơn vị ("3550,7 nghìn tấn."): tính là tra ô khi mọi số trong đáp án có trong các ô
                 # (không phải kết quả tính); đáp án không có số thì tra ô khi khớp / nằm trong chữ của các ô.
                 if nums:
                     lab.append("lookup_number" if all(n in cell_nums for n in nums) else "computed_or_other")
                 else:
                     lab.append("lookup_text" if a and (a in cn or a in blob) else "text_other")
-        res[kind] = summarize(f"ChartTableViVQA {kind}", qs, len(rows), lab)
+        res[kind] = summarize(f"ChartTableViVQA {kind}", qs, len(rows), lab,
+                              {"lookup_strict": strict, "lookup_strict_images": len(strict_imgs)})
     return res
 
 

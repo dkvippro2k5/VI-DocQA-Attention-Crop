@@ -1,8 +1,9 @@
 """Chuẩn bị và kiểm dữ liệu câu hỏi cho pilot C9 từ phần parsing tiếng Việt của SEA-Vision (cách B, chốt 20/11/2026).
 
 Cách B: Codex xem ảnh trang và danh sách dòng chữ, đề xuất một câu hỏi + đáp án + dòng bằng chứng cho mỗi trang;
-người duyệt 100% (giữ / sửa / bỏ). Dữ liệu này chỉ dùng cho C9 (docs/De_xuat_giam_sat_attention_Do_an_2.md),
-không đưa vào dữ liệu train của C6/C7 và không đụng tới VisR-Bench dev/test.
+người duyệt 100% (giữ / sửa / bỏ). Dùng cho C9 (docs/De_xuat_giam_sat_attention_Do_an_2.md). Từ 24/11/2026, phần
+`pilot_train` tạm chốt đưa vào dữ liệu train chung của C6/C7 (scope mục 7.2, chờ GVHD); `pilot_holdout` thì không. Không
+đụng tới VisR-Bench dev/test.
 
 Nguồn: huggingface.co/datasets/xingranzhao/SEA-Vision (commit 49cd8bd), đã kiểm ở notebooks/seavision_check.ipynb.
 Nhãn chữ của SEA-Vision lấy từ lớp chữ PDF (không do người gõ), nên:

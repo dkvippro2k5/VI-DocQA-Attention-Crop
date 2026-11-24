@@ -26,6 +26,7 @@
   - thêm bước chấm mù kiểm judge (mục 6.1) và ba phân tích bổ sung không kiểm định (mục 9);
   - chạy thử C7 song song với các nhánh crop ở tuần 6–7 (mục 11).
 - 20/11/2026, trước khi chạy bất kỳ nhánh crop nào trên dev 4 bộ: thêm mục 6.2, gồm cách định nghĩa kích thước crop, lưới kích thước, quy tắc chọn s* và cách dựng B1a, R, O.
+- 24/11/2026, trước khi train C6/C7 và trước khi có kết quả nào của hai nhánh này (**tạm chốt, chờ GVHD đồng ý**): dữ liệu train C6/C7 thêm trang tài liệu dày chữ và ChartTableViVQA (mục 7.2). Nhãn Computer Science là LLM viết, người duyệt một mẫu. RQ4 viết lại (mục 4).
 
 ---
 
@@ -66,11 +67,11 @@ Cho một ảnh trang (hoặc ảnh có chữ) và câu hỏi q, VLM sinh câu t
 - **RQ1:** Mức cải thiện của crop theo attention (ViCrop, HAVC) so với model gốc thay đổi thế nào khi đổi **loại ảnh** (ảnh cảnh / tài liệu dày chữ) và **ngôn ngữ** (Anh / Việt)?
 - **RQ2:** Trên tài liệu tiếng Việt, crop training-free có cải thiện VLM không, đặc biệt ở câu hỏi cần đọc chi tiết nhỏ / dấu thanh?
 - **RQ3 (đóng góp chính):** Chọn head bằng tác vụ chẩn đoán **tiếng Việt có dấu** có cho crop tốt hơn chọn head bằng chữ tiếng Anh như HAVC gốc không?
-- **RQ4:** LoRA trên các layer chọn theo chẩn đoán, train trên dữ liệu VQA tiếng Việt giàu chữ nhưng không phải tài liệu, chuyển được sang trang tài liệu tiếng Việt đến mức nào, và đánh đổi gì về độ chính xác và chi phí so với LoRA trên toàn bộ layer attention? *(Viết lại 19/11/2026; bản trước hỏi về LoRA "chỉ gắn vào các head đã chẩn đoán" và so với C5.)*
+- **RQ4:** LoRA trên các layer chọn theo chẩn đoán, train trên dữ liệu VQA tiếng Việt giàu chữ mà chỉ một phần là trang tài liệu dày chữ (khoảng 38%, chủ yếu sách tin học), chuyển được sang tài liệu của VisR-Bench tiếng Việt đến mức nào, và đánh đổi gì về độ chính xác và chi phí so với LoRA trên toàn bộ layer attention? *(Viết lại 19/11/2026; bản trước hỏi về LoRA "chỉ gắn vào các head đã chẩn đoán" và so với C5. Sửa 24/11/2026: dữ liệu train có thêm trang dày chữ; bản trước ghi "không phải tài liệu".)*
 
 **Giả thuyết cho RQ3:** dấu thanh là chi tiết nhỏ, nằm trên/dưới ký tự; head định vị tốt chữ Latin không dấu chưa chắc khoanh đủ vùng dấu. Kết quả âm (không khác biệt) vẫn được báo cáo như một phát hiện. Kết quả chẩn đoán đã có: head chọn bằng tiếng Việt định vị chữ tiếng Việt tốt hơn head chọn bằng tiếng Anh khoảng 2 điểm %, rõ hơn ở chữ có dấu (báo cáo tuần 4). Câu hỏi còn mở là chênh lệch này có chuyển thành chênh lệch về câu trả lời không.
 
-**Giả thuyết cho RQ4:** LoRA trên 12 layer chọn theo chẩn đoán có khoảng 1/3 số tham số của LoRA trên 36 layer, nên ít bị quá khớp khi dữ liệu nhỏ và khác miền, và có thể đạt gần C7 với chi phí thấp hơn. Thiết kế không trả lời được câu "chọn layer theo chẩn đoán có hơn chọn layer ngẫu nhiên không" (không có đối chứng C6-R cùng số tham số); báo cáo không kết luận về điều đó. Kết quả âm (không chuyển được sang tài liệu, hoặc C6 kém rõ so với C7) vẫn được báo cáo.
+**Giả thuyết cho RQ4:** LoRA trên 12 layer chọn theo chẩn đoán có khoảng 1/3 số tham số của LoRA trên 36 layer, nên ít bị quá khớp khi dữ liệu nhỏ và chỉ gần miền một phần, và có thể đạt gần C7 với chi phí thấp hơn. Thiết kế không trả lời được câu "chọn layer theo chẩn đoán có hơn chọn layer ngẫu nhiên không" (không có đối chứng C6-R cùng số tham số); báo cáo không kết luận về điều đó. Thiết kế cũng không tách được riêng phần đóng góp của trang dày chữ, vì không có lượt train bỏ phần này. Kết quả âm (không chuyển được sang tài liệu, hoặc C6 kém rõ so với C7) vẫn được báo cáo.
 
 ## 5. Phạm vi
 
@@ -222,14 +223,34 @@ Ghi trước khi chạy C4, C5, B1a, R, O trên dev 4 bộ (`src/crop/run_dev.py
 
 ### 7.2. Train cho C6, C7
 
-| Bộ | Phần dùng | Nhãn |
-|---|---|---|
-| ViInfographicVQA | single-image train, lọc câu trích từ ảnh (`image-span`, `multi-span`), ưu tiên loại Text/Table | Gemini sinh, người duyệt |
-| ViTextVQA | tập train | Người gán *[cần kiểm tra quy trình]* |
-| MTVQA tiếng Việt | tập train (4.011 câu) | Người bản ngữ gán |
+**Tạm chốt 24/11/2026 (chờ GVHD đồng ý), khoảng 18.000 câu, C6 và C7 dùng cùng một danh sách:**
 
-- Ô ảnh cảnh tiếng Việt (ViTextVQA) gần miền train của C6/C7; ô tài liệu tiếng Việt là chuyển miền. Phân tích RQ4 dựa trên sự khác biệt này.
-- Dữ liệu cùng miền: SEA-Vision đã công bố và đã kiểm (19/11/2026). Không dùng: đáp án tiếng Việt là bản dịch ngược, không chép nguyên văn từ ảnh, và không có câu hỏi trên trang tài liệu. Viet-Doc-VQA-II vẫn chờ (kiểm 100 mẫu trước khi dùng). Chi tiết ở [Nguon_du_lieu_tieng_Viet.md](Nguon_du_lieu_tieng_Viet.md).
+| Loại | Bộ, phần dùng | Câu (xấp xỉ) | Tỉ lệ | Nhãn |
+|---|---|---|---|---|
+| Trang dày chữ | Viet-ComputerScience-VQA: **chỉ lấy ảnh**, Codex viết câu hỏi và đáp án ngắn | 6.000 | 33% | LLM viết; người duyệt một mẫu đạt cổng 145/145 (dưới đây) |
+| Trang dày chữ | SEA-Vision phần parsing, chỉ `pilot_train` | 800 | 5% | Codex đề xuất, người duyệt 100% |
+| Infographic | ViInfographicVQA single-image train, `image-span` và `multi-span` | 5.000 | 28% | Gemini sinh, người duyệt |
+| Biểu đồ, bảng | ChartTableViVQA, chỉ câu tra ô | 1.900 | 10% | GPT-4o sinh, người Việt duyệt |
+| Ảnh cảnh và tài liệu | MTVQA tiếng Việt, tập train (4.011 câu) | 2.300 | 13% | Người bản ngữ gán |
+| Ảnh cảnh | ViTextVQA, tập train | 2.000 | 11% | Người gán *[cần kiểm tra quy trình]* |
+
+- **Vì sao đổi:** danh sách cũ (ViInfographicVQA, ViTextVQA, MTVQA) gần như không có trang tài liệu dày chữ như VisR-Bench.
+- **Quy tắc khóa (đặt trước):**
+  - Thêm nguồn mới chỉ trước lượt train đầu tiên của C7, và phải qua cùng các cổng: kiểm trùng với mọi tập đánh giá; nhãn LLM chưa duyệt hết thì qua cổng duyệt mẫu. Bộ đang chờ quyền tải (Viet-Doc-VQA-II, Viet-Doc-VQA-verIII) thuộc trường hợp này.
+  - Thành phần và tỉ lệ khóa tại lượt train đầu tiên (không tính lượt chạy thử đo VRAM). Không đổi sau khi có bất kỳ kết quả dev nào của C6/C7.
+  - Danh sách mẫu lấy bằng script với seed cố định, lưu cùng kết quả.
+- **Computer Science (`src/data_prep/codex_page_qa.py`):** ngưỡng đặt trước và commit trước khi Codex chạy (23/11): ≥ 95% câu đạt, trên ít nhất 100 câu. Kết quả 24/11: 145/145 câu trên 77 trang (1 câu "đúng nhưng dở", không đưa vào train). Ba lưu ý phải ghi khi báo cáo:
+  - người duyệt chấm trên trang duyệt không ghi ảnh đã hiện; có lời xác nhận của người duyệt và Claude kiểm chéo cả 145 câu;
+  - chỉ có 31 cuốn sách; 50% đáp án mẫu có dấu;
+  - ảnh rộng 700 px nên vào model gần như không bị thu nhỏ, còn trang VisR (mẫu 30 ảnh: rộng khoảng 1.550–3.300 px) bị thu nhỏ mạnh. Nguồn này gần VisR về mật độ chữ, không gần về cỡ chữ thực tế.
+
+  Chạy phần còn lại phải đúng prompt và model của mẫu (Codex sol, mức ultra), có giới hạn số trang mỗi sách đặt trước khi chạy.
+- **SEA-Vision:** phần VQA không dùng (đáp án là bản dịch ngược). `pilot_holdout` **không** vào dữ liệu train của C6/C7, để đo cổng dừng của C9.
+- **ChartTableViVQA:** "tra ô" là câu có đáp án là một con số in sẵn trong bảng hoặc trên biểu đồ, không cần so sánh, đếm hay tính (luật ở `src/data_prep/count_train_sources.py`). Luật cũ đếm khoảng 3.900 câu là quá lỏng; luật chặt còn 1.906 câu (717 biểu đồ, 1.189 bảng). Xem 36 câu biểu đồ ngẫu nhiên: 36/36 có in con số trên hình, 1 câu nhãn sai. Đây là kiểm sơ bộ; phải kiểm 100 mẫu trước khi train.
+- **ViInfographicVQA:** giữ 443 câu ảnh loại "Quốc phòng - An ninh" (người dùng quyết 24/11: bộ công khai, đã có người duyệt). Đây là ngoại lệ so với quy tắc lọc nội dung nhạy cảm áp cho dữ liệu tự làm.
+- **Chuẩn hóa đáp án, chung cho mọi bộ:** NFC, bỏ khoảng trắng thừa, bỏ dấu chấm cuối câu; giữ đơn vị và cách viết số.
+- Ô ảnh cảnh tiếng Việt (ViTextVQA) cùng loại với một phần dữ liệu train; ô tài liệu tiếng Việt chỉ gần một phần. Phân tích RQ4 dựa trên sự khác biệt này.
+- Chi tiết các nguồn ở [Nguon_du_lieu_tieng_Viet.md](Nguon_du_lieu_tieng_Viet.md).
 
 ### 7.3. Ảnh chẩn đoán head
 
@@ -337,7 +358,7 @@ Giới hạn cần nêu trong báo cáo:
 
 1. **Phương pháp:** biến thể HAVC với tác vụ chẩn đoán head theo ngôn ngữ đích (tiếng Việt có dấu), kèm so sánh có kiểm soát với ViCrop và HAVC gốc (RQ2, RQ3).
 2. **Phân tích:** crop theo attention còn tác dụng tới đâu khi đổi loại ảnh và ngôn ngữ (RQ1); head/layer nào của VLM định vị chữ tiếng Việt, khác gì so với chữ tiếng Anh.
-3. **Khả năng chuyển miền của LoRA trên các layer chọn theo chẩn đoán**, so với LoRA trên mọi layer attention, về độ chính xác và chi phí, khi không có dữ liệu train cùng miền (RQ4); thêm phân tích fine-tune và crop có bổ sung cho nhau không.
+3. **Khả năng chuyển miền của LoRA trên các layer chọn theo chẩn đoán**, so với LoRA trên mọi layer attention, về độ chính xác và chi phí, khi dữ liệu train chỉ gần miền một phần (RQ4); thêm phân tích fine-tune và crop có bổ sung cho nhau không.
 4. **Tài nguyên:** dataset dev/test tài liệu tiếng Việt có bbox và nhãn loại câu hỏi; bộ ảnh chẩn đoán tiếng Việt; code tái hiện HAVC; code LoRA và hai adapter đã train.
 
 ## 11. Kế hoạch thực hiện (14 tuần)
@@ -366,7 +387,7 @@ Giới hạn cần nêu trong báo cáo:
 | Chia dev/test VisR-Bench, gán `question_type` | Xong (18/11/2026), `data/qa/visr_bench_vi_v2.jsonl`: dev 251 câu (30,2%, 8 tài liệu), test 580 câu (11 tài liệu); `question_type` small_detail / table / text = 29 / 46 / 176 (dev) và 64 / 106 / 410 (test); tổng TVD 0,010. Loại bằng chứng: Codex kiểm 187 câu, người duyệt 55 câu |
 | B0 trên dev 4 bộ | Chạy lại với vision tower fp32 (18/11/2026): hết 6 câu suy biến, điểm không giảm (`results/B0_base/README.md`). Xong cả 4 bộ dev (19/11/2026): VisR 251 câu; ba bộ công khai 300 câu mỗi bộ, 100 câu cũ chạy lại cho câu trả lời giống hệt từng ký tự (tái lập 300/300). Lượt fp16 cũ giữ ở `results/B0_base/superseded_fp16_vision/` |
 | Chẩn đoán head EN/VI (C4, C5) | Xong, chạy lại với vision tower fp32 (17/11/2026). Danh sách expert head **trùng hoàn toàn** với lượt fp16 (EN 35/35, VI 44/44, cùng thứ tự top-8); tỉ lệ đọc đúng token VI tăng nhẹ 99,17% → 99,46%, EN giữ 99,68%. Chi phí: 1,24–1,26 s/ảnh (gấp khoảng 2 lần fp16), VRAM đỉnh 6,66 GB. Code inference HAVC đã có |
-| Dữ liệu train C6/C7 | Đã tải ViInfographicVQA; đã soạn thư xin dữ liệu ([Thu_xin_du_lieu.md](Thu_xin_du_lieu.md)) |
+| Dữ liệu train C6/C7 | Tạm chốt hỗn hợp khoảng 18.000 câu (24/11/2026, mục 7.2), chờ GVHD. Đã tải ViInfographicVQA, ViTextVQA, ChartTableViVQA, Viet-ComputerScience-VQA. Còn: Codex viết phần còn lại của Computer Science, người duyệt SEA, tải MTVQA, kiểm 100 mẫu ChartTableViVQA |
 
 | LLM-judge cục bộ | Xong (19/11/2026): Qwen3.8-27B, κ = 0,92 trên 50 câu; đã chấm B0 cả 4 bộ dev. Judge đúng: TextVQA 75,3, DocVQA 87,7, ViTextVQA 66,7, VisR `short` 58,3 (`results/B0_base/README.md`) |
 
@@ -390,7 +411,7 @@ Việc tiếp theo: chạy `crop_dev.ipynb` (sweep), chấm judge, chọn s*, ch
 | Tự cài HAVC sai khác paper | C4 không tái hiện được | Kiểm tra trên TextVQA một tập nhỏ, so với số trong paper; báo cáo rõ sai khác |
 | Can thiệp không cải thiện trên tiếng Việt | RQ2/RQ3 cho kết quả âm | Vẫn báo cáo được; nhánh O (crop theo bbox chuẩn) tách lỗi định vị khỏi lỗi đọc; thiết kế 2 × 2 và phân tích cơ chế (entropy, số head qua lọc) giải thích nguyên nhân; nhánh thêm C8 chỉ theo quy tắc khai báo trước ở mục 6.1 |
 | QLoRA vượt VRAM hoặc quá chậm trên T4 | Không chạy được C6/C7 | Giảm `max_pixels`, rank, độ dài chuỗi; gradient checkpointing; giảm số mẫu train; dùng Vintern-1B nếu Qwen 3B không vừa (ghi rõ) |
-| Dữ liệu train lệch miền | LoRA không chuyển được sang tài liệu | Là một kết quả của RQ4, vẫn báo cáo; xin thêm dữ liệu cùng miền (Viet-Doc-VQA-II; SEA-Vision đã kiểm, không dùng được) |
+| Dữ liệu train lệch miền | LoRA không chuyển được sang tài liệu | Là một kết quả của RQ4, vẫn báo cáo. Từ 24/11/2026 thêm khoảng 38% trang dày chữ (mục 7.2); phần còn lệch là thể loại (sách tin học) và cỡ chữ thực tế |
 | Hết hạn mức Kaggle | Chậm tiến độ | Đo trước thời gian mỗi lượt; ưu tiên C5, C4, C6, C7; giảm số cấu hình dò |
 | Annotation chậm | Không đủ câu test | Ưu tiên test hơn dev; giữ đủ nhóm chi tiết nhỏ; nếu dưới 300 câu thì báo cáo là kết quả khảo sát, không kết luận mạnh |
 | LLM-judge thiếu ổn định | Đánh giá kém tin cậy | Đáp án chuẩn do người duyệt; đo κ với người; báo cáo kèm EM/F1 |
@@ -407,5 +428,5 @@ Việc tiếp theo: chạy `crop_dev.ipynb` (sweep), chấm judge, chọn s*, ch
 Khóa luận mở rộng trên kết quả của ĐA2:
 
 - **Truy xuất trên tài liệu nhiều trang:** OCR + LLM (A), RAG văn bản + VLM (B), Multimodal RAG có sẵn (C1: ColVintern-1B + Vintern-1B; C2: ColQwen + Qwen2.5-VL-3B), rồi đặt C5/C6 lên trên nhánh truy xuất tốt nhất. Đo Recall@K, MRR cấp trang.
-- **LoRA với dữ liệu cùng miền**, nếu xin được dữ liệu trang tài liệu tiếng Việt có nhãn người (SEA-Vision, ...).
+- **LoRA với dữ liệu cùng miền** ở quy mô lớn hơn, nếu xin được dữ liệu trang tài liệu tiếng Việt có nhãn người.
 - **Agentic RAG (tùy chọn):** đưa crop theo attention thành một tool mà agent tự quyết định gọi, so với crop cố định ở C5.
