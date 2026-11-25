@@ -1,0 +1,15 @@
+{
+  "what": "Chẩn đoán attention và gradient từng head trên dev VisR-Bench-VI (src/crop/dump_heads.py run); không phải nhánh, không chọn cấu hình",
+  "date": "2026-11-25",
+  "gpu": "Kaggle 2 x T4, mỗi GPU một shard",
+  "n_questions": 251,
+  "answer_tokens_max": 8,
+  "precision": "LLM fp16, vision fp32, eager, max_pixels = 1024*28*28",
+  "sec_per_question": 6.0,
+  "sec_note": "Trung bình trong log; gồm backward tới 8 token, tính phủ cho 576 head x 3 kích thước x 2 bản đồ trên CPU và ghi file, không phải thời gian của HAVC",
+  "vram_peak_gb_logged": 10.35,
+  "vram_note": "Đỉnh đo theo từng câu, log chỉ in mỗi 10 câu: khoảng 10.27-10.35 GB ở các câu được in; đỉnh thật của cả lượt có thể cao hơn một chút",
+  "same_as_sweep": {"first_token": "251/251", "top8_heads": "251/251", "boxes_rebuilt_short_168": "100% ở s = 0.20, 0.30, 0.45"},
+  "raw": "results/_shards/dump/*.npz (không commit)",
+  "reproduce": "python -X utf8 -m src.crop.dump_heads analyze"
+}
