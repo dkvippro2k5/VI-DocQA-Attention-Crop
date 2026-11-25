@@ -1,0 +1,45 @@
+{
+  "stage": "sweep",
+  "split": "dev",
+  "datasets": [
+    "textvqa",
+    "docvqa",
+    "vitextvqa",
+    "visr_bench_vi"
+  ],
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "dtype": "float16",
+  "vision_dtype": "float32",
+  "attn": "eager",
+  "max_pixels": 802816,
+  "b1a_max_pixels": 1605632,
+  "sizes": [
+    0.2,
+    0.3,
+    0.45
+  ],
+  "s_star": null,
+  "size_def": "cạnh cơ sở = s * sqrt(W*H) của ảnh gốc",
+  "input_mode": "orig_crop",
+  "crop_upscale": "bicubic tới diện tích max_pixels",
+  "K": 8,
+  "alpha": 0.4,
+  "tau": 0.1,
+  "entropy_thresh": 0.3,
+  "lambda_c": 0.1,
+  "lambda_d": 0.5,
+  "grad_scale": 1024.0,
+  "prompt_version": "p2",
+  "max_new_tokens": 384,
+  "decoding": "greedy",
+  "seed": 0,
+  "nshard": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "accelerate": "1.15.0",
+  "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "branch": "C4"
+}
