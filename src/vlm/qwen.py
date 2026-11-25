@@ -44,8 +44,33 @@ def upcast_vision(model):
     return model
 
 
+VISION_CHUNK_ABOVE = 4200  # patch; ảnh ở max_pixels mặc định có tối đa 4096 patch nên không đi qua nhánh này
+
+
+def chunk_large_vision_attention():
+    """Attention eager của vision tower dựng ma trận 16 head x N x N fp32 cùng lúc: ở B1a (N tới khoảng 8.160 patch) là
+    2 x 4 GiB, không vừa một T4 (lượt 25/11/2026). Với N > VISION_CHUNK_ABOVE thì tính từng head, cùng công thức. Ảnh nhỏ
+    hơn và attention của LLM vẫn gọi đúng hàm gốc, nên B0 và các nhánh crop không đổi."""
+    from transformers.models.qwen2_5_vl import modeling_qwen2_5_vl as m
+    orig = m.eager_attention_forward
+    if getattr(orig, "_chunked", False):
+        return
+
+    def forward(module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
+        if not (isinstance(module, m.Qwen2_5_VLVisionAttention) and query.shape[2] > VISION_CHUNK_ABOVE):
+            return orig(module, query, key, value, attention_mask, scaling, dropout=dropout, **kwargs)
+        assert attention_mask is None and not module.training
+        out = [orig(module, query[:, h:h + 1], key[:, h:h + 1], value[:, h:h + 1], None, scaling, **kwargs)[0]
+               for h in range(query.shape[1])]  # mỗi phần: (1, N, 1, head_dim)
+        return torch.cat(out, dim=2), None
+
+    forward._chunked = True
+    m.eager_attention_forward = forward
+
+
 def load_qwen(model_id: str = DEFAULT_MODEL, max_pixels: int = DEFAULT_MAX_PIXELS, attn: str = "eager",
               vision_fp32: bool = True):
+    chunk_large_vision_attention()
     processor = AutoProcessor.from_pretrained(model_id, max_pixels=max_pixels)
     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
         model_id, torch_dtype=torch.float16, device_map="auto", attn_implementation=attn).eval()

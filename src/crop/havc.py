@@ -91,17 +91,25 @@ def _attn_rows_incremental(model, inp, layers):
     prefill N−1 token đầu không giữ gradient (lấy KV cache), rồi chạy lại riêng token cuối có gradient.
     Hàng attention của token cuối ở layer l chỉ ảnh hưởng tới logit của token cuối qua trạng thái của chính token cuối
     ở các layer sau; K, V của các token trước không phụ thuộc vào nó (attention nhân quả). Nên ∂ log p(y*) / ∂ a_l[cuối]
-    tính trên đồ thị một token cho đúng cùng giá trị như đồ thị đầy đủ. Đã kiểm trên model tí hon cấu hình ngẫu nhiên
-    (scratch test, sai khác cỡ sai số làm tròn fp32)."""
+    tính trên đồ thị một token cho đúng cùng giá trị như đồ thị đầy đủ. Đã kiểm trên model tí hon trọng số ngẫu nhiên với
+    input của processor thật (sai khác cỡ sai số làm tròn fp32).
+
+    Sửa 25/11/2026: processor trả thêm `mm_token_type_ids` theo chiều chuỗi, phải cắt cùng input_ids; và position_ids (M-RoPE)
+    tính một lần trên cả chuỗi rồi truyền tường minh, vì khi forward chỉ một token mà kèm mask N token, transformers tự suy
+    ra position_ids dài N. Bản 23/11 dừng lỗi ở prefill nên chưa sinh kết quả nào."""
     import torch
     ids, mask = inp["input_ids"], inp["attention_mask"]
     n = ids.shape[1]
-    pre = dict(inp)
-    pre["input_ids"], pre["attention_mask"] = ids[:, :-1], mask[:, :-1]
+    pos = model.model.compute_3d_position_ids(
+        input_ids=ids, image_grid_thw=inp["image_grid_thw"], video_grid_thw=None, inputs_embeds=None,
+        attention_mask=mask, past_key_values=None, mm_token_type_ids=inp["mm_token_type_ids"])
+    assert pos is not None and pos.shape[-1] == n, "không tính được position_ids 3 chiều"
+    # cắt mọi tensor theo chiều chuỗi (input_ids, attention_mask, mm_token_type_ids)
+    pre = {k: v[:, :-1] if v.dim() == 2 and tuple(v.shape) == (1, n) else v for k, v in inp.items()}
     with torch.no_grad():
-        cache = model(**pre, use_cache=True).past_key_values
-    out = model(input_ids=ids[:, -1:], attention_mask=mask, past_key_values=cache, use_cache=True,
-                cache_position=torch.tensor([n - 1], device=ids.device), output_attentions=True)
+        cache = model(**pre, position_ids=pos[..., :-1], use_cache=True).past_key_values
+    out = model(input_ids=ids[:, -1:], attention_mask=mask, position_ids=pos[..., -1:], past_key_values=cache,
+                use_cache=True, cache_position=torch.tensor([n - 1], device=ids.device), output_attentions=True)
     return out.logits[0, -1], [out.attentions[l] for l in layers]
 
 
