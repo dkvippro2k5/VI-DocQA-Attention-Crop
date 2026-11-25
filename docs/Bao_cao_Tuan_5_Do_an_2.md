@@ -17,6 +17,7 @@
 - **Đã chạy xong lượt quét dev cho C4, C5 (3 kích thước crop) và B1a.** Judge chưa chấm phần này, nên **chưa chọn được kích thước crop s\* và chưa kết luận được nhánh nào hơn B0**.
 - **Số sơ bộ (chứa đáp án, chưa kiểm định):** gộp 4 bộ B0 64,9, B1a 67,4, C5 67,2–69,8. Trên DocVQA và VisR-Bench, C5 không tách được khỏi B1a. Trên ViTextVQA, C5 cao hơn B0 và B1a, nhưng chưa tách được định vị khỏi phóng to ảnh. Mục 6.7 ghi các nguyên nhân có thể có và cách kiểm.
 - **C4 và C5 gần như trùng nhau:** cùng hộp crop ở 87–88% câu, trả lời giống hệt nhau ở 96% câu. So sánh chính C5 vs C4 rất có thể không có ý nghĩa thống kê trên test. Đây là điểm cần GVHD cho ý kiến nhất (mục 7 và mục 11).
+- **Chẩn đoán từng head (mục 6.8):** không cách chọn head nào đã thử hơn HAVC ở cả ba kích thước; lấy trung bình đều 44 head, không chọn, cũng gần bằng HAVC. Cách chọn head chưa cho thấy là đòn bẩy rõ. Đây là quan sát trên 8 tài liệu dev, không đổi C4, C5.
 - **Dữ liệu train C6, C7 tạm chốt khoảng 18.000 câu,** khoảng 38% là trang dày chữ. Nguồn chính của phần này do LLM viết nhãn, người duyệt một mẫu (145/145 câu đạt, ngưỡng đặt trước 95%). Cách làm này nới quy định hiện hành nên cần GVHD đồng ý.
 - **Chậm so với kế hoạch tuần 6–7:** C3, R, O và lượt chạy thử C7 chưa bắt đầu.
 
@@ -281,7 +282,7 @@ C4 cho số gần như C5 (chênh tối đa 2 câu mỗi ô so với B0, 3 câu 
 
 ### 6.7. Nguyên nhân có thể có
 
-Cột "Bằng chứng" là các số ở mục 6.2–6.6 và mục 7, đều quan sát trên dev. Phần lớn nguyên nhân là giả thuyết; cột cuối nêu cách kiểm, không có cách nào dùng test.
+Cột "Bằng chứng" là các số ở mục 6.2–6.6, 6.8 và mục 7, đều quan sát trên dev. Phần lớn nguyên nhân là giả thuyết; cột cuối nêu cách kiểm, không có cách nào dùng test.
 
 *Bảng 18. Quan sát, nguyên nhân có thể có và cách kiểm*
 
@@ -291,18 +292,60 @@ Cột "Bằng chứng" là các số ở mục 6.2–6.6 và mục 7, đều qua
 | | Phần lớn câu không thiếu độ phân giải: lỗi còn lại là đọc, hiểu câu hỏi hoặc trả lời dài | 118/168 câu VisR đáp án ngắn có độ phân giải hiệu dụng cao, B0 chỉ chứa đáp án 55,9% ở nhóm này; DocVQA đã 86–89% nên ít chỗ tăng | Phân tích lỗi thủ công trên dev; O |
 | | Hộp crop không phủ được vùng bằng chứng | Phủ trọn chỉ 11% (s = 0,20) tới 49% (s = 0,45) câu | Nhánh O: crop đúng khung bằng chứng |
 | Crop phủ một phần thì kém B1a | Crop cắt mất một phần câu trả lời hoặc làm model tập trung nhầm vùng, và chiếm nửa số token | Bảng 11: thấp hơn B1a 2–8 điểm | O; phân tích câu đổi từ đúng sang sai |
-| Hộp đặt lệch ở s lớn | Attention của token đầu vào cuối không trỏ đúng chỗ của đáp án khi trang có nhiều vùng liên quan | 45/63 câu không phủ trọn ở s = 0,45 là đặt lệch chứ không phải hộp quá nhỏ | O; so với attention của các token sau (cần làm thêm) |
+| Hộp đặt lệch ở s lớn | Attention của token đầu vào cuối không trỏ đúng chỗ của đáp án khi trang có nhiều vùng liên quan | 45/63 câu không phủ trọn ở s = 0,45 là đặt lệch chứ không phải hộp quá nhỏ | O; gradient của nhiều token trả lời đã thử ở mục 6.8, không nhất quán giữa các kích thước |
 | Crop không có lợi ở đáp án có dấu và đích nhỏ | Đáp án có dấu thường dài (vùng bằng chứng rộng), hộp crop vuông khó phủ trọn; không phải vấn đề đọc dấu | Đáp án có dấu 8 từ, không dấu 1 từ; tỉ lệ phủ trọn 6% / 21% / 56% so với 46% / 51% / 83% | So O với B1a riêng nhóm có dấu; judge |
 | ViTextVQA cao hơn B0, TextVQA gần như không | Ảnh ViTextVQA nhỏ (B1a chỉ trung vị 617 token ảnh) nên vào mô hình ở độ phân giải gốc; crop phóng to 2,6–6 lần. TextVQA tiếng Anh, model đã quen, và ảnh đã gần độ phân giải gốc | Bảng 15 và 16: nhóm ảnh nhỏ của ViTextVQA cao hơn B0 4–9 điểm | B1b: phóng to toàn ảnh để tách riêng phóng to và định vị |
 | C4 và C5 gần như trùng | Head định vị chữ ít phụ thuộc ngôn ngữ của chữ; chữ tiếng Việt vẫn là chữ Latin | Head trùng 33/35; hộp trùng 87–88% (mục 7) | Phân tích cơ chế ở mục 7; không đổi cấu hình |
-| | τ = 0,1 khiến một head chiếm khoảng 75% trọng số | Trọng số head đầu trung vị 0,73–0,76; head đầu trùng 92% | Chỉ ghi nhận, không dò τ trên dev sau khi đã thấy số |
+| | τ = 0,1 khiến một head chiếm khoảng 75% trọng số | Trọng số head đầu trung vị 0,73–0,76; head đầu trùng 92%. Trung bình đều 44 head cũng cho mức phủ gần như HAVC (Bảng 19) | Chỉ ghi nhận, không dò τ trên dev sau khi đã thấy số |
 | Các chỉ số không cùng chiều (EM, F1, chứa đáp án) | Câu trả lời ngắn hoặc dài hơn làm EM và F1 đổi mà nội dung đọc được không đổi | Bảng 7 và 8 lệch nhau trên TextVQA, VisR | Judge |
 
 Các nguyên nhân không loại trừ nhau. Nhánh O quyết định hướng tiếp theo: nếu O hơn B1a nhiều thì định vị là nút thắt; nếu O xấp xỉ B1a thì crop không phải nút thắt chính trên tài liệu, và trọng tâm chuyển sang C6, C7.
 
-### 6.8. Ba lỗi phải sửa để chạy được
+### 6.8. Chẩn đoán từng head: chọn head có phải nút thắt không
 
-*Bảng 19. Các lỗi và cách sửa*
+Lượt chẩn đoán riêng trên 251 câu dev VisR-Bench (2 × T4), không phải nhánh mới và không đổi cấu hình C4, C5. Mỗi câu lưu attention và gradient của cả 576 head, ở token cuối của prompt và tối đa 8 token trả lời đầu. Kiểm tra: token đầu tiên và 8 head đứng đầu trùng lượt quét ở 251/251 câu; hộp dựng lại từ file trùng 100% ở cả ba kích thước (168 câu đáp án ngắn).
+
+*Bảng 19. Phủ bằng chứng trung bình / phủ trọn (%) theo cách chọn và gộp head, VisR đáp án ngắn, 44 head của C5*
+
+| Cách chọn và gộp | s = 0,20 | s = 0,30 | s = 0,45 |
+|---|---|---|---|
+| HAVC (C5, như lượt quét) | 42 / 16 | 59 / 29 | 80 / 62 |
+| Chỉ entropy (α = 1) | 41 / 14 | 58 / 29 | 75 / 57 |
+| Chỉ gradient (α = 0) | 43 / 17 | 59 / 28 | 79 / 62 |
+| Trung bình đều 44 head, không chọn | 39 / 14 | 60 / 28 | 78 / 61 |
+| HAVC trên bản đồ gradient × attention, 1 token | 43 / 19 | 60 / 32 | 78 / 58 |
+| Tổng gradient × attention, 1 token | 44 / 17 | 60 / 27 | 79 / 61 |
+| HAVC theo nhiều token trả lời | 47 / 18 | 62 / 33 | 78 / 59 |
+| Tổng gradient × attention, nhiều token | 42 / 17 | 61 / 30 | 79 / 61 |
+
+- **Không cách nào hơn HAVC ở cả ba kích thước.** Trung bình đều 44 head, không chọn head, chênh HAVC tối đa 3 điểm. Vì vậy thứ hạng theo entropy hay gradient ít ảnh hưởng tới vị trí hộp; một giải thích là nhiều head cùng trỏ về gần một vùng.
+- **Chỉ dùng entropy thấp hơn ở s = 0,45:** phủ trung bình kém HAVC 6/8 tài liệu, hơn 1/8. Gradient nhiều khả năng có đóng góp nhỏ ở bước xếp head.
+- **Nhân gradient vào bản đồ không cho chênh lệch nhất quán.** Lấy gradient của nhiều token trả lời hơn HAVC ở s = 0,20 (phủ trung bình 7/8 tài liệu) nhưng kém ở s = 0,45 (hơn 2/8, kém 5/8). Một phần chênh lệch có thể do ngẫu nhiên, vì phép so gồm 7 cách × 3 kích thước × 2 thước đo.
+
+*Bảng 20. Một head cố định so với HAVC, phủ trung bình / phủ trọn (%)*
+
+| Nhóm câu | Cách chọn | s = 0,20 | s = 0,30 | s = 0,45 |
+|---|---|---|---|---|
+| Đáp án ngắn (168) | Head cố định | 51 / 19 | 67 / 33 | 82 / 62 |
+| | HAVC | 42 / 16 | 59 / 29 | 80 / 62 |
+| Không phải đáp án ngắn (83) | Head cố định | 22 / 0 | 43 / 2 | 62 / 18 |
+| | HAVC | 18 / 0 | 39 / 5 | 58 / 20 |
+
+Head cố định lấy từ 44 head của C5, chọn theo phủ trung bình trên câu đáp án ngắn của các tài liệu khác. Tài liệu đang đo không tham gia chọn. Head được chọn là (layer 29, head 3), hoặc (27, 3) ở vài lần chọn tại s = 0,30 và s = 0,45; (29, 3) nằm trong danh sách head của cả C4 và C5, còn (27, 3) chỉ có ở C5.
+
+- **Head cố định hơn HAVC ở phủ trung bình khi hộp nhỏ** (8–9 điểm ở s = 0,20 và 0,30, hơn ở 7/8 và 6/8 tài liệu). Phủ trọn hơn 3–4 điểm, và ở s = 0,45 bằng nhau.
+- **Phủ trọn không lặp lại ở 83 câu không phải đáp án ngắn:** head cố định thấp hơn HAVC ở s = 0,30 và 0,45. Các câu này có thể cùng tài liệu với nhóm trên, nên chưa phải phép kiểm độc lập.
+- **Phủ trung bình cao hơn không suy ra trả lời đúng hơn:** ở Bảng 11, câu chỉ phủ một phần vẫn kém B1a.
+
+**Cận trên.** Chọn head tốt nhất cho từng câu khi đã nhìn khung bằng chứng (không dùng được khi suy luận) cho phủ trọn 42% / 70% / 90% với 44 head. Lấy tốt nhất trong 44 hộp ngẫu nhiên cùng cỡ đã được 31% / 53% / 78%; mức nền này dao động vài điểm. Với cả 576 head: 52% / 83% / 95%, nền 45% / 64% / 89%. Vậy phần do head là khoảng 11–17 điểm phủ trọn với 44 head, và các cách chọn ở trên chưa lấy được.
+
+**Nhận xét.** Trong phạm vi đã thử, cách chọn head không cho thấy là đòn bẩy rõ để hộp crop tốt hơn, hợp với việc C4 và C5 gần như trùng nhau (mục 7). Đây là quan sát trên 8 tài liệu dev, các cách được thử sau khi đã thấy số dev; không dùng để đổi C4, C5. Muốn có nhánh head cố định thì phải khai báo trước và đo trên dữ liệu khác. Nhánh O vẫn là phép quyết định.
+
+Chi phí lượt chẩn đoán: khoảng 6,0 giây/câu, VRAM đỉnh 10,27–10,35 GB ở các câu được in log. Con số này gồm gradient tới 8 token và tính phủ cho 576 head trên CPU, không phải chi phí của HAVC.
+
+### 6.9. Ba lỗi phải sửa để chạy được
+
+*Bảng 21. Các lỗi và cách sửa*
 
 | Ngày | Lỗi | Cách sửa |
 |---|---|---|
@@ -314,7 +357,7 @@ Kết quả trong báo cáo lấy từ lượt chạy cuối, sau khi đã sửa
 
 ## 7. C4 và C5 gần như trùng nhau
 
-*Bảng 20. Mức khác nhau giữa C4 và C5 trên dev*
+*Bảng 22. Mức khác nhau giữa C4 và C5 trên dev*
 
 | | s = 0,20 | s = 0,30 | s = 0,45 |
 |---|---|---|---|
@@ -340,7 +383,7 @@ Kết quả trong báo cáo lấy từ lượt chạy cuối, sau khi đã sửa
 
 Danh sách cũ (ViInfographicVQA [9], ViTextVQA [7], MTVQA [8]) gần như không có trang dày chữ như VisR-Bench. Tìm lại trên arXiv, ACL Anthology và Hugging Face vẫn không thấy bộ hỏi đáp tiếng Việt công khai nào trên trang dày chữ có nhãn người. Vì vậy phải lấy ảnh trang rồi tự làm nhãn.
 
-*Bảng 21. Hỗn hợp tạm chốt ngày 24/11 (chờ GVHD), C6 và C7 dùng chung*
+*Bảng 23. Hỗn hợp tạm chốt ngày 24/11 (chờ GVHD), C6 và C7 dùng chung*
 
 | Nguồn | Câu (xấp xỉ) | Nhãn |
 |---|---|---|
@@ -366,7 +409,7 @@ Danh sách cũ (ViInfographicVQA [9], ViTextVQA [7], MTVQA [8]) gần như khôn
 
 ## 9. Tình trạng các nhánh
 
-*Bảng 22. Tình trạng đến 25/11*
+*Bảng 24. Tình trạng đến 25/11*
 
 | Nhánh | Tình trạng |
 |---|---|
@@ -400,7 +443,7 @@ Danh sách cũ (ViInfographicVQA [9], ViTextVQA [7], MTVQA [8]) gần như khôn
 
 ## 12. Việc tiếp theo
 
-*Bảng 23. Việc tiếp theo, theo thứ tự*
+*Bảng 25. Việc tiếp theo, theo thứ tự*
 
 | Việc | Sản phẩm |
 |---|---|
@@ -439,4 +482,4 @@ Danh sách cũ (ViInfographicVQA [9], ViTextVQA [7], MTVQA [8]) gần như khôn
 
 [13] llama.cpp. https://github.com/ggml-org/llama.cpp ; Qwen3.8-27B (`unsloth/Qwen3.8-27B-GGUF`) và Gemma 4 12B-it (`google/gemma-4-12B-it-qat-q4_0-gguf`) trên Hugging Face.
 
-Ghi chú: mô tả HAVC dựa trên phần phương pháp của [2] (đã đọc toàn văn phần này). Số liệu lấy từ các file kết quả trong repo: `data/qa/`, `results/B0_base/`, `results/B1_preproc/`, `results/C4_havc_en/`, `results/C5_havc_vi/`, `results/judge/`. Các bảng sweep ở mục 6 và 7 tái lập bằng `python -X utf8 -m src.crop.analyze_sweep`; số κ, judge B0, chẩn đoán head lấy từ báo cáo và file kết quả trước.
+Ghi chú: mô tả HAVC dựa trên phần phương pháp của [2] (đã đọc toàn văn phần này). Số liệu lấy từ các file kết quả trong repo: `data/qa/`, `results/B0_base/`, `results/B1_preproc/`, `results/C4_havc_en/`, `results/C5_havc_vi/`, `results/judge/`. Các bảng sweep ở mục 6 và 7 tái lập bằng `python -X utf8 -m src.crop.analyze_sweep`; các bảng ở mục 6.8 tái lập bằng `python -X utf8 -m src.crop.dump_heads analyze` (cần file dump, không có trong repo); số κ, judge B0, chẩn đoán head ở báo cáo tuần 4 lấy từ báo cáo và file kết quả trước.
