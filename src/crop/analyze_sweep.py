@@ -78,6 +78,11 @@ def main() -> None:
                     int(np.median([len(x["pred"].split()) for x in r])),
                     f"{sum(x['pred'] == y['pred'] for x, y in zip(r, b0))}/{len(r)}")
 
+    head("Chứa đáp án, gộp 4 bộ (%)", "Nhánh", "n", "Chứa đáp án")
+    for b, s in branches:
+        v = [cont(r) for d in DATASETS for r in data[(b, s, d)]]
+        row(name(b, s), len(v), pct(v))
+
     for ref in ("B0", "B1a"):
         head(f"Số câu chứa đáp án: nhánh có mà {ref} không / {ref} có mà nhánh không", "Nhánh", *DATASETS, "Gộp")
         for b, s in branches:
