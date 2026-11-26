@@ -16,7 +16,7 @@
 - **Chỉ số chính đổi từ EM sang LLM-judge,** vì ở tiếng Việt model trả lời dài hơn đáp án nhiều. Judge Qwen3.8-27B đạt κ = 0,92 với nhãn người. Việc đổi được ghi trước khi có kết quả của bất kỳ nhánh can thiệp nào.
 - **Đã chạy xong lượt quét dev cho C4, C5 (3 kích thước crop) và B1a.** Judge chưa chấm phần này, nên **chưa chọn được kích thước crop s\* và chưa kết luận được nhánh nào hơn B0**.
 - **Số sơ bộ (chứa đáp án, chưa kiểm định):** gộp 4 bộ B0 64,9, B1a 67,4, C5 67,2–69,8. Trên DocVQA và VisR-Bench, C5 không tách được khỏi B1a. Trên ViTextVQA, C5 cao hơn B0 và B1a, nhưng chưa tách được định vị khỏi phóng to ảnh. Mục 6.7 ghi các nguyên nhân có thể có và cách kiểm.
-- **C4 và C5 gần như trùng nhau:** cùng hộp crop ở 87–88% câu, trả lời giống hệt nhau ở 96% câu. So sánh chính C5 vs C4 rất có thể không có ý nghĩa thống kê trên test. Đây là điểm cần GVHD cho ý kiến nhất (mục 7 và mục 11).
+- **C4 và C5 gần như trùng nhau:** cùng hộp crop ở 87–88% câu, trả lời giống hệt nhau ở 96% câu. So sánh chính C5 vs C4 rất có thể không có ý nghĩa thống kê trên test. Đây là điểm cần GVHD cho ý kiến nhất (mục 7 và mục 12).
 - **Chẩn đoán từng head (mục 6.8):** không cách chọn head nào đã thử hơn HAVC ở cả ba kích thước; lấy trung bình đều 44 head, không chọn, cũng gần bằng HAVC. Cách chọn head chưa cho thấy là đòn bẩy rõ. Đây là quan sát trên 8 tài liệu dev, không đổi C4, C5.
 - **Dữ liệu train C6, C7 tạm chốt khoảng 18.000 câu,** khoảng 38% là trang dày chữ. Nguồn chính của phần này do LLM viết nhãn, người duyệt một mẫu (145/145 câu đạt, ngưỡng đặt trước 95%). Cách làm này nới quy định hiện hành nên cần GVHD đồng ý.
 - **Chậm so với kế hoạch tuần 6–7:** C3, R, O và lượt chạy thử C7 chưa bắt đầu.
@@ -407,9 +407,43 @@ Danh sách cũ (ViInfographicVQA [9], ViTextVQA [7], MTVQA [8]) gần như khôn
 
 **Giới hạn phải ghi khi bàn RQ4:** sách tin học chỉ có 31 cuốn; chữ trong ảnh lớn hơn chữ trên trang VisR khi vào model; thiết kế không tách riêng được phần đóng góp của trang dày chữ.
 
-## 9. Tình trạng các nhánh
+## 9. Thảo luận: khoảng cách tiếng Anh và tiếng Việt
 
-*Bảng 24. Tình trạng đến 25/11*
+*Bảng 24. B0 theo bốn ô của thiết kế 2 × 2, tỉ lệ chứa đáp án / judge đúng (%)*
+
+| | Ảnh cảnh | Tài liệu |
+|---|---|---|
+| Tiếng Anh | TextVQA 78,3 / 75,3 | DocVQA 86,0 / 87,7 |
+| Tiếng Việt | ViTextVQA 50,7 / 66,7 | VisR-Bench đáp án ngắn 50,6 / 58,3 |
+
+**Quan sát.** Trên dev, B0 làm tốt hơn hẳn trên hai bộ tiếng Anh: chênh 28–35 điểm chứa đáp án, hoặc 9–29 điểm judge.
+
+**Chưa quy được khoảng cách này cho ngôn ngữ.** Có ba lý do:
+- **Mỗi ô chỉ có một bộ dữ liệu, nên ngôn ngữ trùng với bộ.** DocVQA là trang scan, câu hỏi trích một trường ngắn, và có thể đã có trong dữ liệu huấn luyện của Qwen2.5-VL (chưa kiểm). VisR-Bench tiếng Việt là trang sách hướng dẫn dày chữ, đáp án có dấu dài trung vị 8 từ. Khác bộ là khác độ khó, khác kiểu đáp án và khác mức quen thuộc với model; thiết kế hiện tại không tách được các yếu tố này khỏi ngôn ngữ.
+- **Một phần khoảng cách là do cách chấm.** Trên ViTextVQA, EM chỉ 25,7, chứa đáp án 50,7, judge 66,7: model tiếng Việt hay trả lời dài hoặc diễn đạt khác đáp án chuẩn.
+- **Lỗi chỉ do dấu ít** (mục 4). Lỗi chủ yếu là trả lời dài và đọc nhầm tên, số.
+
+Vì vậy báo cáo viết "trên các bộ tiếng Việt đã dùng", không viết "trên tiếng Việt" nói chung.
+
+**Điều thiết kế 2 × 2 hỏi** là phần tăng do can thiệp có khác giữa hai ngôn ngữ không (tương tác), chứ không phải B0 tiếng nào cao hơn.
+
+*Bảng 25. Phần tăng của C5 (s = 0,45) so với B0 và B1a, tỉ lệ chứa đáp án (điểm %, chưa judge, chưa kiểm định)*
+
+| Bộ | So với B0 | So với B1a |
+|---|---|---|
+| TextVQA | +1,4 | +0,7 |
+| DocVQA | +2,7 | +0,4 |
+| ViTextVQA | +8,0 | +7,4 |
+| VisR-Bench đáp án ngắn | +11,3 | +2,4 |
+
+- So với B0, phần tăng ở hai ô tiếng Việt lớn hơn. Một lý do là B0 tiếng Anh đã gần trần nên ít chỗ tăng.
+- So với B1a, chỉ ViTextVQA còn chênh rõ, và ở đó chưa tách được phóng to ảnh khỏi định vị (cần B1b, mục 6.5).
+- Trên VisR-Bench, phần lớn mức tăng đến từ việc thêm điểm ảnh: B1a đã cao hơn B0 8,9 điểm.
+- s = 0,45 ở đây chỉ để minh họa, chưa phải s\* (chọn theo judge). Kết luận về tương tác chờ judge, s\* và kiểm định trên test.
+
+## 10. Tình trạng các nhánh
+
+*Bảng 26. Tình trạng đến 25/11*
 
 | Nhánh | Tình trạng |
 |---|---|
@@ -423,7 +457,7 @@ Danh sách cũ (ViInfographicVQA [9], ViTextVQA [7], MTVQA [8]) gần như khôn
 | C8 | Chỉ chạy nếu quy tắc mở rộng kích hoạt |
 | C9 (LoRA có giám sát attention) | Đã viết bản đề xuất, ngoài phạm vi đã duyệt, chờ GVHD |
 
-## 10. Hạn chế và rủi ro
+## 11. Hạn chế và rủi ro
 
 - **Nhánh crop có thể không hơn B1a trên tài liệu** (mục 6.3). Khi đó RQ1, RQ2 trả lời bằng kết quả âm kèm phân tích nguyên nhân (mục 6.7), và O, R, B1b là các phép kiểm cần có.
 - **So sánh chính có thể cho kết quả âm** (mục 7). Các so sánh phụ vẫn có giá trị: nhánh crop với B0, B1a và R; C6 với C7.
@@ -431,9 +465,10 @@ Danh sách cũ (ViInfographicVQA [9], ViTextVQA [7], MTVQA [8]) gần như khôn
 - **Tiến độ:** theo kế hoạch, cuối tuần 7 phải áp quy tắc mở rộng, cần C3, R, O trên dev và nhãn judge. Nếu chậm, ưu tiên judge → s\* → R, O → C3. Chạy thử C7 làm song song vì không phụ thuộc s\*.
 - **Nhãn LLM trong dữ liệu train:** nếu GVHD không đồng ý, bỏ nguồn sách tin học. Phần trang dày chữ khi đó chỉ còn 800 câu SEA-Vision, với điều kiện duyệt xong.
 - **Judge:** nếu không gắn lại được bản `llama.cpp` đã dùng cho B0, các nhánh mới sẽ được chấm bằng bản khác và báo cáo ghi rõ phiên bản.
-- **Hạn mức GPU Kaggle** khoảng 30 giờ/tuần.
+- **Nhãn ViTextVQA có lỗi chính tả và dấu.** Khi chấm bỏ dấu (phân tích lỗi do dấu, chạy bằng `src.crop.analyze_sweep`), mỗi nhánh có 17–23/300 câu chỉ sai dấu; trong 10 câu đầu của B0, khoảng một nửa là đáp án chuẩn gõ sai còn model đọc đúng (ví dụ "quãng ngãi", "bên xe miền đông"). Lỗi này làm điểm tuyệt đối thấp hơn thực tế, cả với judge, nhưng áp lên các nhánh với số câu gần nhau nên so sánh giữa nhánh ít bị ảnh hưởng. Chưa soát lại nhãn, để làm sau; nếu soát thì người soát không xem câu trả lời của model, soát mọi câu hoặc mẫu ngẫu nhiên, chốt quy trình trước lượt test, và báo cáo cả điểm theo nhãn gốc. Trên VisR-Bench, lỗi chỉ do dấu chỉ 4–6/168 câu mỗi nhánh và chênh của C5 so với B1a gần như không đổi khi bỏ dấu.
+- **Hạn mức GPU Kaggle** khoảng 30 giờ/tuần mỗi tài khoản. Khi thiếu, thành viên cùng nhóm đồ án chạy trên tài khoản Kaggle của chính họ, nên tổng GPU có thể gấp khoảng 4–6 lần. Để kết quả giữa các tài khoản so được với nhau: cùng phiên bản notebook và dataset (chia sẻ riêng tư cho thành viên), ghi phiên bản thư viện, GPU, seed vào file kết quả như hiện nay, và chạy lại vài câu B0 để kiểm trùng trước mỗi lượt mới.
 
-## 11. Xin ý kiến GVHD
+## 12. Xin ý kiến GVHD
 
 1. **So sánh chính C5 vs C4:** em đề xuất giữ nguyên như đã khai báo, báo cáo kết quả âm (nếu có) kèm phân tích nguyên nhân ở mục 7, và không chỉnh head hay τ. Thầy/cô có đồng ý không ạ?
 2. **Chỉ số chính:** thầy/cô có đồng ý đổi từ EM sang LLM-judge như mục 5 không ạ?
@@ -441,9 +476,11 @@ Danh sách cũ (ViInfographicVQA [9], ViTextVQA [7], MTVQA [8]) gần như khôn
 4. **RQ4:** với hỗn hợp mới, RQ4 đổi từ "LoRA train trên dữ liệu không phải tài liệu chuyển sang tài liệu đến mức nào" thành "train trên dữ liệu chỉ có một phần (khoảng 38%) là trang dày chữ". Thầy/cô có đồng ý không ạ?
 5. **Đề xuất C9:** thầy/cô có cho phép thêm nhánh này, sau khi C6 và C7 có kết quả dev, không ạ? Bản đề xuất em gửi kèm.
 
-## 12. Việc tiếp theo
+## 13. Việc tiếp theo
 
-*Bảng 25. Việc tiếp theo, theo thứ tự*
+**Điều chỉnh kế hoạch:** GPU không còn là ràng buộc chính nhờ thêm tài khoản Kaggle của thành viên nhóm (mục 11). Các việc độc lập chạy song song trên nhiều tài khoản: judge, R và O, C3 và B1b, chạy thử C7. Lượt train dài lưu checkpoint để chuyển phiên hoặc chuyển tài khoản. Thứ tự ưu tiên giữ nguyên, vì s\* vẫn phải chờ judge.
+
+*Bảng 27. Việc tiếp theo, theo thứ tự*
 
 | Việc | Sản phẩm |
 |---|---|
@@ -451,7 +488,7 @@ Danh sách cũ (ViInfographicVQA [9], ViTextVQA [7], MTVQA [8]) gần như khôn
 | Chọn s\* theo quy tắc đã khai báo | Kích thước crop cho mọi nhánh crop |
 | Chạy R, O ở s\*; thêm C3 và B1b (phóng to toàn ảnh) vào script và chạy | Kết quả dev đủ nhánh crop |
 | Áp quy tắc mở rộng | Quyết định có chạy C8 hay không |
-| Chạy thử C7 QLoRA trên tập nhỏ (VRAM, thời gian, lưu và nạp adapter) | Cấu hình train |
+| Chạy thử C7 QLoRA trên tập nhỏ (VRAM, thời gian, lưu và nạp adapter); lưu checkpoint (adapter, optimizer, bước, trạng thái bộ sinh ngẫu nhiên) định kỳ để chạy tiếp được qua nhiều phiên Kaggle, và kiểm chạy tiếp cho kết quả như chạy liền | Cấu hình train, script chạy tiếp |
 | Duyệt 679 câu SEA-Vision; kiểm 100 mẫu ChartTableViVQA; Codex chạy tiếp phần sách tin học | Danh sách train chung cho C6, C7 |
 
 ## Tài liệu tham khảo

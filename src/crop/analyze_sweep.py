@@ -38,6 +38,10 @@ def f1_nodiac(p, g) -> float:
     return f1(strip_diacritics(p), strip_diacritics(g))
 
 
+def cont_nodiac(p, g) -> int:
+    return contains_gold(strip_diacritics(p), strip_diacritics(g))
+
+
 def pct(v) -> str:
     return f"{100 * np.mean(v):.1f}".replace(".", ",") if len(v) else "–"
 
@@ -131,6 +135,35 @@ def main() -> None:
         idx = [i for i, r in enumerate(b0) if short[VISR][i] and r["has_diacritic"] == v]
         row("có dấu" if v else "không dấu", len(idx), np.median([len(b0[i]["gold"].split()) for i in idx]),
             *[pct([bool(data[("C5", s, VISR)][i]["evidence_inside"]) for i in idx]) for s in SIZES])
+
+    # Chấm bỏ dấu: phép phân tích lỗi do dấu đã khai báo (CLAUDE.md), không thay chỉ số chính. "Chỉ sai dấu" = câu chứa
+    # đáp án khi bỏ dấu ở cả hai phía nhưng không chứa khi giữ dấu.
+    viet = [("vitextvqa", "ViTextVQA", None), (VISR, "VisR short", None)] + [
+        (VISR, f"VisR short, {key} = {v}", (key, v)) for key, vals in
+        (("has_diacritic", (True, False)), ("question_type", ("small_detail", "table", "text")), ("target_size", ("small", "medium", "large")))
+        for v in vals]
+    head("Chứa đáp án giữ dấu / bỏ dấu (%), và số câu chỉ sai dấu", "Nhóm", "n", *[name(b, s) for b, s in branches])
+    for d, label, cond in viet:
+        idx = [i for i, r in enumerate(data[("B0", None, d)])
+               if (d != VISR or short[d][i]) and (cond is None or r.get(cond[0]) == cond[1])]
+        if not idx:
+            continue
+        cells = []
+        for b, s in branches:
+            rs = [data[(b, s, d)][i] for i in idx]
+            a, nd = [cont(x) for x in rs], [best(cont_nodiac, x) for x in rs]
+            cells.append(f"{pct(a)} / {pct(nd)} ({sum(y > x for x, y in zip(a, nd))})")
+        row(label, len(idx), *cells)
+    head("Chênh so với B1a, giữ dấu → bỏ dấu (điểm %)", "Nhóm", "n", *[name(b, s) for b, s in branches[2:]])
+    for d, label, cond in viet:
+        idx = [i for i, r in enumerate(data[("B0", None, d)])
+               if (d != VISR or short[d][i]) and (cond is None or r.get(cond[0]) == cond[1])]
+        if not idx:
+            continue
+        sc = lambda b, s, fn: 100 * np.mean([fn(data[(b, s, d)][i]) for i in idx])
+        nd = lambda x: best(cont_nodiac, x)
+        row(label, len(idx), *[f"{sc(b, s, cont) - sc('B1a', None, cont):+.1f} → {sc(b, s, nd) - sc('B1a', None, nd):+.1f}".replace(".", ",")
+                               for b, s in branches[2:]])
 
     for d in ("textvqa", "vitextvqa"):
         head(f"{d}: theo cỡ ảnh", "Nhóm", "n", *[name(b, s) for b, s in branches])
