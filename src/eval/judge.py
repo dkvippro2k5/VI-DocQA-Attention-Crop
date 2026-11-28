@@ -369,6 +369,8 @@ def cmd_pack(a) -> None:
             if f.stem.startswith(("dev_", "test_")) and not f.stem.endswith("_judge"):
                 files.add(f)
     files |= set(CACHE_DIR.glob("cache_*.jsonl"))
+    # quyết định chọn judge (judge_selection.json): notebook dùng để chấm tiếp, không chọn lại, và ghim commit llama.cpp
+    files |= set(CACHE_DIR.glob("judge_selection.json")) | set(CACHE_DIR.glob("kappa_*.json"))
     for name in ("kappa_sample.json", "kappa_decisions.json"):
         if (KAPPA_DIR / name).exists():
             files.add(KAPPA_DIR / name)
