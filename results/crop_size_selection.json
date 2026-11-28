@@ -1,0 +1,150 @@
+{
+ "rule": "argmax_s mean(J_C4(s), J_C5(s)) trên dev gộp 4 bộ; bằng nhau lấy s nhỏ hơn (scope 6.2)",
+ "judge_model": "Qwen3.8-27B-UD-Q4_K_M",
+ "sizes": [
+  0.2,
+  0.3,
+  0.45
+ ],
+ "mean_C4_C5": {
+  "s0.20": 0.7524,
+  "s0.30": 0.765,
+  "s0.45": 0.7772
+ },
+ "s_star": 0.45,
+ "table": {
+  "C4_s0.20": {
+   "pooled_acc": 0.7524,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 234
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 268
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 213
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 151
+    }
+   }
+  },
+  "C5_s0.20": {
+   "pooled_acc": 0.7524,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 234
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 267
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 215
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 150
+    }
+   }
+  },
+  "C4_s0.30": {
+   "pooled_acc": 0.7646,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 239
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 267
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 218
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 156
+    }
+   }
+  },
+  "C5_s0.30": {
+   "pooled_acc": 0.7654,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 239
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 268
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 217
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 157
+    }
+   }
+  },
+  "C4_s0.45": {
+   "pooled_acc": 0.7767,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 239
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 271
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 222
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 162
+    }
+   }
+  },
+  "C5_s0.45": {
+   "pooled_acc": 0.7776,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 238
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 272
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 223
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 162
+    }
+   }
+  }
+ },
+ "date": "2026-11-28"
+}

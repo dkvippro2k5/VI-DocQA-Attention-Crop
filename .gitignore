@@ -32,6 +32,8 @@ results/**/*.csv
 !results/**/.gitkeep
 # LLM-judge: κ và quyết định chọn judge (nhỏ, cần để tái lập chỉ số chính)
 !results/judge/*.json
+# Quyết định chọn kích thước crop s* (quy tắc khai báo trước, scope 6.2)
+!results/crop_size_selection.json
 
 # Claude Code local state
 .claude/
