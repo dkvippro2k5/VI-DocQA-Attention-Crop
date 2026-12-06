@@ -1,0 +1,22 @@
+{
+ "date": "2026-11-30",
+ "rule": "docs/De_xuat_scope_Do_an_2.md mục 6.1 (khai báo 17/11/2026, sửa EM -> LLM-judge 18/11/2026); Y = 8, X = 4 điểm %",
+ "metric": "tỉ lệ đúng theo LLM-judge Qwen3.8-27B-UD-Q4_K_M, prompt j1; VisR-Bench tiếng Việt, dev, nhóm short",
+ "n_short": 168,
+ "s_star": 0.45,
+ "correct": {"B1a": 112, "C4": 120, "C5": 120, "O": 121, "C3": null},
+ "J": {"B1a": 66.67, "C4": 71.43, "C5": 71.43, "O": 72.02},
+ "delta_O": 5.36,
+ "delta_best_lower_bound": 4.76,
+ "delta_best_note": "C3 chưa chạy. Δ_best = max(J(C3), J(C4), J(C5)) − J(B1a) ≥ 4,76; C3 chỉ có thể làm Δ_best lớn hơn. Vì Δ_O < 8 nên quyết định không phụ thuộc Δ_best, tức không phụ thuộc C3.",
+ "situation": 3,
+ "decision": "Δ_O < 8: phóng to không phải nút thắt chính trên tài liệu tiếng Việt. Không thêm nhánh crop (không chạy C8); thời gian dành cho C6/C7 và phân tích lỗi (lỗi do dấu, theo question_type).",
+ "O_needed_for_situation_2": 126,
+ "judge_runs": ["results/judge/judge_run_20261128.json", "results/judge/judge_run_20261129.json"],
+ "inputs": {
+  "B1a": "results/B1_preproc/ (dev_b1a_visr_bench_vi_judge.jsonl)",
+  "C4": "results/C4_havc_en/dev_sweep_s0.45_visr_bench_vi_judge.jsonl",
+  "C5": "results/C5_havc_vi/dev_sweep_s0.45_visr_bench_vi_judge.jsonl",
+  "O": "results/O_oracle_crop/dev_visr_bench_vi_judge.jsonl"
+ }
+}

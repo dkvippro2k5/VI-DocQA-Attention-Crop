@@ -242,6 +242,152 @@ def main() -> None:
         c = [cont(r) for r in data[("B0", None, d)]]
         row(d, pct(j), pct(c), sum(a == 1 and b == 0 for a, b in zip(j, c)), sum(a == 0 and b == 1 for a, b in zip(j, c)))
 
+    judge_tables(data, branches, name, short)
+
+
+def judge_tables(data, branches, name, short) -> None:
+    """Bảng theo judge chính (chấm 28/11/2026, results/*/<file>_judge.jsonl). Vẫn là dev, mô tả; p McNemar chưa hiệu chỉnh."""
+    from scipy.stats import binomtest
+    jpath = lambda b, s, d: str(f"results/B0_base/dev_{d}.jsonl" if b == "B0" else out_path(b, d, s)).replace(".jsonl", "_judge.jsonl")
+    J = {}
+    for (b, s, d), rows in data.items():
+        lab = {r["qid"]: r["judge"] for r in read(jpath(b, s, d))}
+        assert all(lab.get(r["qid"]) in (0, 1) for r in rows), ("thiếu nhãn judge", b, s, d)
+        J[(b, s, d)] = np.array([lab[r["qid"]] == 1 for r in rows])
+    sh = np.array(short[VISR])
+    get = lambda b, s, d: (J[(b, s, VISR)][sh] if d == "short" else
+                           np.concatenate([J[(b, s, x)] for x in DATASETS]) if d == "gộp" else J[(b, s, d)])
+    cols = list(DATASETS) + ["short", "gộp"]
+    head("Judge đúng (%)", "Nhánh", *DATASETS, "VisR short", "Gộp 4 bộ")
+    for b, s in branches:
+        row(name(b, s), *[pct(get(b, s, d)) for d in cols])
+    S = max(SIZES)
+    sel = Path("results/crop_size_selection.json")
+    if sel.exists():
+        S = json.loads(sel.read_text(encoding="utf-8"))["s_star"]
+    head(f"So từng câu ở s* = {S}: nhánh đúng, mốc sai / nhánh sai, mốc đúng (p McNemar chính xác, chưa hiệu chỉnh)",
+         "So sánh", *DATASETS, "VisR short", "Gộp 4 bộ")
+    pairs = [(("C4", S), ("B0", None)), (("C5", S), ("B0", None)), (("C4", S), ("B1a", None)), (("C5", S), ("B1a", None)),
+             (("B1a", None), ("B0", None))] + [(("C5", s), ("C4", s)) for s in SIZES]
+    for (b, s), (r, rs) in pairs:
+        cells = []
+        for d in cols:
+            x, y = get(b, s, d), get(r, rs, d)
+            w, l = int((x & ~y).sum()), int((~x & y).sum())
+            p = binomtest(w, w + l).pvalue if w + l else 1.0
+            cells.append(f"{w}/{l} ({p:.3f})".replace(".", ","))
+        row(f"{name(b, s)} vs {name(r, rs)}", *cells)
+    b0 = data[("B0", None, VISR)]
+    head("VisR short theo nhóm, judge đúng (%)", "Nhóm", "n", *[name(b, s) for b, s in branches])
+    for key, vals in (("question_type", ("small_detail", "table", "text")), ("has_diacritic", (True, False)),
+                      ("target_size", ("small", "medium", "large")), ("eff_res", ("high", "mid", "low"))):
+        for v in vals:
+            idx = np.array([bool(sh[i]) and b0[i].get(key) == v for i in range(len(b0))])
+            if idx.any():
+                row(f"{key} = {v}", int(idx.sum()), *[pct(J[(b, s, VISR)][idx]) for b, s in branches])
+    head(f"VisR short theo vùng hộp C5 phủ bằng chứng, judge đúng (%)", "s", "Nhóm", "n", "B0", "B1a", "C4", "C5")
+    for s in SIZES:
+        c5 = data[("C5", s, VISR)]
+        for g, f in (("trọn", lambda r: r["evidence_inside"]),
+                     ("một phần", lambda r: not r["evidence_inside"] and r["evidence_coverage"] > 0),
+                     ("trượt", lambda r: r["evidence_coverage"] == 0)):
+            idx = np.array([bool(sh[i]) and c5[i]["evidence_coverage"] is not None and bool(f(c5[i])) for i in range(len(c5))])
+            row(s, g, int(idx.sum()), *[pct(J[(b, ss, VISR)][idx]) for b, ss in (("B0", None), ("B1a", None), ("C4", s), ("C5", s))])
+    head("Judge và chứa đáp án", "Nhánh", "Bộ", "Judge", "Chứa đáp án", "Judge đúng, không chứa", "Chứa, judge sai")
+    for b, s in (("B0", None), ("B1a", None), ("C5", S)):
+        for d in DATASETS:
+            j, c = J[(b, s, d)], np.array([cont(r) == 1 for r in data[(b, s, d)]])
+            row(name(b, s), d, pct(j), pct(c), int((j & ~c).sum()), int((~j & c).sum()))
+
+    # Mô phỏng hình dạng hộp (báo cáo tuần 6, mục 7): dùng khung bằng chứng để đo phủ, chỉ để nêu giả thuyết.
+    from src.crop.dump_heads import coverage_fast
+    ev = {it["qid"]: it["evidence_bbox"] for it in eval_sets.load(VISR, "dev") if it.get("evidence_bbox")}
+    head("Mô phỏng hình dạng hộp trên hộp C5, VisR short: phủ trung bình / phủ trọn (%) (diện tích trung vị, % trang)", "s",
+         "Hộp vuông (C5)", "Kéo hết chiều ngang, giữ chiều cao", "Dải ngang cùng diện tích, cùng tâm")
+    for s in SIZES:
+        out = {k: ([], []) for k in range(3)}
+        for r, k in zip(data[("C5", s, VISR)], short[VISR]):
+            if not k or r["qid"] not in ev:
+                continue
+            W, H = r["image_size"]
+            x0, y0, x1, y1 = r["bbox"]
+            h = (x1 - x0) * (y1 - y0) / W
+            top = max(0, min(H - h, (y0 + y1) / 2 - h / 2))
+            for i, b in enumerate(((x0, y0, x1, y1), (0, y0, W, y1), (0, top, W, top + h))):
+                out[i][0].append(coverage_fast(b, ev[r["qid"]]))
+                out[i][1].append((b[2] - b[0]) * (b[3] - b[1]) / (W * H))
+        row(s, *[f"{pct([c[0] for c in v])} / {pct([c[1] for c in v])} ({100 * np.median(a):.0f}%)" for v, a in out.values()])
+
+    final_tables(data, short, J, S)
+
+
+def final_tables(data, short, J, S) -> None:
+    """R (crop ngẫu nhiên cùng cỡ hộp C5) và O (crop theo evidence_bbox, chỉ VisR) ở s*, theo judge; quy tắc mở rộng
+    scope 6.1. Bỏ qua nếu chưa có kết quả final."""
+    from scipy.stats import binomtest
+    dirs = {"R": "results/R_random_crop", "O": "results/O_oracle_crop"}
+    if not Path(dirs["R"], f"dev_{VISR}_judge.jsonl").exists():
+        return
+    for b, folder in dirs.items():
+        for d in DATASETS:
+            p = Path(folder, f"dev_{d}.jsonl")
+            if not p.exists():
+                continue
+            rows = read(p)
+            assert [r["qid"] for r in rows] == [r["qid"] for r in data[("B0", None, d)]], (b, d)
+            lab = {r["qid"]: r["judge"] for r in read(Path(folder, f"dev_{d}_judge.jsonl"))}
+            assert all(lab.get(r["qid"]) in (0, 1) for r in rows), ("thiếu nhãn judge", b, d)
+            data[(b, S, d)] = rows
+            J[(b, S, d)] = np.array([lab[r["qid"]] == 1 for r in rows])
+    sh = np.array(short[VISR])
+    has = lambda b, s, d: (b, s, VISR if d in ("short",) else d) in J if d != "gộp" else all((b, s, x) in J for x in DATASETS)
+    get = lambda b, s, d: (J[(b, s, VISR)][sh] if d == "short" else
+                           np.concatenate([J[(b, s, x)] for x in DATASETS]) if d == "gộp" else J[(b, s, d)])
+    cols = list(DATASETS) + ["short", "gộp"]
+    rows_b = [("B0", None), ("B1a", None), ("C4", S), ("C5", S), ("R", S), ("O", S)]
+    nm = lambda b, s: b if b in ("B0", "B1a", "R", "O") else f"{b}, s*"
+    head(f"R, O ở s* = {S}: judge đúng (%)", "Nhánh", *DATASETS, "VisR short", "Gộp 4 bộ")
+    for b, s in rows_b:
+        row(nm(b, s), *[pct(get(b, s, d)) if has(b, s, d) else "–" for d in cols])
+    head("R, O: nhánh đúng, mốc sai / nhánh sai, mốc đúng (p McNemar chính xác, chưa hiệu chỉnh)", "So sánh", *cols)
+    for (b, s), (r, rs) in [(("C5", S), ("R", S)), (("C4", S), ("R", S)), (("R", S), ("B0", None)),
+                            (("R", S), ("B1a", None)), (("O", S), ("C5", S)), (("O", S), ("B1a", None)),
+                            (("O", S), ("R", S))]:
+        cells = []
+        for d in cols:
+            if not (has(b, s, d) and has(r, rs, d)):
+                cells.append("–")
+                continue
+            x, y = get(b, s, d), get(r, rs, d)
+            w, l = int((x & ~y).sum()), int((~x & y).sum())
+            cells.append(f"{w}/{l} ({binomtest(w, w + l).pvalue if w + l else 1.0:.3f})".replace(".", ","))
+        row(f"{nm(b, s)} vs {nm(r, rs)}", *cells)
+    c5, o = data[("C5", S, VISR)], data[("O", S, VISR)]
+    head("VisR short theo vùng hộp C5 phủ bằng chứng, judge đúng (%), và O đúng mà C5 sai / O sai mà C5 đúng",
+         "Hộp C5 phủ", "n", "B0", "B1a", "R", "C5", "O", "O vs C5")
+    for g, f in (("trọn", lambda r: r["evidence_inside"]),
+                 ("một phần", lambda r: not r["evidence_inside"] and r["evidence_coverage"] > 0),
+                 ("trượt", lambda r: r["evidence_coverage"] == 0)):
+        idx = np.array([bool(sh[i]) and bool(f(c5[i])) for i in range(len(c5))])
+        x, y = J[("O", S, VISR)][idx], J[("C5", S, VISR)][idx]
+        row(g, int(idx.sum()), *[pct(J[k][idx]) for k in (("B0", None, VISR), ("B1a", None, VISR), ("R", S, VISR),
+                                                           ("C5", S, VISR), ("O", S, VISR))],
+            f"{int((x & ~y).sum())}/{int((~x & y).sum())}")
+    big = np.array([a["box_wh"][0] * a["box_wh"][1] > 1.05 * c["box_wh"][0] * c["box_wh"][1] for a, c in zip(o, c5)])
+    for lab, m in (("hộp O lớn hơn hộp C5", big), ("hộp O cùng cỡ C5", ~big)):
+        idx = sh & m
+        x, y = J[("O", S, VISR)][idx], J[("C5", S, VISR)][idx]
+        print(f"VisR short, {lab}: n = {int(idx.sum())}, O {pct(x)}, C5 {pct(y)}, {int((x & ~y).sum())}/{int((~x & y).sum())}")
+    r_all = [x for d in DATASETS for x in data[("R", S, d)]]
+    print("R phủ trọn bằng chứng (VisR):", sum(bool(x["evidence_inside"]) for x in data[("R", S, VISR)]), "/",
+          len(data[("R", S, VISR)]), "| O phủ trọn:", sum(bool(x["evidence_inside"]) for x in o), "/", len(o))
+    print(f"Chi phí: R {np.mean([x['sec'] for x in r_all]):.2f} s/câu, O {np.mean([x['sec'] for x in o]):.2f} s/câu, "
+          f"VRAM đỉnh {max(x['vram_gb_question'] for x in r_all + o):.2f} GB")
+    n = int(sh.sum())
+    k = {b: int(J[(b, s, VISR)][sh].sum()) for b, s in (("B1a", None), ("C4", S), ("C5", S), ("O", S))}
+    print(f"Quy tắc mở rộng (scope 6.1): Δ_O = ({k['O']} − {k['B1a']})/{n} = {100 * (k['O'] - k['B1a']) / n:.2f}; "
+          f"Δ_best (C4, C5; chưa có C3) = {100 * (max(k['C4'], k['C5']) - k['B1a']) / n:.2f}")
+
 
 if __name__ == "__main__":
     main()
