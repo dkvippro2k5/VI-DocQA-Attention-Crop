@@ -1,0 +1,35 @@
+{
+ "adapter": "/kaggle/working/lora_adapters/c7_qlora",
+ "base": "4bit",
+ "train_quant": "4bit",
+ "branch": "C7",
+ "load_sec": 8.3,
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "0.50.2",
+  "accelerate": "1.15.0",
+  "gpu": "Tesla T4"
+ },
+ "roundtrip_loss": {
+  "after_train": [
+   2.2550275325775146,
+   0.11423635482788086,
+   1.2001253366470337
+  ],
+  "reloaded": [
+   2.2550275325775146,
+   0.11423635482788086,
+   1.2001253366470337
+  ],
+  "max_abs_diff": 0.0
+ },
+ "roundtrip_gen_same": 3,
+ "roundtrip_gen_n": 3,
+ "n": 16,
+ "sec_per_question": 4.98,
+ "vram_peak_gb": 6.54,
+ "degenerate": 0,
+ "same_as_b0": 1
+}

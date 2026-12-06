@@ -1,0 +1,109 @@
+{
+ "date": "2026-11-29",
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "0.50.2",
+  "accelerate": "1.15.0",
+  "gpu": "Tesla T4"
+ },
+ "runs": {
+  "c7_lora16": {
+   "quant": "none",
+   "branch": "C7",
+   "modules": 144,
+   "layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "trainable": 7372800,
+   "vram_peak_gb": 13.1,
+   "vram_reserved_peak_gb": 14.42,
+   "sec_per_sample": 6.493,
+   "train_min": 43.29,
+   "skipped_steps": 3,
+   "resumed_from": [
+    25
+   ],
+   "loss_first5": [
+    1.645804263651371,
+    1.2622629422694445,
+    1.3374623283743858,
+    1.1939860135316849,
+    1.8388201259076595
+   ],
+   "loss_last5": [
+    0.6653299934696406,
+    1.0527509034145623,
+    0.2541246886830777,
+    0.31605569110251963,
+    0.36112952465191483
+   ],
+   "resume_check": {
+    "steps_once": true,
+    "lr_matches": true,
+    "items_match": true
+   },
+   "eval_fp16": {
+    "zero_adapter_same_as_b0": 5,
+    "zero_adapter_n": 5,
+    "roundtrip_loss": {
+     "after_train": [
+      2.2127652168273926,
+      0.12392851710319519,
+      1.5037717819213867
+     ],
+     "reloaded": [
+      2.2127652168273926,
+      0.12392851710319519,
+      1.5037717819213867
+     ],
+     "max_abs_diff": 0.0
+    },
+    "roundtrip_gen_same": 3,
+    "roundtrip_gen_n": 3,
+    "degenerate": 0,
+    "same_as_b0": 1,
+    "n": 16,
+    "sec_per_question": 5.58,
+    "vram_peak_gb": 10.37,
+    "load_sec": 8.2
+   }
+  }
+ }
+}

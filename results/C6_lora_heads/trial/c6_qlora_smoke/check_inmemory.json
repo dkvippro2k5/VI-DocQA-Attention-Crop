@@ -1,0 +1,27 @@
+{
+ "loss_items": [
+  "vitextvqa_train_9072",
+  "vitextvqa_train_26915",
+  "vitextvqa_train_50089"
+ ],
+ "loss": [
+  2.957453489303589,
+  1.3183919191360474,
+  2.6254875659942627
+ ],
+ "gen": [
+  {
+   "qid": "04520097db669156861e11f50b026e22_p35_v101",
+   "pred": "vùng trời Việt Nam và phần vùng thông báo bay trên biển quốc tế do Việt Nam quản lý"
+  },
+  {
+   "qid": "0148f888c390bc3f904b558a736105a1_p9_v13",
+   "pred": "- Vi lý do gia đình hoặc sức khỏe mà học sinh vắng mặt, đi muộn, về sớm, dự giờ học thể dục (không thể tham gia học thể dục), hãy liên lạc với nhà trường trong buổi sáng. Cách thức liên lạc: Sử dụng Số liên lạc hoặc điện thoại để liên lạc. Hãy nhớ bạn học cùng khối ở gần nhà giao Số liên lạc tận tay giáo viên chủ nhiệm. Đặc biệt, trong trường hợp nghỉ học, bằng cách nào cũng phải liên lạc với giáo viên chủ nhiệm."
+  },
+  {
+   "qid": "939060208f76fb5bda354d5a46b7980e_p13_v41",
+   "pred": "Số giải đặc biệt (20.000.000.000 đồng) đã trúng: 1"
+  }
+ ],
+ "gen_degenerate": 0
+}

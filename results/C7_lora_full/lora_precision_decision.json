@@ -1,0 +1,85 @@
+{
+ "date": "2026-11-30",
+ "decision": "LoRA fp16 cho C6 và C7 (không QLoRA)",
+ "decided_by": "người làm đồ án, sau khi xem lượt chạy thử; ghi trước lượt train đầu tiên của C6/C7",
+ "rule_before_trial": "chọn LoRA fp16 nếu c7_lora16 chạy hết 50 bước không hết VRAM, không quá 3 bước bị GradScaler bỏ (ngoài các bước đầu khi scale còn hạ), và VRAM reserved đỉnh chừa ≥ 1 GB so với 15 GB; ngược lại QLoRA (notebooks/lora_trial.ipynb, ghi 30/11/2026)",
+ "rule_outcome_as_written": "QLoRA (fp16 reserved đỉnh 14,42 GB, còn 0,58 GB)",
+ "amendment_reason": [
+  "Tiêu chí reserved không phân biệt được hai cấu hình: QLoRA allocated 9,28 GB nhưng reserved 14,18 GB; fp16 allocated 13,1 GB, reserved 14,42 GB.",
+  "Scope mục 8 chỉ dùng QLoRA khi thiếu VRAM; LoRA fp16 chạy hết 50 bước không hết VRAM.",
+  "Adapter QLoRA trên nền fp16 (thiết lập suy luận của B0) chỉ cho cùng đáp án với nền 4-bit ở 8/16 câu dev chạy thử: lệch nền giữa train và suy luận. Đây là kiểm nhất quán, không phải độ chính xác."
+ ],
+ "trial": {
+  "c7_lora16": {
+   "allocated_peak_gb": 13.1,
+   "reserved_peak_gb": 14.42,
+   "sec_per_sample": 6.493,
+   "skipped_steps": [
+    2,
+    5,
+    25
+   ],
+   "resume_from_step_25_ok": true,
+   "zero_adapter_same_as_b0": "5/5",
+   "reload_loss_max_abs_diff": 0.0,
+   "reload_gen_same": "3/3"
+  },
+  "c7_qlora": {
+   "allocated_peak_gb": 9.28,
+   "reserved_peak_gb": 14.18,
+   "sec_per_sample": 7.292,
+   "skipped_steps": [
+    2,
+    25,
+    31
+   ],
+   "zero_adapter_same_as_b0_on_fp16_base": "5/5",
+   "reload_on_4bit_loss_max_abs_diff": 0.0,
+   "reload_gen_same": "3/3",
+   "same_pred_fp16_vs_4bit_base": "8/16"
+  },
+  "c6_qlora_smoke": {
+   "n_modules": 48,
+   "layers": [
+    5,
+    7,
+    20,
+    22,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32
+   ],
+   "trainable": 2457600
+  },
+  "c7_trainable": 7372800
+ },
+ "max_tokens_planned_sources": {
+  "vitextvqa_train": 1208,
+  "viinfographic_image_multi_span": 1467,
+  "charttable_lookup": 1172,
+  "cs_codex": 1180,
+  "seavision": 1182,
+  "n_over_1278": {
+   "viinfographic": 15,
+   "mtvqa": 18
+  },
+  "note": "cận trên: 1024 token ảnh (trần max_pixels) + chữ sau chuẩn hóa; MTVQA tính 30/11/2026; max_len = 1500 (scope 7.2) bỏ 3 câu MTVQA",
+  "mtvqa_vi_train": 1754
+ },
+ "mitigations": [
+  "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True (src/lora/train.py)",
+  "checkpoint mỗi 10 bước, chạy tiếp được"
+ ],
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "0.50.2",
+  "gpu": "Tesla T4"
+ }
+}

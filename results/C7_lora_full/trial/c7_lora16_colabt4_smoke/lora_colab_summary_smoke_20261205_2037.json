@@ -1,0 +1,124 @@
+{
+ "date": "2026-12-05",
+ "mode": "smoke",
+ "gpu": "Tesla T4, 15360 MiB",
+ "versions": {
+  "torch": "2.14.1+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "không có (ModuleNotFoundError)",
+  "accelerate": "1.16.0",
+  "gpu": "Tesla T4"
+ },
+ "runs": {
+  "C7": {
+   "run": "c7_lora16_colabt4_smoke",
+   "gpu": "Tesla T4",
+   "steps": 50,
+   "n_items": 400,
+   "data_sha256": "24359fd267c6fc645581d4c8d16846d380f3a0d0e2f3fb9dab3c63f294365bc3",
+   "optim": {
+    "name": "AdamW",
+    "lr": 0.0002,
+    "weight_decay": 0.0,
+    "warmup": 5,
+    "schedule": "tuyến tính về 0",
+    "accum": 8,
+    "batch": 1,
+    "max_grad_norm": 1.0,
+    "grad_scaler": true,
+    "autocast": false,
+    "gradient_checkpointing": true
+   },
+   "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "layers": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "n_modules": 144
+   },
+   "trainable": 7372800,
+   "train_min": 47.41,
+   "sec_per_sample": 7.111,
+   "vram_peak_gb": 13.1,
+   "vram_reserved_peak_gb": 13.69,
+   "skipped_steps": 3,
+   "resumed_from": [
+    25
+   ],
+   "too_long_last_session": 0,
+   "keep_at": [],
+   "kept_on_drive": [],
+   "loss_first5": [
+    1.6469550877809525,
+    1.2627388667315245,
+    1.3365749903023243,
+    1.1956504620611668,
+    1.8394435998052359
+   ],
+   "loss_last5": [
+    0.6664822390303016,
+    1.0482604706194252,
+    0.25392438913695514,
+    0.3164437608793378,
+    0.360805252334103
+   ],
+   "resume_check": {
+    "steps_once": true,
+    "lr_matches": true,
+    "items_match": true
+   },
+   "reload_loss_max_abs_diff": 0.0,
+   "reload_gen_same": "3/3",
+   "zero_adapter_same_as_b0_t4": "16/16 (đo lệch do đổi GPU)",
+   "degenerate": 0
+  }
+ },
+ "t4_trial_reference": {
+  "sec_per_sample": 6.493,
+  "vram_peak_gb": 13.1,
+  "skipped_steps": [
+   2,
+   5,
+   25
+  ],
+  "source": "results/C7_lora_full/lora_precision_decision.json"
+ }
+}

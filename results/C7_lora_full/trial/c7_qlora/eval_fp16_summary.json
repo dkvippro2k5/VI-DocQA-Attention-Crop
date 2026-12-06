@@ -1,0 +1,23 @@
+{
+ "adapter": "/kaggle/working/lora_adapters/c7_qlora",
+ "base": "fp16",
+ "train_quant": "4bit",
+ "branch": "C7",
+ "load_sec": 6.3,
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "0.50.2",
+  "accelerate": "1.15.0",
+  "gpu": "Tesla T4"
+ },
+ "zero_adapter_same_as_b0": 5,
+ "zero_adapter_n": 5,
+ "zero_adapter_diff": [],
+ "n": 16,
+ "sec_per_question": 3.98,
+ "vram_peak_gb": 10.37,
+ "degenerate": 0,
+ "same_as_b0": 2
+}

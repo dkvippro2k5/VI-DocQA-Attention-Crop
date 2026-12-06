@@ -1,0 +1,38 @@
+{
+ "adapter": "/content/drive/MyDrive/da2/lora_adapters/c7_lora16_colabt4_smoke",
+ "base": "fp16",
+ "train_quant": "none",
+ "branch": "C7",
+ "load_sec": 5.7,
+ "versions": {
+  "torch": "2.14.1+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "không có (ModuleNotFoundError)",
+  "accelerate": "1.16.0",
+  "gpu": "Tesla T4"
+ },
+ "zero_adapter_same_as_b0": 16,
+ "zero_adapter_n": 16,
+ "zero_adapter_diff": [],
+ "roundtrip_loss": {
+  "after_train": [
+   2.2261836528778076,
+   0.12287282198667526,
+   1.4989856481552124
+  ],
+  "reloaded": [
+   2.2261836528778076,
+   0.12287282198667526,
+   1.4989856481552124
+  ],
+  "max_abs_diff": 0.0
+ },
+ "roundtrip_gen_same": 3,
+ "roundtrip_gen_n": 3,
+ "n": 16,
+ "sec_per_question": 6.24,
+ "vram_peak_gb": 10.37,
+ "degenerate": 0,
+ "same_as_b0": 1
+}

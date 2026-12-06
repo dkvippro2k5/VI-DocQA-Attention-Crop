@@ -34,6 +34,13 @@ results/**/*.csv
 !results/judge/*.json
 # Quyết định chọn kích thước crop s* (quy tắc khai báo trước, scope 6.2)
 !results/crop_size_selection.json
+# LoRA C6, C7: tóm tắt, kiểm sau train, tóm tắt đánh giá (nhỏ; là căn cứ chọn LoRA fp16 hay QLoRA). Adapter không commit.
+!results/C6_lora_heads/**/*.json
+!results/C7_lora_full/**/*.json
+results/**/*.safetensors
+# Quyết định nhánh thêm theo quy tắc mở rộng (scope 6.1) và kiểm tái lập B0 của lượt final
+!results/extension_decision.json
+!results/**/*_repro_b0.json
 
 # Claude Code local state
 .claude/

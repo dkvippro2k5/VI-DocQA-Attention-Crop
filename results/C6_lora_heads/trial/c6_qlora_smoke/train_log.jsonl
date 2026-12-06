@@ -1,0 +1,3 @@
+{"step": 1, "lr": 4e-05, "loss": 1.250601351261139, "grad_norm": 1.6141653060913086, "skipped": false, "scale": 65536.0, "sec": 4.35, "items": [132, 309], "tokens": [190, 404], "vram_gb": 5.4, "vram_reserved_gb": 6.3, "resumed_from": null}
+{"step": 2, "lr": 8e-05, "loss": 1.287532389163971, "grad_norm": 1.8963903188705444, "skipped": false, "scale": 65536.0, "sec": 14.91, "items": [341, 196], "tokens": [1132, 1004], "vram_gb": 8.9, "vram_reserved_gb": 10.71, "resumed_from": null}
+{"step": 3, "lr": 0.00012000000000000002, "loss": 2.819191634654999, "grad_norm": 2.2922685146331787, "skipped": false, "scale": 65536.0, "sec": 10.6, "items": [246, 60], "tokens": [1164, 370], "vram_gb": 9.17, "vram_reserved_gb": 13.7, "resumed_from": null}

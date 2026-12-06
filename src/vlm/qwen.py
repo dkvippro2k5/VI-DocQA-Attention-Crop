@@ -32,11 +32,13 @@ def _cast_floats(x, dtype):
     return x
 
 
-def upcast_vision(model):
+def upcast_vision(model, out_dtype=None):
     """Đổi vision tower (gồm merger) sang fp32; đầu vào ép về fp32, đầu ra ép về dtype của LLM.
-    Đầu ra merger nhỏ (đã qua LayerNorm và MLP chiếu), ép về fp16 không tràn."""
+    Đầu ra merger nhỏ (đã qua LayerNorm và MLP chiếu), ép về fp16 không tràn.
+    out_dtype: chỉ cần khi LLM nạp 4-bit (src/lora/), vì khi đó tham số đầu tiên ngoài vision có thể là uint8."""
     visual = next(m for n, m in model.named_modules() if n.split(".")[-1] == "visual")
-    out_dtype = next(p for n, p in model.named_parameters() if ".visual." not in f".{n}").dtype
+    if out_dtype is None:
+        out_dtype = next(p for n, p in model.named_parameters() if ".visual." not in f".{n}").dtype
     visual.float()
     visual.register_forward_pre_hook(
         lambda m, a, k: (_cast_floats(a, torch.float32), _cast_floats(k, torch.float32)), with_kwargs=True)
