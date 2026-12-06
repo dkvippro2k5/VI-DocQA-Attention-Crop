@@ -589,28 +589,7 @@ def cmd_merge(a) -> None:
         verdicts[d.get("verdict") or "undecided"] += 1
         if d.get("verdict") not in ("keep", "edit"):
             continue
-        pg = pages[r["page_key"]]
-        q, ans = nfc(d.get("question") or r["question"]).strip(), nfc(d.get("answer") or r["answer"]).strip()
-        # Khung người duyệt vẽ lại (trang duyệt, từ 22/11/2026) thay khung của Codex
-        W, H = pg["image_size"]
-        ev_boxes = d.get("ev_boxes") or r["_evidence_boxes"]
-        ev_boxes = [[max(0, min(W, int(b[0]))), max(0, min(H, int(b[1]))), max(0, min(W, int(b[2]))), max(0, min(H, int(b[3])))]
-                    for b in ev_boxes]
-        assert all(b[2] > b[0] and b[3] > b[1] for b in ev_boxes), (r["page_key"], ev_boxes)
-        group = dups["doc_group"][r["page_key"]]
-        h = int(hashlib.sha1(f"{SEED}:{group}".encode()).hexdigest(), 16) % 100
-        rows.append({
-            "qid": f"sea_{r['page_key']}", "document_id": group, "raw_document_id": pg["document_id"],
-            "page_id": r["page_key"],
-            "image": pg["image"].replace("images/", "data/raw/seavision/images/"), "image_size": pg["image_size"],
-            "question": q, "answer": ans, "evidence_bbox": ev_boxes, "bbox_mode": "all",
-            "context_bbox": r["_context_boxes"], "evidence_type": r.get("evidence_type"),
-            "has_diacritic": any(c in VOWELS - set("aeiouy") or c == "đ" for c in ans.lower()),
-            "data_source": pg["data_source"], "split": "pilot_holdout" if h < 20 else "pilot_train",
-            "proposer": "codex", "review_verdict": d["verdict"], "review_note": d.get("note", ""),
-            "question_edited": q != nfc(r["question"]).strip(), "answer_edited": ans != nfc(r["answer"]).strip(),
-            "bbox_edited": bool(d.get("ev_boxes")),
-            "source": "xingranzhao/SEA-Vision@49cd8bd", "version": "seavision_c9_v1"})
+        rows.append(make_row(r, pages[r["page_key"]], d, dups))
     out = ROOT / "data/qa/seavision_c9_v1.jsonl"
     with open(out, "w", encoding="utf-8") as f:
         for row in rows:
@@ -619,6 +598,181 @@ def cmd_merge(a) -> None:
             "documents": len({r["document_id"] for r in rows}), "evidence_type": Counter(r["evidence_type"] for r in rows),
             "edited_question": sum(r["question_edited"] for r in rows), "edited_answer": sum(r["answer_edited"] for r in rows),
             "edited_bbox": sum(r["bbox_edited"] for r in rows)}
+    print(json.dumps(summ, ensure_ascii=False, indent=1, default=dict))
+    print("ghi", out)
+
+
+def make_row(r: dict, pg: dict, d: dict, dups: dict) -> dict:
+    """Một dòng của data/qa/seavision_c9_v1.jsonl. d: quyết định của người duyệt; d = {"verdict": "auto_gate"} khi câu
+    được nhận tự động sau khi mẫu cổng qua (khi đó giữ nguyên câu hỏi, đáp án, khung của Codex)."""
+    import hashlib
+    q, ans = nfc(d.get("question") or r["question"]).strip(), nfc(d.get("answer") or r["answer"]).strip()
+    # Khung người duyệt vẽ lại (trang duyệt, từ 22/11/2026) thay khung của Codex
+    W, H = pg["image_size"]
+    ev_boxes = d.get("ev_boxes") or r["_evidence_boxes"]
+    ev_boxes = [[max(0, min(W, int(b[0]))), max(0, min(H, int(b[1]))), max(0, min(W, int(b[2]))), max(0, min(H, int(b[3])))]
+                for b in ev_boxes]
+    assert all(b[2] > b[0] and b[3] > b[1] for b in ev_boxes), (r["page_key"], ev_boxes)
+    group = dups["doc_group"][r["page_key"]]
+    h = int(hashlib.sha1(f"{SEED}:{group}".encode()).hexdigest(), 16) % 100
+    return {
+        "qid": f"sea_{r['page_key']}", "document_id": group, "raw_document_id": pg["document_id"],
+        "page_id": r["page_key"],
+        "image": pg["image"].replace("images/", "data/raw/seavision/images/"), "image_size": pg["image_size"],
+        "question": q, "answer": ans, "evidence_bbox": ev_boxes, "bbox_mode": "all",
+        "context_bbox": r["_context_boxes"], "evidence_type": r.get("evidence_type"),
+        "has_diacritic": any(c in VOWELS - set("aeiouy") or c == "đ" for c in ans.lower()),
+        "data_source": pg["data_source"], "split": "pilot_holdout" if h < 20 else "pilot_train",
+        "proposer": "codex", "review_verdict": d["verdict"], "review_note": d.get("note", ""),
+        "question_edited": q != nfc(r["question"]).strip(), "answer_edited": ans != nfc(r["answer"]).strip(),
+        "bbox_edited": bool(d.get("ev_boxes")),
+        "source": "xingranzhao/SEA-Vision@49cd8bd", "version": "seavision_c9_v1"}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# CỔNG 100 CÂU (thay duyệt 100%, user chọn 05/12/2026)
+# Quy tắc CLAUDE.md: nhãn chỉ do LLM viết phải kiểm 100 mẫu và qua ngưỡng đặt trước. Cổng của Codex trên sách tin học
+# (145/145) không chuyển sang đây vì prompt khác. Lệnh `gate` ghi khai báo (ngưỡng, bộ lọc, tập câu đóng băng, seed)
+# RỒI MỚI bốc mẫu; khai báo không ghi đè được. Bộ lọc tự động đặt trước khi bốc mẫu, không chỉnh theo kết quả duyệt.
+# Tập câu đóng băng = câu ok hiện có lúc khai báo; trang Codex làm sau đó KHÔNG được cổng này bảo đảm (model của các
+# lượt SEA không được ghi trong NOTES_codex.md, nên không nói được lượt sau cùng model).
+GATE_DECL = WORK / "gate_declaration.json"
+GATE_N, GATE_PASS, GATE_SEED = 100, 95, 20261205
+GATE_FILTERS = {
+    "sensitive": "Codex gắn cờ sensitive, hoặc trang khớp từ khóa SENSITIVE_KW",
+    "lexical_overlap": f"_overlap >= {LEX_OVERLAP_WARN} (câu hỏi lặp lại dòng bằng chứng)",
+    "answer_not_in_layer": "_answer_in_layer is False (đáp án không có trong lớp chữ của dòng bằng chứng; None với hình thì giữ)",
+    "low_confidence": "confidence khác 'high'",
+    "copied_or_long": "_copied_words >= 8 hoặc đáp án > 12 từ",
+}
+
+
+def gate_filter(r: dict, pg: dict):
+    """Tên bộ lọc loại câu này, hoặc None nếu câu vào tập cổng."""
+    if (r.get("sensitive") or {}).get("flag") or pg.get("sensitive_keywords"):
+        return "sensitive"
+    if r["_overlap"] >= LEX_OVERLAP_WARN:
+        return "lexical_overlap"
+    if r["_answer_in_layer"] is False:
+        return "answer_not_in_layer"
+    if r.get("confidence") != "high":
+        return "low_confidence"
+    if r["_copied_words"] >= 8 or r["_answer_words"] > 12:
+        return "copied_or_long"
+    return None
+
+
+def gate_pool(pages, props, dups):
+    """(câu vào tập cổng theo page_key, số câu bị từng bộ lọc loại)."""
+    pool, dropped = {}, Counter()
+    for r in props:
+        if r.get("status") != "ok" or "_evidence_boxes" not in r or r["page_key"] in dups["skip_as_duplicate"]:
+            continue
+        why = gate_filter(r, pages[r["page_key"]])
+        if why:
+            dropped[why] += 1
+        else:
+            pool[r["page_key"]] = r
+    return pool, dropped
+
+
+def cmd_gate(a) -> None:
+    """Ghi khai báo cổng, bốc 100 câu, dựng WORK/review_gate.html (cùng giao diện trang duyệt, file quyết định riêng)."""
+    import datetime
+    import hashlib
+    if GATE_DECL.exists() and not a.rebuild_html:
+        sys.exit(f"{GATE_DECL} đã có; khai báo cổng không ghi đè. Dựng lại trang duyệt: gate --rebuild_html.")
+    if a.rebuild_html and not GATE_DECL.exists():
+        sys.exit("Chưa có khai báo cổng; chạy gate trước.")
+    pages, props, errors = load_proposals()
+    if errors:
+        sys.exit(f"{len(errors)} lỗi định dạng; chạy check và sửa trước khi lập cổng.")
+    dups = load_dups()
+    if not GATE_DECL.exists():
+        pool, dropped = gate_pool(pages, props, dups)
+        keys = sorted(pool)
+        if len(keys) < GATE_N:
+            sys.exit(f"Tập cổng chỉ có {len(keys)} câu.")
+        sample = sorted(random.Random(GATE_SEED).sample(keys, GATE_N))
+        decl = {"date": datetime.date.today().isoformat(), "decided_by": "user, 05/12/2026 (thay duyệt 100%)",
+                "rule": f"duyệt hết {GATE_N} câu; qua khi số câu 'keep' >= {GATE_PASS}; 'edit' và 'drop' đều tính trượt",
+                "on_pass": "nhận tự động mọi câu trong frozen_pool (câu trong mẫu theo quyết định người duyệt)",
+                "on_fail": "quay về duyệt 100% bằng review/merge",
+                "n": GATE_N, "pass_keep": GATE_PASS, "seed": GATE_SEED, "filters": GATE_FILTERS,
+                "dropped_by_filter": dropped, "frozen_pool_size": len(keys),
+                "frozen_pool_sha256": hashlib.sha256("\n".join(keys).encode()).hexdigest(),
+                "frozen_pool": keys, "sample": sample,
+                "prompt_sha256": hashlib.sha256((WORK / "PROMPT_codex_seavision.md").read_bytes()).hexdigest(),
+                "proposal_pages_at_declaration": len(props), "pages_prepared": len(pages)}
+        GATE_DECL.write_text(json.dumps(decl, ensure_ascii=False, indent=1, default=dict), encoding="utf-8")
+        print(json.dumps({k: v for k, v in decl.items() if k not in ("frozen_pool", "sample")}, ensure_ascii=False,
+                         indent=1, default=dict))
+    decl = json.loads(GATE_DECL.read_text(encoding="utf-8"))
+    batch_of = {p["page_key"]: p["_batch"] for p in read_pages()}
+    byk = {r["page_key"]: r for r in props}
+    data = []
+    for k in decl["sample"]:
+        r, pg = byk[k], pages[k]
+        sens = r.get("sensitive") or {}
+        data.append({"key": k, "batch": batch_of[k], "image": pg["image"], "source": pg["data_source"],
+                     "kw": pg["sensitive_keywords"], "question": nfc(r["question"]), "answer": nfc(r["answer"]),
+                     "etype": r.get("evidence_type"), "ev_boxes": r["_evidence_boxes"], "ctx_boxes": r["_context_boxes"],
+                     "copied": r["_copied_words"], "overlap": r["_overlap"], "in_layer": r["_answer_in_layer"],
+                     "layer": r.get("answer_text_layer"), "confidence": r.get("confidence"),
+                     "distractor": r.get("distractor_note", ""), "note": r.get("note", ""),
+                     "sensitive_flag": bool(sens.get("flag")), "sensitive_cat": sens.get("category", ""),
+                     "sensitive_note": sens.get("note", "")})
+    html = (REVIEW_HTML.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+            .replace('"sea_c9_review_v1"', '"sea_c9_gate_v1"')
+            .replace('"seavision_c9_decisions.json"', '"seavision_c9_gate_decisions.json"')
+            .replace("<title>Duyệt câu hỏi SEA-Vision C9</title>", "<title>Cổng 100 câu SEA-Vision</title>"))
+    out = WORK / "review_gate.html"
+    out.write_text(html, encoding="utf-8")
+    print(f"ghi {out}: {len(data)} câu mẫu cổng; qua khi giữ nguyên >= {decl['pass_keep']}")
+
+
+def cmd_gate_merge(a) -> None:
+    """Chấm mẫu cổng; qua thì ghi data/qa/seavision_c9_v1.jsonl từ tập đóng băng, trượt thì dừng."""
+    import hashlib
+    decl = json.loads(GATE_DECL.read_text(encoding="utf-8"))
+    if hashlib.sha256("\n".join(decl["frozen_pool"]).encode()).hexdigest() != decl["frozen_pool_sha256"]:
+        sys.exit("Tập đóng băng trong khai báo bị sửa.")
+    dec = json.loads(Path(a.decisions).read_text(encoding="utf-8"))
+    dec = dec.get("decisions", dec)
+    v = {k: (dec.get(k) or {}).get("verdict") for k in decl["sample"]}
+    if any(x is None for x in v.values()):
+        sys.exit(f"Còn {sum(x is None for x in v.values())} câu mẫu chưa duyệt.")
+    verdicts = Counter(v.values())
+    passed = verdicts["keep"] >= decl["pass_keep"]
+    res = {"verdicts": verdicts, "keep": verdicts["keep"], "n": len(v), "pass_keep": decl["pass_keep"], "pass": passed,
+           "failed": {k: x for k, x in v.items() if x != "keep"},
+           "drop_reasons": {k: dec[k].get("drop_reason", "") for k, x in v.items() if x == "drop"},
+           "decisions_file_sha256": hashlib.sha256(Path(a.decisions).read_bytes()).hexdigest()}
+    (WORK / "gate_result.json").write_text(json.dumps(res, ensure_ascii=False, indent=1, default=dict), encoding="utf-8")
+    print(json.dumps(res, ensure_ascii=False, indent=1, default=dict))
+    if not passed:
+        sys.exit("Mẫu không qua cổng: quay về duyệt 100% (review / merge). Không ghi file dữ liệu.")
+    pages, props, errors = load_proposals()
+    dups = load_dups()
+    byk = {r["page_key"]: r for r in props}
+    missing = [k for k in decl["frozen_pool"] if k not in byk or "_evidence_boxes" not in byk[k]]
+    if missing:
+        sys.exit(f"{len(missing)} câu trong tập đóng băng không còn đọc được, ví dụ {missing[:3]}.")
+    changed = [k for k in decl["frozen_pool"] if gate_filter(byk[k], pages[k])]
+    if changed:
+        sys.exit(f"{len(changed)} câu trong tập đóng băng nay bị bộ lọc loại (đề xuất bị sửa sau khai báo?): {changed[:3]}")
+    rows = []
+    for k in decl["frozen_pool"]:
+        d = dec[k] if k in v else {"verdict": "auto_gate"}
+        if d.get("verdict") in ("keep", "edit", "auto_gate"):
+            rows.append(make_row(byk[k], pages[k], d, dups))
+    out = ROOT / "data/qa/seavision_c9_v1.jsonl"
+    with open(out, "w", encoding="utf-8") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    summ = {"rows": len(rows), "review_verdict": Counter(r["review_verdict"] for r in rows),
+            "split": Counter(r["split"] for r in rows), "documents": len({r["document_id"] for r in rows}),
+            "evidence_type": Counter(r["evidence_type"] for r in rows)}
     print(json.dumps(summ, ensure_ascii=False, indent=1, default=dict))
     print("ghi", out)
 
@@ -634,8 +788,13 @@ def main() -> None:
     sub.add_parser("review")
     p = sub.add_parser("merge")
     p.add_argument("--decisions", required=True, help="seavision_c9_decisions.json xuất từ trang duyệt")
+    p = sub.add_parser("gate")
+    p.add_argument("--rebuild_html", action="store_true", help="chỉ dựng lại review_gate.html từ khai báo đã có")
+    p = sub.add_parser("gate-merge")
+    p.add_argument("--decisions", required=True, help="seavision_c9_gate_decisions.json xuất từ review_gate.html")
     a = ap.parse_args()
-    {"prepare": cmd_prepare, "dedup": cmd_dedup, "check": cmd_check, "review": cmd_review, "merge": cmd_merge}[a.cmd](a)
+    {"prepare": cmd_prepare, "dedup": cmd_dedup, "check": cmd_check, "review": cmd_review, "merge": cmd_merge,
+     "gate": cmd_gate, "gate-merge": cmd_gate_merge}[a.cmd](a)
 
 
 if __name__ == "__main__":
