@@ -223,16 +223,16 @@ Ghi trước khi chạy C4, C5, B1a, R, O trên dev 4 bộ (`src/crop/run_dev.py
 
 ### 7.2. Train cho C6, C7
 
-**Tạm chốt 24/11/2026 (chờ GVHD đồng ý), khoảng 18.000 câu, C6 và C7 dùng cùng một danh sách:**
+**Tạm chốt 24/11/2026, GVHD đã đồng ý (người dùng báo 05/12/2026), khoảng 18.000 câu, C6 và C7 dùng cùng một danh sách:**
 
 | Loại | Bộ, phần dùng | Câu (xấp xỉ) | Tỉ lệ | Nhãn |
 |---|---|---|---|---|
-| Trang dày chữ | Viet-ComputerScience-VQA: **chỉ lấy ảnh**, Codex viết câu hỏi và đáp án ngắn | 6.000 | 33% | LLM viết; người duyệt một mẫu đạt cổng 145/145 (dưới đây) |
-| Trang dày chữ | SEA-Vision phần parsing, chỉ `pilot_train` | 800 | 5% | Codex đề xuất, người duyệt 100% |
+| Trang dày chữ | Viet-ComputerScience-VQA: **chỉ lấy ảnh**, Codex và Antigravity viết câu hỏi và đáp án ngắn | 6.000 | 33% | LLM viết; mỗi người gán có cổng riêng: Codex 145/145, Antigravity 168/168 (dưới đây) |
+| Trang dày chữ | SEA-Vision phần parsing, chỉ `pilot_train` | 592 | 3% | Codex đề xuất; cổng 100 câu đạt 99/100 (sửa 05/12/2026, trước đây duyệt 100%) |
 | Infographic | ViInfographicVQA single-image train, `image-span` và `multi-span` | 5.000 | 28% | Gemini sinh, người duyệt |
 | Biểu đồ, bảng | ChartTableViVQA, chỉ câu tra ô | 1.900 | 10% | GPT-4o sinh, người Việt duyệt |
 | Ảnh cảnh và tài liệu | MTVQA tiếng Việt, tập train (4.011 câu) | 2.300 | 13% | Người bản ngữ gán |
-| Ảnh cảnh | ViTextVQA, tập train | 2.000 | 11% | Người gán *[cần kiểm tra quy trình]* |
+| Ảnh cảnh | ViTextVQA, tập train | 2.000 | 11% | Người gán (16 sinh viên được huấn luyện, trưởng nhóm giám sát; xác minh 05/12/2026, dưới đây) |
 
 - **Vì sao đổi:** danh sách cũ (ViInfographicVQA, ViTextVQA, MTVQA) gần như không có trang tài liệu dày chữ như VisR-Bench.
 - **Quy tắc khóa (đặt trước):**
@@ -245,10 +245,31 @@ Ghi trước khi chạy C4, C5, B1a, R, O trên dev 4 bộ (`src/crop/run_dev.py
   - ảnh rộng 700 px nên vào model gần như không bị thu nhỏ, còn trang VisR (mẫu 30 ảnh: rộng khoảng 1.550–3.300 px) bị thu nhỏ mạnh. Nguồn này gần VisR về mật độ chữ, không gần về cỡ chữ thực tế.
 
   Chạy phần còn lại phải đúng prompt và model của mẫu (Codex sol, mức ultra), có giới hạn số trang mỗi sách đặt trước khi chạy.
+- **Người gán thứ hai cho Computer Science: Antigravity** (thêm 01/12/2026, model "Gemini 4 Hydrogen", chế độ XHigh; quy tắc ghi trong `codex_page_qa.py`, mục ANTIGRAVITY):
+  - cổng riêng, cùng ngưỡng với Codex (≥ 95% trên ≥ 100 câu, câu phải sửa tính trượt), mẫu là lô 161→158 của cs_full; prompt chỉ khác prompt Codex ở phần thao tác (thư mục, lệnh kiểm);
+  - lọc sớm trước cổng (khai báo trước, ngưỡng 95%): trả lời 145 câu mẫu cổng Codex, khớp chính xác 138/145 = 95,2%;
+  - kết quả cổng 05/12/2026: **168/168** câu trên 84 trang (Wilson 95%: 0,978–1,0, chưa tính cụm theo trang);
+  - phần chạy tiếp (lô 157→118, 1.579 câu) được giao trước khi duyệt mẫu, song song với Codex, với điều kiện chỉ dùng nếu mẫu qua cổng. Nay mẫu đã qua.
+  - *Sửa quy tắc danh sách train cs_full:* tập câu xác định theo lô giao (Codex đi lên từ lô 000, Antigravity đi xuống từ lô 161, không lô nào hai bên cùng làm), dừng khi đủ khoảng 6.000 câu; mỗi câu ghi người gán (`annotator`) để phân tích theo người gán.
 - **SEA-Vision:** phần VQA không dùng (đáp án là bản dịch ngược). `pilot_holdout` **không** vào dữ liệu train của C6/C7, để đo cổng dừng của C9.
+  - *Sửa 05/12/2026 (người dùng chọn), thay duyệt 100% bằng cổng 100 câu:* cổng Codex của Computer Science không áp sang được vì prompt khác. Trước khi bốc mẫu đã ghi `data/processed/codex_seavision_c9/gate_declaration.json`: ngưỡng giữ nguyên ≥ 95/100, seed 20261205, bộ lọc tự động (loại 132 câu nhạy cảm theo cờ Codex hoặc từ khóa, 25 câu trùng dòng bằng chứng, 4 câu đáp án lệch lớp chữ PDF, 2 câu độ tin thấp), tập đóng băng 743 câu. Kết quả: **99/100** giữ nguyên, 1 sửa → qua. `gate-merge` ghi `data/qa/seavision_c9_v1.jsonl`: 743 câu (643 nhận tự động), 592 `pilot_train`, 151 `pilot_holdout`.
+  - Ít hơn mức 800 dự kiến, chủ yếu do lọc nội dung nhạy cảm; phần thiếu bù bằng Computer Science. 257 trang SEA Codex chưa làm không thuộc cổng (model của các lượt SEA không được ghi lại) và không dùng.
 - **ChartTableViVQA:** "tra ô" là câu có đáp án là một con số in sẵn trong bảng hoặc trên biểu đồ, không cần so sánh, đếm hay tính (luật ở `src/data_prep/count_train_sources.py`). Luật cũ đếm khoảng 3.900 câu là quá lỏng; luật chặt còn 1.906 câu (717 biểu đồ, 1.189 bảng). Xem 36 câu biểu đồ ngẫu nhiên: 36/36 có in con số trên hình, 1 câu nhãn sai. Đây là kiểm sơ bộ; phải kiểm 100 mẫu trước khi train.
+  - *Kiểm 100 mẫu, khai báo 05/12/2026 trước khi bốc mẫu* (`src/data_prep/charttable_check.py`, `data/processed/charttable_check/declaration.json`): 100 ảnh của tập tra ô, mỗi ảnh một câu, seed 20261206. Câu đạt khi đáp án đúng theo ảnh **và** giá trị đáp án in thấy được trên ảnh. Codex hoặc Antigravity chấm trước như LLM judge; người dùng duyệt lại từng câu và chỉ quyết định của người dùng được tính. Đạt ≥ 95% thì dùng; dưới 95% thì bỏ ChartTableViVQA khỏi train, không bù.
+- **ViTextVQA, quy trình gán nhãn (xác minh 05/12/2026):** theo arXiv 2404.10652 v5 (đọc nguyên văn mục 1–3.2.3 bản HTML, gồm toàn bộ mục 3.1 "Dataset Creation"; chưa đọc phụ lục), câu hỏi và đáp án do 16 sinh viên được huấn luyện viết tay; mỗi 4 người có một thành viên giám sát; kiểm chính tả, chuẩn hóa định dạng, giám sát viên kiểm; người gán phải đạt F1 > 70% so với đáp án tham chiếu của giám sát viên trên 100 mẫu (vòng 1 trung bình 81,83%, vòng 2 85,34%). Mô hình chỉ dùng để lọc ảnh (SwinTextSpotter), không viết câu. Bộ này thuộc loại "có người viết", không cần cổng.
+- **Danh sách train (`src/lora/build_train.py`, khai báo 05/12/2026 trước khi dựng):**
+  - Kiểm trùng ảnh thống nhất: dHash 256 bit của mọi ảnh train so với mọi ảnh dev và test của cả 4 bộ đánh giá; khoảng cách ≤ 20 bit thì loại (cùng ngưỡng `EVAL_BITS` của Computer Science). Số ảnh bị loại ghi theo từng nguồn.
+  - Mỗi ảnh tối đa **3 câu** với các bộ công khai (ViTextVQA, MTVQA, ViInfographicVQA, ChartTableViVQA); Computer Science giữ giới hạn 2 câu mỗi trang của prompt. Bốc theo ảnh với seed cố định khi nguồn nhiều hơn hạn mức.
+  - Computer Science: lấy mọi câu hợp lệ của các lượt còn hiệu lực đã qua cổng (Codex, Antigravity), bỏ câu lỗi định dạng hoặc còn trùng từ, bỏ câu thuộc trang có cờ nhạy cảm, bỏ câu "đúng nhưng dở" của mẫu cổng Codex; mỗi câu ghi `annotator`. Mọi nguồn đều ghi người gán.
+  - C6 và C7 dùng đúng một file `train.jsonl` cùng thứ tự; mẫu dài hơn 1.500 token bị bỏ và đếm lại bằng processor.
+  - Giới hạn câu mỗi ảnh được ưu tiên hơn hạn mức trong bảng: bản nháp 05/12 cho ViInfographicVQA 4.574/5.000 (1.642 ảnh) và ChartTableViVQA 1.765/1.900; tổng dự kiến khoảng 17.700 câu khi Computer Science gán xong.
+  - **Bản dựng chính thức 06/12/2026** (`data/processed/lora_train/meta.json`, `draft: false`, sha256 `train.jsonl` b8ce8646…38b2bc): **17.755 câu** = Computer Science 6.525 (Codex + Antigravity, sau khi bỏ 6 câu có cờ nhạy cảm và 1 câu "weak" ở cổng) + ViInfographicVQA 4.574 + MTVQA-VI 2.299 (bỏ 1 câu dài hơn 1.500 token) + ViTextVQA 2.000 (bỏ 14 ảnh giống ảnh đánh giá) + ChartTableViVQA 1.765 (kiểm 100 mẫu: người duyệt 100/100 đạt, Codex chấm trước 98/100) + SEA-Vision 592. Tỉ lệ đáp án có dấu 0,659; dài nhất 1.431 token. 1 epoch = 17.755 // 8 = 2.219 bước; adapter lưu ở bước 739, 1.479, 2.219.
+  - **Rò rỉ ảnh của ViTextVQA (phát hiện 05/12/2026):** 14 ảnh trong tập train công khai cách ảnh đánh giá 2 × 2 (lấy từ tập test) 0–16 bit dHash, phần lớn 0–2 bit, tức tập train và test gốc có chung ảnh dưới id khác. Bước kiểm dHash đã loại các ảnh này. Dữ liệu chạy thử LoRA (`trial_data.py`) chỉ loại theo id, nên adapter chạy thử có thể đã thấy vài ảnh này; lượt thử chỉ dùng kiểm pipeline và chọn độ chính xác số học, nên chỉ ghi là hạn chế của lượt thử.
 - **ViInfographicVQA:** giữ 443 câu ảnh loại "Quốc phòng - An ninh" (người dùng quyết 24/11: bộ công khai, đã có người duyệt). Đây là ngoại lệ so với quy tắc lọc nội dung nhạy cảm áp cho dữ liệu tự làm.
 - **Chuẩn hóa đáp án, chung cho mọi bộ:** NFC, bỏ khoảng trắng thừa, bỏ dấu chấm cuối câu; giữ đơn vị và cách viết số.
+  - *Thêm 30/11/2026, trước lượt train đầu tiên (`src/lora/common.py`, `norm_answer`):* gỡ khoảng trắng trước `, . : ; ? ! )` và sau `(`, gỡ khoảng trắng giữa chữ số và `. , : /` ("27 / 03" → "27/03", "p . 1 , phu nhuan" → "p. 1, phu nhuan"); giữ " - " giữa các từ, không đổi hoa/thường. Lý do: đáp án ViTextVQA được tách token sẵn (17% có khoảng trắng quanh dấu câu, so với 1% ở VisR-Bench), adapter chạy thử học theo kiểu viết đó, làm EM/F1 lệch dù nội dung đúng. Chỉ áp cho đáp án train; câu hỏi giữ nguyên. Đổi 6.247/35.159 đáp án ViTextVQA train. Mọi đáp án ViTextVQA vẫn toàn chữ thường (không khôi phục được hoa/thường); EM/F1 và judge đều không phân biệt hoa/thường.
+  - *Thêm 30/11/2026, trước lượt train đầu tiên:* xuống dòng giữa các ý đổi thành "; " (bỏ `,` hoặc `;` ở cuối dòng để không thành ",;"). Lý do: MTVQA ghi đáp án liệt kê mỗi ý một dòng (197/4.011 câu); gộp thành khoảng trắng sẽ mất ranh giới giữa các ý, trong khi prompt p2 và đáp án chuẩn VisR-Bench ngăn các ý bằng dấu chấm phẩy. Các nguồn khác không có đáp án nhiều dòng.
+- **Độ dài tối đa mỗi mẫu train: 1.500 token** (chốt 30/11/2026, trước lượt train đầu tiên; `--max_len` trong `src/lora/train.py`). Mẫu dài hơn bị bỏ khi dựng danh sách train và số mẫu bị bỏ ghi cùng kết quả. Lý do: LoRA fp16 sát trần VRAM của T4 (mục 8); lượt chạy thử đã chạy tới 1.278 token. Theo cận trên (1.024 token ảnh cộng phần chữ, sau chuẩn hóa), chỉ 3 câu MTVQA vượt 1.500 (dài nhất 1.754); các nguồn khác dài nhất 1.467 (ViInfographicVQA). Số câu bị bỏ thật tính bằng processor khi dựng danh sách.
 - Ô ảnh cảnh tiếng Việt (ViTextVQA) cùng loại với một phần dữ liệu train; ô tài liệu tiếng Việt chỉ gần một phần. Phân tích RQ4 dựa trên sự khác biệt này.
 - Chi tiết các nguồn ở [Nguon_du_lieu_tieng_Viet.md](Nguon_du_lieu_tieng_Viet.md).
 
@@ -269,7 +290,7 @@ Khoảng 1.000 ảnh tiếng Anh và 1.000 ảnh tiếng Việt, tự sinh, dùn
 |---|---|
 | VLM | Qwen2.5-VL-3B (chính); Vintern-1B (baseline tham khảo) |
 | Can thiệp crop | Code ViCrop ([mllms_know](https://github.com/saccharomycetes/mllms_know), MIT, đã hỗ trợ Qwen2.5-VL); HAVC **tự cài đặt** trên nền code ViCrop (paper không công bố code) |
-| LoRA | PEFT; QLoRA 4-bit nếu thiếu VRAM; chỉ cập nhật adapter |
+| LoRA | PEFT; LoRA fp16 cho C6, C7 (sửa đổi 30/11/2026, dưới đây; bản trước: QLoRA 4-bit nếu thiếu VRAM); chỉ cập nhật adapter |
 | Đánh giá | EM, F1, LLM-judge cục bộ (`llama.cpp` trên Kaggle) |
 
 Lưu ý kỹ thuật:
@@ -277,7 +298,17 @@ Lưu ý kỹ thuật:
 - Ngoại lệ (từ 17/11/2026): **vision tower chạy fp32**, phần LLM giữ fp16. Với vision tower fp16, 6/409 câu dev bị tràn số ở `visual.blocks.31.mlp.down_proj`; đổi sang fp32 sửa cả 6 câu, tốn thêm khoảng 1,4 GB VRAM. Áp dụng cho mọi nhánh và cho chẩn đoán head (`src/vlm/qwen.py`, `notebooks/fp16_overflow_diag.ipynb`).
 - HAVC và `grad_att` cần backward lúc inference, nên tốn VRAM; đo trước trên dev.
 - Lúc train LoRA không cần lấy attention weights, nên không bắt buộc eager. Dùng gradient checkpointing và giới hạn `max_pixels`.
+- **Sửa đổi 30/11/2026: C6, C7 train bằng LoRA fp16, không dùng QLoRA.** Ghi trước lượt train đầu tiên và trước khi có bất kỳ kết quả đánh giá nào của C6/C7 (chỉ mới có lượt chạy thử, `notebooks/lora_trial.ipynb`, `results/C7_lora_full/trial/`, `results/C7_lora_full/lora_precision_decision.json`).
+  - Quy tắc ghi trong notebook chạy thử trước khi chạy: chọn LoRA fp16 nếu chạy hết 50 bước không hết VRAM, không quá 3 bước bị GradScaler bỏ, và VRAM *reserved* đỉnh chừa ít nhất 1 GB; ngược lại QLoRA. Lượt fp16 qua hai điều kiện đầu nhưng reserved đỉnh 14,42 GB, nên theo chữ thì ra QLoRA.
+  - Lý do sửa: (1) tiêu chí reserved không phân biệt được hai cấu hình: QLoRA allocated 9,28 GB nhưng reserved cũng 14,18 GB, vì bộ cấp phát giữ lại bộ nhớ khi ảnh có kích thước khác nhau; (2) chính mục này ghi "QLoRA 4-bit nếu thiếu VRAM", trong khi LoRA fp16 chạy hết 50 bước (allocated đỉnh 13,1 GB) không hết VRAM; (3) adapter QLoRA đem sang nền fp16 (thiết lập suy luận của B0, mục 6) chỉ cho cùng đáp án với nền 4-bit ở 8/16 câu dev chạy thử, tức train và suy luận lệch nền. Phép so này là kiểm nhất quán đã lên kế hoạch, không phải độ chính xác, nhưng có dùng đáp án dev nên ghi rõ ở đây.
+  - Giảm rủi ro hết VRAM: `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, checkpoint mỗi 10 bước và chạy tiếp được (đã kiểm). Mẫu dài nhất của các nguồn dự kiến khoảng 1.467 token (15 câu ViInfographicVQA vượt 1.278 token, mức dài nhất đã chạy trong lượt thử).
+  - Chi phí đo trong lượt thử: LoRA fp16 6,5 s/mẫu (QLoRA 7,3 s/mẫu); 7,37 triệu tham số train ở C7, 2,46 triệu ở C6.
 - Hạn mức Kaggle khoảng 30 giờ GPU/tuần; đo thời gian một lượt train trước khi lên kế hoạch số cấu hình.
+- **Siêu tham số và chọn số bước của C6, C7 (khai báo 05/12/2026, trước lượt train đầu tiên và trước mọi kết quả dev của C6/C7; người dùng chọn):**
+  - Cố định cho cả hai nhánh, lấy theo lượt chạy thử: LoRA r = 16, α = 32, dropout 0,05; AdamW lr 2e-4; batch hiệu dụng 8 (tích lũy gradient); `max_grad_norm` 1,0; seed 0; LoRA fp16 + GradScaler; `max_pixels` và prompt như B0. Lịch lr: khởi động tuyến tính 2% số bước, rồi giảm tuyến tính về 0 ở cuối **1 epoch** của danh sách train.
+  - Lưu adapter ở 1/3, 2/3 và cuối epoch (làm tròn xuống theo bước). Đánh giá cả 3 checkpoint của **cả C6 và C7** trên dev 4 bộ, chấm bằng judge đã chốt.
+  - Chọn **một** số bước chung cho hai nhánh: số bước có trung bình độ chính xác judge của C6 và C7 trên dev gộp 4 bộ cao nhất (cùng cách chọn s\*, mục 6.2); hòa thì lấy số bước nhỏ hơn. Test chạy một lần với checkpoint đã chọn của mỗi nhánh. Không đổi r, α, lr theo kết quả dev (không đủ GPU để dò); ghi là giới hạn.
+  - C6 và C7 train trên cùng loại GPU, đánh giá trên T4 như các nhánh khác. GPU train là **T4**, cùng loại GPU với lúc đánh giá: chạy trên Kaggle T4 x2, C7 ở GPU 0 và C6 ở GPU 1 song song, mỗi nhánh một tiến trình một GPU như lượt chạy thử (`notebooks/lora_train_kaggle.ipynb`; mỗi phiên tự dừng sau checkpoint khi đã train khoảng 630 phút, phiên sau chạy tiếp); smoke trên Colab T4 ngày 05/12 (7,1 s/mẫu, VRAM đỉnh 13,1 GB, model gốc 16/16 trùng B0) xác nhận cài đặt; sửa đổi 06/12/2026, trước lượt train thật đầu tiên: dự định ban đầu là A100, nhưng gói Colab Pro không cấp ổn định A100 hay L4 (phiên chọn hai loại này nhiều lần bị cấp T4). Cài đặt đã chạy thử trên Kaggle T4 (30/11/2026: 6,5 s/mẫu, VRAM đỉnh 13,1/15 GB), nên mỗi nhánh mất khoảng 30 giờ, chạy qua nhiều phiên bằng checkpoint. Đổi GPU train không ảnh hưởng phép so C6 vs C7 vì hai nhánh dùng cùng GPU; siêu tham số giữ nguyên.
 
 ## 9. Đánh giá
 
@@ -387,7 +418,7 @@ Giới hạn cần nêu trong báo cáo:
 | Chia dev/test VisR-Bench, gán `question_type` | Xong (18/11/2026), `data/qa/visr_bench_vi_v2.jsonl`: dev 251 câu (30,2%, 8 tài liệu), test 580 câu (11 tài liệu); `question_type` small_detail / table / text = 29 / 46 / 176 (dev) và 64 / 106 / 410 (test); tổng TVD 0,010. Loại bằng chứng: Codex kiểm 187 câu, người duyệt 55 câu |
 | B0 trên dev 4 bộ | Chạy lại với vision tower fp32 (18/11/2026): hết 6 câu suy biến, điểm không giảm (`results/B0_base/README.md`). Xong cả 4 bộ dev (19/11/2026): VisR 251 câu; ba bộ công khai 300 câu mỗi bộ, 100 câu cũ chạy lại cho câu trả lời giống hệt từng ký tự (tái lập 300/300). Lượt fp16 cũ giữ ở `results/B0_base/superseded_fp16_vision/` |
 | Chẩn đoán head EN/VI (C4, C5) | Xong, chạy lại với vision tower fp32 (17/11/2026). Danh sách expert head **trùng hoàn toàn** với lượt fp16 (EN 35/35, VI 44/44, cùng thứ tự top-8); tỉ lệ đọc đúng token VI tăng nhẹ 99,17% → 99,46%, EN giữ 99,68%. Chi phí: 1,24–1,26 s/ảnh (gấp khoảng 2 lần fp16), VRAM đỉnh 6,66 GB. Code inference HAVC đã có |
-| Dữ liệu train C6/C7 | Tạm chốt hỗn hợp khoảng 18.000 câu (24/11/2026, mục 7.2), chờ GVHD. Đã tải ViInfographicVQA, ViTextVQA, ChartTableViVQA, Viet-ComputerScience-VQA. Còn: Codex viết phần còn lại của Computer Science, người duyệt SEA, tải MTVQA, kiểm 100 mẫu ChartTableViVQA |
+| Dữ liệu train C6/C7 | Tạm chốt hỗn hợp khoảng 18.000 câu (24/11/2026, mục 7.2), chờ GVHD. Đã tải ViInfographicVQA, ViTextVQA, ChartTableViVQA, Viet-ComputerScience-VQA, MTVQA tiếng Việt train (30/11/2026: 1.139 ảnh, 4.011 câu, revision `7cdca63`, không ảnh nào trùng y hệt ảnh đánh giá; `src/data_prep/download_mtvqa.py`). Còn: Codex viết phần còn lại của Computer Science, người duyệt SEA, kiểm 100 mẫu ChartTableViVQA |
 
 | LLM-judge cục bộ | Xong (19/11/2026): Qwen3.8-27B, κ = 0,92 trên 50 câu; đã chấm B0 cả 4 bộ dev. Judge đúng: TextVQA 75,3, DocVQA 87,7, ViTextVQA 66,7, VisR `short` 58,3 (`results/B0_base/README.md`) |
 
