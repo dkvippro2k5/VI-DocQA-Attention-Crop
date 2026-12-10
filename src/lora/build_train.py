@@ -156,11 +156,16 @@ def cs_items() -> tuple:
     led = cpq.agy_ledger()
     parts = [("cs", "codex", True), ("cs_full", "codex", False), ("cs_agy", "antigravity", True),
              ("cs_agy_full", "antigravity", False)]
+    # Mở rộng 07/12/2026 (cs_ext, cs_agy_ext): chỉ khi đã lập kế hoạch
+    if (cpq.SOURCES["cs_ext"]["work"] / "pages.jsonl").exists():
+        parts += [("cs_ext", "codex", False)]
+        if cpq.AGY_EXT_LEDGER.exists():
+            parts += [("cs_agy_ext", "antigravity", False)]
     for name, who, is_sample in parts:
         src = cpq.SOURCES[name]
         work = src["work"]
         if "plan_of" in src:
-            if not cpq.live_run(led, work):
+            if not cpq.live_run(cpq.ext_ledger() if name == "cs_agy_ext" else led, work):
                 sys.exit(f"{name}: lượt Antigravity không còn hiệu lực.")
             bad = cpq.agy_integrity(src)
             if bad:
@@ -189,7 +194,7 @@ def cs_items() -> tuple:
                     drop[f"gate_{d.get('v') or ('sens' if d.get('sens') else 'unjudged')}"] += 1
                     continue
             pg = pages[q["page_key"]]
-            img = (full_work if name.startswith("cs_agy") else work) / pg["image"]
+            img = (cpq.SOURCES[src["plan_of"]]["work"] if "plan_of" in src else work) / pg["image"]
             out.append({"id": f"cs_{q['key']}", "source": "viet_cs_vqa", "subset": name, "annotator": who,
                         "image_src": img, "question": q["question"], "answer_raw": q["answer"],
                         "document_id": pg["document_id"], "evidence_type": q["evidence_type"]})
@@ -219,6 +224,23 @@ def cs_complete() -> tuple:
             "codex_pages_needed": len(codex_need), "antigravity_pages_done": sum(p["page_key"] in agy_rows for p in apages),
             "antigravity_pages_needed": len(apages)}
     done = prog["codex_pages_done"] == prog["codex_pages_needed"] and prog["antigravity_pages_done"] == prog["antigravity_pages_needed"]
+    ext = cpq.SOURCES["cs_ext"]["work"]
+    if (ext / "pages.jsonl").exists():   # mở rộng 07/12/2026: Codex mọi lô chưa giao Antigravity, Antigravity mọi lô đã nhận
+        eagy = cpq.ext_agy_batches()
+        epages = cpq.jsonl(ext / "pages.jsonl")
+        ecodex = cpq.load_proposals(ext)[1]
+        need = [p["page_key"] for i, p in enumerate(epages) if i // cpq.BATCH not in eagy]
+        clash = [p["page_key"] for i, p in enumerate(epages) if i // cpq.BATCH in eagy and p["page_key"] in ecodex]
+        if clash:
+            sys.exit(f"{len(clash)} trang cs_ext có dòng Codex ở lô đã giao Antigravity, ví dụ {clash[:3]}.")
+        awork = cpq.SOURCES["cs_agy_ext"]["work"]
+        apages = cpq.jsonl(awork / "pages.jsonl") if (awork / "pages.jsonl").exists() else []
+        arows = cpq.load_proposals(awork)[1] if apages else {}
+        prog["ext"] = {"codex_pages_done": sum(k in ecodex for k in need), "codex_pages_needed": len(need),
+                       "antigravity_batches": sorted(eagy), "antigravity_pages_done": sum(p["page_key"] in arows for p in apages),
+                       "antigravity_pages_needed": len(apages)}
+        e = prog["ext"]
+        done = done and e["codex_pages_done"] == e["codex_pages_needed"] and e["antigravity_pages_done"] == e["antigravity_pages_needed"]
     return done, prog
 
 

@@ -1,0 +1,131 @@
+{
+ "branch": "C6",
+ "split": "dev",
+ "datasets": [
+  "textvqa",
+  "docvqa",
+  "vitextvqa",
+  "visr_bench_vi"
+ ],
+ "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+ "dtype": "float16",
+ "vision_dtype": "float32",
+ "attn": "eager",
+ "max_pixels": 802816,
+ "prompt_version": "p2",
+ "max_new_tokens": 384,
+ "decoding": "greedy",
+ "seed": 0,
+ "adapter_merged": false,
+ "adapters": [
+  {
+   "run": "c6_lora16_hp1",
+   "step": 829,
+   "steps_total": 2489,
+   "data_sha": "f40caf03952d51612e5acfc023648065fafe844defde183cd27ce781b44ae73d",
+   "tag": "step829",
+   "adapter_sha256": "bb8acc7a5d4fd37aa9541b28143f59ce378a366de3f57519b7cd6ed0d97c8d4c"
+  },
+  {
+   "run": "c6_lora16_hp1",
+   "step": 1659,
+   "steps_total": 2489,
+   "data_sha": "f40caf03952d51612e5acfc023648065fafe844defde183cd27ce781b44ae73d",
+   "tag": "step1659",
+   "adapter_sha256": "c5e999e2900eed58f907428f8b57ba1ff1206ce6922cdb7d9bd7b23327885ae2"
+  },
+  {
+   "run": "c6_lora16_hp1",
+   "step": 2489,
+   "steps_total": 2489,
+   "data_sha": "f40caf03952d51612e5acfc023648065fafe844defde183cd27ce781b44ae73d",
+   "tag": "step2489",
+   "adapter_sha256": "cb1f4875aa9ee7f5414f0b309750f8ebcf8b101747454af397b4d7652e2e8b5d"
+  }
+ ],
+ "zero_adapter_check": [
+  {
+   "same": 20,
+   "n": 20,
+   "torch": "2.11.0+cu130",
+   "gpu": "Tesla T4"
+  },
+  {
+   "same": 20,
+   "n": 20,
+   "torch": "2.11.0+cu130",
+   "gpu": "Tesla T4"
+  }
+ ],
+ "files": {
+  "results/C6_lora_heads/dev_step829_textvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C6_lora_heads/dev_step829_docvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C6_lora_heads/dev_step829_vitextvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C6_lora_heads/dev_step829_visr_bench_vi.jsonl": {
+   "n": 251,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C6_lora_heads/dev_step1659_textvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C6_lora_heads/dev_step1659_docvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C6_lora_heads/dev_step1659_vitextvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C6_lora_heads/dev_step1659_visr_bench_vi.jsonl": {
+   "n": 251,
+   "missing": 0,
+   "degenerate": 1
+  },
+  "results/C6_lora_heads/dev_step2489_textvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C6_lora_heads/dev_step2489_docvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C6_lora_heads/dev_step2489_vitextvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C6_lora_heads/dev_step2489_visr_bench_vi.jsonl": {
+   "n": 251,
+   "missing": 0,
+   "degenerate": 1
+  }
+ },
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "không có (ModuleNotFoundError)",
+  "accelerate": "1.15.0",
+  "gpu": "Tesla T4"
+ },
+ "date": "2026-12-10"
+}

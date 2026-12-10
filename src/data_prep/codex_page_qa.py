@@ -133,6 +133,15 @@ SOURCES["cs_agy"] = {"hf": SOURCES["cs"]["hf"], "plan_of": "cs_full", "raw": SOU
                      "work": AGY_WORK / "page_qa_cs_agy", "who": "Antigravity"}
 SOURCES["cs_agy_full"] = {"hf": SOURCES["cs"]["hf"], "plan_of": "cs_full", "sample_of": "cs_agy", "raw": SOURCES["cs"]["raw"],
                           "work": AGY_WORK / "page_qa_cs_agy_full", "who": "Antigravity"}
+# Mở rộng 07/12/2026 (người dùng chọn, trước lượt train thật đầu tiên): phần còn lại của Viet-ComputerScience-VQA trong
+# giới hạn 250 trang mỗi sách (tính cả mẫu và cs_full), cùng thứ tự seed. Cùng nguồn, cùng prompt đã đóng băng, cùng hai
+# người gán đã qua cổng, nên không có cổng riêng. Codex làm cs_ext đi lên từ lô 000; Antigravity nhận lô từ trên xuống qua
+# `assign-ext` (sổ giao riêng AGY_EXT_LEDGER, số lô theo cs_ext).
+SOURCES["cs_ext"] = {"hf": SOURCES["cs"]["hf"], "sample": "cs", "ext_of": "cs_full", "raw": SOURCES["cs"]["raw"],
+                     "work": ROOT / "data/processed/codex_page_qa_cs_ext"}
+SOURCES["cs_agy_ext"] = {"hf": SOURCES["cs"]["hf"], "plan_of": "cs_ext", "sample_of": "cs_agy", "raw": SOURCES["cs"]["raw"],
+                         "work": AGY_WORK / "page_qa_cs_agy_ext", "who": "Antigravity"}
+AGY_EXT_LEDGER = AGY_WORK / "cs_ext_agy_ledger.json"
 PROMPT_AGY = Path(__file__).parent / "prompts" / "agy_page_qa.md"
 AGY_PROMPT_NAME, AGY_CHECKER = "PROMPT_agy_page_qa.md", "check_proposals.py"
 AGY_SAMPLE_BATCHES = 4
@@ -281,8 +290,8 @@ def export_pages(work: Path, raw: Path, pick: list, meta: dict, prefix: str) -> 
 
 def cmd_plan_full(a) -> None:
     src = SOURCES[a.source]
-    if "sample" not in src:
-        sys.exit("plan-full chỉ dùng cho nguồn chạy phần còn lại, ví dụ cs_full.")
+    if "sample" not in src or "ext_of" in src:
+        sys.exit("plan-full chỉ dùng cho cs_full; phần mở rộng dùng plan-ext.")
     base, work = SOURCES[src["sample"]]["work"], src["work"]
     if (work / "pages.jsonl").exists():
         sys.exit(f"{work / 'pages.jsonl'} đã có, không lập lại kế hoạch.")
@@ -331,7 +340,7 @@ def cmd_plan_agy(a) -> None:
     """Giao cho Antigravity các lô CUỐI của cs_full (đi xuống), giữ nguyên số lô và page_key gốc."""
     import datetime
     src = SOURCES[a.source]
-    if "plan_of" not in src or "sample_of" in src:   # cs_agy_full dùng plan-agy-full (có kiểm cổng, vị trí Codex)
+    if "plan_of" not in src or "sample_of" in src or src["plan_of"] != "cs_full":   # cs_agy_full dùng plan-agy-full (có kiểm cổng, vị trí Codex)
         sys.exit("plan-agy chỉ dùng cho mẫu cổng cs_agy; phần chạy tiếp dùng plan-agy-full.")
     full, work = SOURCES[src["plan_of"]]["work"], src["work"]
     today = datetime.date.today().isoformat()
@@ -437,8 +446,8 @@ def cmd_plan_agy_full(a) -> None:
     cổng. Mẫu không qua: `plan-agy --source cs_agy --give_back` trả cả mẫu lẫn phần này cho Codex."""
     import datetime
     src = SOURCES[a.source]
-    if "sample_of" not in src:
-        sys.exit("plan-agy-full chỉ dùng cho cs_agy_full.")
+    if "sample_of" not in src or src["plan_of"] != "cs_full":
+        sys.exit("plan-agy-full chỉ dùng cho cs_agy_full; phần mở rộng dùng assign-ext.")
     samp, full, work = SOURCES[src["sample_of"]]["work"], SOURCES[src["plan_of"]]["work"], src["work"]
     led = agy_ledger()
     if not live_run(led, samp):
@@ -484,6 +493,111 @@ def cmd_plan_agy_full(a) -> None:
     print(f"giao thêm lô {pick[0]}–{pick[-1]} ({len(pick) * BATCH} trang) vào {work}")
     print(f"Codex đã ghi tới lô {codex_last}; Antigravity đã nhận tới lô {pick[-1]}; còn {pick[-1] - codex_last - 1} lô ở giữa. "
           f"Khi giao việc cho Codex, nêu lô cuối được làm là {pick[-1] - 1}.")
+
+
+def ext_ledger() -> dict:
+    return json.loads(AGY_EXT_LEDGER.read_text(encoding="utf-8")) if AGY_EXT_LEDGER.exists() else {"plan_of": "cs_ext", "runs": []}
+
+
+def ext_agy_batches() -> set:
+    return {b for r in ext_ledger()["runs"] if not (r.get("discarded") or r.get("returned")) for b in r["batches"]}
+
+
+def cmd_plan_ext(a) -> None:
+    """Lập kế hoạch cs_ext: tiếp thứ tự seed của mẫu và cs_full, mỗi sách tối đa MAX_PAGES_PER_BOOK trang tính cả trang đã
+    dùng. Prompt Codex là bản đóng băng của mẫu cổng."""
+    src = SOURCES[a.source]
+    if "ext_of" not in src:
+        sys.exit("plan-ext chỉ dùng cho cs_ext.")
+    base, prev, work = SOURCES[src["sample"]]["work"], SOURCES[src["ext_of"]]["work"], src["work"]
+    if (work / "pages.jsonl").exists():
+        sys.exit(f"{work / 'pages.jsonl'} đã có, không lập lại kế hoạch.")
+    if not json.loads((base / "audit_result.json").read_text(encoding="utf-8"))["gate"]["pass"]:
+        sys.exit("Mẫu chưa qua cổng.")
+    frozen = (base / "PROMPT_codex_page_qa.md").read_bytes()
+    run = json.loads((base / "codex_run.json").read_text(encoding="utf-8"))
+    if hashlib.sha256(frozen).hexdigest() != run["prompt_sha256"]:
+        sys.exit("Prompt của mẫu khác mã băm lúc chạy mẫu.")
+    if (prev / "PROMPT_codex_page_qa.md").read_bytes() != frozen:
+        sys.exit("Prompt của cs_full khác prompt của mẫu.")
+    c = json.loads((base / "page_filter.json").read_text(encoding="utf-8"))
+    meta = {p["id"]: p for p in c["pages"]}
+    order = sorted(meta)
+    random.Random(SEED).shuffle(order)
+    pid = lambda k: int(k.rsplit("_", 1)[1])
+    done = [pid(p["page_key"]) for p in jsonl(base / "pages.jsonl")] + [pid(p["page_key"]) for p in jsonl(prev / "pages.jsonl")]
+    if len(set(done)) != len(done):
+        sys.exit("Trang của mẫu và cs_full trùng nhau.")
+    used, done_set, pick = Counter(meta[i]["document_id"] for i in done), set(done), []
+    for i in order:
+        if i not in done_set and used[meta[i]["document_id"]] < MAX_PAGES_PER_BOOK:
+            used[meta[i]["document_id"]] += 1
+            pick.append(i)
+    rows = export_pages(work, src["raw"], pick, meta, src["sample"])
+    (work / "pages.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
+    for bi in range(0, len(rows), BATCH):
+        (work / "batches" / f"batch_{bi // BATCH:03d}.jsonl").write_text(
+            "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows[bi:bi + BATCH]), encoding="utf-8")
+    (work / "PROMPT_codex_page_qa.md").write_bytes(frozen)
+    s = {"source": src["hf"], "seed": SEED, "ext_of": src["ext_of"], "pages_already_used": len(done), "pages": len(rows),
+         "batches": -(-len(rows) // BATCH), "max_pages_per_book_including_used": MAX_PAGES_PER_BOOK,
+         "prompt_sha256": run["prompt_sha256"], "codex_required": run["reported_by_user"],
+         "pages_per_book_including_used": used.most_common(),
+         "note": "mở rộng 07/12/2026: cùng nguồn, prompt, người gán đã qua cổng; không có cổng riêng"}
+    (work / "plan_summary.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps({k: v for k, v in s.items() if k != "pages_per_book_including_used"}, ensure_ascii=False, indent=1))
+
+
+def cmd_assign_ext(a) -> None:
+    """Giao cho Antigravity K lô của cs_ext, đi xuống từ trên cùng (hoặc từ lô thấp nhất đã giao), đúng prompt và lệnh tự
+    kiểm của mẫu cổng cs_agy (đã qua). Không giao lô Codex đã ghi đề xuất."""
+    import datetime
+    src = SOURCES[a.source]
+    if src.get("plan_of") != "cs_ext":
+        sys.exit("assign-ext chỉ dùng cho cs_agy_ext.")
+    samp, ext, work = SOURCES[src["sample_of"]]["work"], SOURCES["cs_ext"]["work"], src["work"]
+    if not json.loads((samp / "audit_result.json").read_text(encoding="utf-8"))["gate"]["pass"]:
+        sys.exit("Mẫu cs_agy chưa qua cổng.")
+    if not live_run(agy_ledger(), samp):
+        sys.exit("Mẫu cổng cs_agy không còn hiệu lực.")
+    bad = [e for e in agy_integrity(SOURCES[src["sample_of"]]) if "Codex cũng đã làm" not in e]
+    if bad:
+        sys.exit("Mẫu lỗi toàn vẹn: " + "; ".join(bad))
+    epages = jsonl(ext / "pages.jsonl")
+    nb = -(-len(epages) // BATCH)
+    led = ext_ledger()
+    used = {b for r in led["runs"] for b in r["batches"]}
+    top = min(used) if used else nb
+    pick = list(range(top - 1, top - 1 - a.n_batches, -1))
+    codex_batches = sorted(int(f.stem[6:]) for f in (ext / "proposals").glob("batch_*.jsonl"))
+    codex_last = max(codex_batches, default=-1)
+    if not pick or pick[-1] < 0 or pick[-1] <= codex_last or any(b in codex_batches for b in pick):
+        sys.exit(f"Lô giao chạm phía Codex hoặc hết lô (Codex đã ghi tới lô {codex_last}, lô thấp nhất đã giao {top}).")
+    srun = json.loads((samp / "agy_run.json").read_text(encoding="utf-8"))
+    today = datetime.date.today().isoformat()
+    old = jsonl(work / "pages.jsonl") if (work / "pages.jsonl").exists() else []
+    if not live_run(led, work):
+        for d in ("images", "batches", "proposals", "scratch"):
+            (work / d).mkdir(parents=True, exist_ok=True)
+        for name in (AGY_PROMPT_NAME, AGY_CHECKER):   # đúng byte của mẫu cổng
+            shutil.copy2(samp / name, work / name)
+        run = {**srun, "date": today, "part": "mở rộng cs_ext, không có cổng riêng (mẫu cs_agy đã qua)",
+               "sample_run_date": srun.get("date")}
+        (work / "agy_run.json").write_text(json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
+        led["runs"].append({"work": work.as_posix(), "date": today, "model": srun["reported_by_user"]["model"],
+                            "prompt_sha256": srun["prompt_sha256"], "part": "ext", "batches": []})
+    for b in pick:
+        rows = [{**x, "batch": f"batch_{b:03d}"} for x in epages[b * BATCH:(b + 1) * BATCH]]
+        for x in rows:
+            shutil.copy2(ext / x["image"], work / x["image"])
+        (work / "batches" / f"batch_{b:03d}.jsonl").write_text(
+            "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
+        old += rows
+        (work / "pages.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in old), encoding="utf-8")
+        live_run(led, work)["batches"].append(b)
+        AGY_EXT_LEDGER.write_text(json.dumps(led, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"giao lô {pick[0]}–{pick[-1]} của cs_ext ({sum(len(epages[b * BATCH:(b + 1) * BATCH]) for b in pick)} trang) vào {work}")
+    print(f"Codex đã ghi tới lô {codex_last}; khi giao việc cho Codex, nêu lô cuối được làm là {pick[-1] - 1}.")
 
 
 def agy_integrity(src: dict) -> list:
@@ -640,6 +754,10 @@ def cmd_check(a) -> None:
         print(f"trang ok có ảnh phóng to trong scratch/: {n}/{len(ok)}")
         for e in agy_integrity(src):
             print("TOÀN VẸN", e)
+    if a.source == "cs_ext":
+        clash = sorted(b for b in ext_agy_batches() if (src["work"] / "proposals" / f"batch_{b:03d}.jsonl").exists())
+        if clash:
+            print("CẢNH BÁO: Codex đã ghi các lô đã giao cho Antigravity:", clash)
     if a.source == "cs_full" and AGY_LEDGER.exists():
         agy = {b for r in agy_ledger()["runs"] if not (r.get("discarded") or r.get("returned")) for b in r["batches"]}
         clash = sorted(b for b in agy if (src["work"] / "proposals" / f"batch_{b:03d}.jsonl").exists())
@@ -787,14 +905,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     cmds = {"prepare": cmd_prepare, "check": cmd_check, "review": cmd_review, "summarize": cmd_summarize,
-            "plan-full": cmd_plan_full, "plan-agy": cmd_plan_agy, "plan-agy-full": cmd_plan_agy_full}
+            "plan-full": cmd_plan_full, "plan-agy": cmd_plan_agy, "plan-agy-full": cmd_plan_agy_full,
+            "plan-ext": cmd_plan_ext, "assign-ext": cmd_assign_ext}
     for name in cmds:
         p = sub.add_parser(name)
         p.add_argument("--source", choices=sorted(SOURCES), required=True)
         if name == "prepare":
             p.add_argument("--n", type=int, default=100)
             p.add_argument("--extend", type=int, default=0)
-        if name == "plan-agy-full":
+        if name in ("plan-agy-full", "assign-ext"):
             p.add_argument("--n_batches", type=int, default=10)
         if name == "plan-agy":
             p.add_argument("--n_batches", type=int, default=AGY_SAMPLE_BATCHES)

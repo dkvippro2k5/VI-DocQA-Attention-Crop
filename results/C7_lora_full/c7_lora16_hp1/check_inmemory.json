@@ -1,0 +1,27 @@
+{
+ "loss_items": [
+  "vitextvqa_train_16178",
+  "mtvqa_vi_VI_33_3",
+  "viinfo_train_45970"
+ ],
+ "loss": [
+  0.021427448838949203,
+  0.41831183433532715,
+  0.3862786293029785
+ ],
+ "gen": [
+  {
+   "qid": "0148f888c390bc3f904b558a736105a1_p13_v20",
+   "pred": "tiếng Nhật cho học sinh tiểu học, học sinh trung học cơ sở đến từ nước ngoài"
+  },
+  {
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p0_v2",
+   "pred": "70%"
+  },
+  {
+   "qid": "939060208f76fb5bda354d5a46b7980e_p7_v22",
+   "pred": "328 NAM MY DUNG MY DINH HN"
+  }
+ ],
+ "gen_degenerate": 0
+}
