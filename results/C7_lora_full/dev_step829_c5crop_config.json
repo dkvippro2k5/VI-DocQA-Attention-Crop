@@ -1,0 +1,72 @@
+{
+ "analysis": "scope, phân tích bổ sung 2 (19/11/2026): LoRA + cửa sổ crop C5",
+ "branch": "C7",
+ "run": "c7_lora16_hp1",
+ "step": 829,
+ "data_sha": "f40caf03952d51612e5acfc023648065fafe844defde183cd27ce781b44ae73d",
+ "adapter_sha256": "d1feec699457160c3aa2a18300693e2adf5327e7d8cebe695c701a24de9aeb5d",
+ "crop_from": "C5_havc_vi",
+ "s_star": 0.45,
+ "split": "dev",
+ "datasets": [
+  "textvqa",
+  "docvqa",
+  "vitextvqa",
+  "visr_bench_vi"
+ ],
+ "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+ "dtype": "float16",
+ "vision_dtype": "float32",
+ "attn": "eager",
+ "max_pixels": 802816,
+ "prompt_version": "p2",
+ "max_new_tokens": 384,
+ "decoding": "greedy",
+ "seed": 0,
+ "adapter_merged": false,
+ "zero_adapter_check": [
+  {
+   "same": 20,
+   "n": 20,
+   "torch": "2.11.0+cu130",
+   "gpu": "Tesla T4"
+  },
+  {
+   "same": 20,
+   "n": 20,
+   "torch": "2.11.0+cu130",
+   "gpu": "Tesla T4"
+  }
+ ],
+ "files": {
+  "results/C7_lora_full/dev_step829_c5crop_textvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_step829_c5crop_docvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_step829_c5crop_vitextvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_step829_c5crop_visr_bench_vi.jsonl": {
+   "n": 251,
+   "missing": 0,
+   "degenerate": 0
+  }
+ },
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "không có (ModuleNotFoundError)",
+  "accelerate": "1.15.0",
+  "gpu": "Tesla T4"
+ },
+ "date": "2026-12-12"
+}

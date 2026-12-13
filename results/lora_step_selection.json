@@ -1,0 +1,150 @@
+{
+ "rule": "argmax_bước mean(J_C6, J_C7) trên dev gộp 4 bộ; hòa lấy số bước nhỏ hơn (scope mục 8, 05/12/2026)",
+ "judge_model": "Qwen3.8-27B-UD-Q4_K_M",
+ "steps": [
+  829,
+  1659,
+  2489
+ ],
+ "mean_C6_C7": {
+  "step829": 0.7254,
+  "step1659": 0.7238,
+  "step2489": 0.7172
+ },
+ "step_star": 829,
+ "table": {
+  "C6_step829": {
+   "pooled_acc": 0.7202,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 247
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 267
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 189
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 126
+    }
+   }
+  },
+  "C7_step829": {
+   "pooled_acc": 0.7307,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 250
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 266
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 194
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 131
+    }
+   }
+  },
+  "C6_step1659": {
+   "pooled_acc": 0.7194,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 245
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 268
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 184
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 131
+    }
+   }
+  },
+  "C7_step1659": {
+   "pooled_acc": 0.7281,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 250
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 267
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 194
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 127
+    }
+   }
+  },
+  "C6_step2489": {
+   "pooled_acc": 0.7133,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 246
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 268
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 185
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 122
+    }
+   }
+  },
+  "C7_step2489": {
+   "pooled_acc": 0.7211,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 250
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 266
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 188
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 126
+    }
+   }
+  }
+ },
+ "date": "2026-12-11"
+}
