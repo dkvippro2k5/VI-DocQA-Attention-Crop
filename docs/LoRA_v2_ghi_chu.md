@@ -127,3 +127,123 @@ bootstrap theo câu (CI theo tài liệu cho VisR ghi trong ngoặc).
 - Tiếng Việt: C7+crop kém C5; ở VisR list crop còn làm C7 tụt thêm (0,261 → 0,203). Lỗi trả lời quá ngắn của LoRA (mục 2.1)
   là nút thắt, crop không sửa được. Khớp với mục 3: v2 phải sửa phân bố độ dài đáp án trước.
 - Dev, chưa Holm; đây là phân tích mô tả theo scope, không đưa vào nhóm kiểm định chính.
+
+## 6. Thống kê kho dữ liệu cho v2 (13/12/2026)
+
+Tái lập: `python -m src.data_prep.v2_pool_stats` (ghi `data/processed/v2_pool_stats.json`). "≥ 13" = đáp án từ 13 từ
+(vượt trần 12 từ của nhãn Computer Science); "liệt kê" = có ';', xuống dòng hoặc ≥ 2 dấu phẩy.
+
+| Nhóm | n | Từ (trung vị / p90) | ≥ 13 từ | Liệt kê | Có chữ hoa |
+|---|---|---|---|---|---|
+| **Dev ViTextVQA** | 300 | 3 / 7 | 0,02 | 0,03 | 0,00 |
+| **Dev VisR cả bộ** | 251 | 11 / 65 | **0,47** | **0,35** | 0,63 |
+| Dev VisR list | 69 | 45 / 141 | 0,90 | 1,00 | 0,87 |
+| Train v1 tất cả | 19.913 | 3 / 9 | 0,06 | 0,10 | 0,30 |
+| v1 Computer Science | 8.683 | 3 / 6 | 0,00 | 0,01 | 0,43 |
+| v1 ChartTable | 1.765 | 3 / 3 | 0,00 | 0,00 | 0,17 |
+| Kho ViTextVQA train | 35.159 | 3 / 9 | 0,04 | 0,02 | 0,00 |
+| Kho MTVQA-VI | 4.011 | 3 / 16 | 0,14 | 0,19 | 0,69 |
+| Kho ViInfographic single/multi-span | 3.087 | 8 / 28 | 0,33 | 0,58 | 0,00 |
+| Kho ViInfographic multi-image spans | 3.124 | 4 / 16 | 0,14 | 1,00 | 0,37 |
+
+Nhận xét:
+- **ViTextVQA dev cùng phân bố với ViTextVQA train** (ngắn, chữ thường). Ô này không lệch về độ dài; lỗi chính là đọc
+  sai dấu và bị kéo ngắn thêm bởi phần dữ liệu cực ngắn khác (Computer Science, ChartTable). Chữ thường không phải lỗi ở
+  ô này (gold 100% chữ thường).
+- **VisR lệch rất xa train**: 47% đáp án ≥ 13 từ, 35% liệt kê; train v1 chỉ 6% và 10%. Không nguồn công khai có người
+  viết/duyệt nào bù được: tốt nhất là ViInfographic multi-span (33% ≥ 13 từ, 3.087 câu, infographic, chữ thường) và MTVQA
+  (14%, 4.011 câu, v1 đã dùng 2.299).
+- **Thể loại VisR dev**: văn bản quy định, hướng dẫn kỹ thuật, thuế, khí tượng hàng không (8 tài liệu). Computer Science
+  (sách tin học) khác thể loại. Không được nhắm theo đúng 8 tài liệu dev (quá khớp dev); chỉ nhắm theo thể loại.
+
+## 7. Đính chính sau phản biện độc lập (13/12/2026)
+
+Codex phản biện bản tóm tắt `docs/Hoi_AI_khac_LoRA_v2.md`, kèm script chỉ đọc dữ liệu repo. Claude chạy lại script
+trên repo: kết quả khớp từng dòng với phụ lục của Codex. Các điểm đã kiểm và được chấp nhận:
+
+- **Bước 829 mới thấy 1/3 epoch.** Bước 829 mới nạp 6.632 mẫu, có 12 bước bị GradScaler bỏ, nên còn 6.536 mẫu được cập nhật. Trong số đó có 652 câu ViTextVQA (506 ảnh), không phải 2.000. Chỉ 44 mẫu có dấu ";" và 41 mẫu ≥ 45 từ.
+  - Câu "thêm 2.000 câu ViTextVQA không giúp" sai cho bước 829.
+  - Ở bước 2489 (đã thấy đủ 2.000 câu), ViTextVQA vẫn thấp hơn B0 (0,667): C7 0,627, C6 0,617. Tuy vậy vẫn chưa có đối chứng bỏ riêng nguồn này, nên chưa kết luận được tác dụng của nó.
+- **Kết luận "LoRA làm tăng lỗi dấu" (mục 2) bị rút lại.** Cách đếm cũ chỉ xét câu judge chấm sai.
+  - Đếm độc lập với judge số câu chỉ chứa gold sau khi bỏ dấu: B0 23, C7 24.
+  - Chuyển trạng thái đúng dấu ↔ sai dấu giữa B0 và C7 là 7 câu mỗi chiều.
+  - Judge chấp nhận 13/23 câu loại này của B0 nhưng chỉ 7/24 của C7. Như vậy chênh lệch "10 → 17" chủ yếu đến từ phán quyết của judge, không phải từ việc đọc dấu.
+- **Judge không nhất quán.** Có 4 cặp B0/C7 giống hệt nhau sau chuẩn hóa nhưng bị chấm khác nhau ("hồ chí minh", "bến xe miền đông", "puma", "vinmart+").
+  - κ 0,92 chỉ đo trên 50 câu `short` VisR của B0 (scope đã ghi), chưa kiểm trên ViTextVQA và câu list.
+  - Câu "judge khắt khe với dấu" trong bản tóm tắt là sai. Scope ghi judge cho qua lỗi dấu không nhất quán.
+- **Độ phân giải ViTextVQA.** 97/300 ảnh vượt 802.816 px, nên câu "ảnh ~800 × 600 không bị ảnh hưởng" sai. Tuy vậy, nhóm ảnh lớn không kém hơn: B0 đúng 70/97, so với 130/203 ở nhóm còn lại. Với 71 câu B0 và C7 cùng sai, B1a không sửa câu nào, C5 sửa 18 câu.
+- **Hình học crop ở VisR list.** 36/69 câu list có vùng bằng chứng lớn hơn khung crop C5, nên dù định vị hoàn hảo crop cũng không chứa trọn. O (crop theo gold) chỉ đúng 38/69.
+  - 32/69 câu list thuộc một tài liệu (khí tượng hàng không, `04520097`). Cần báo cáo theo tài liệu.
+  - Các p-value McNemar chưa tính cụm theo tài liệu.
+- **Kho ViInfographic multi-span.** v1 đã dùng 2.188/3.087 câu, nên "thêm toàn bộ" chỉ thêm khoảng 900 câu.
+- **Huấn luyện vision ở pixel B1a** sẽ vướng `assert ... not module.training` trong `src/vlm/qwen.py` (vision attention chia theo head khi N lớn) và `max_len` 1500 của `src/lora/train.py`.
+
+Kết luận được giữ:
+- LoRA học thiên hướng trả lời ngắn, thiếu ý. Bằng chứng: trung vị từ của câu list là 20; số câu có toàn bộ ý: C7 10/69, B0 18/69.
+- Lợi ích của LoRA chủ yếu là định dạng.
+
+Việc bổ sung vào mục 4, làm trước v2:
+1. Duyệt mù các cặp ViTextVQA đổi đúng/sai giữa B0 và C7 (khoảng 64 cặp) trên ảnh, để đo lỗi của judge ở bộ này.
+2. Teacher forcing: xác suất `<|im_end|>` sau từng ý gold của câu list, ở B0 và C7, để kiểm giả thuyết dừng sớm. Loss trung bình theo mẫu làm token kết thúc chiếm tỉ trọng lớn ở đáp án ngắn.
+3. Log-prob đáp án đúng dấu và biến thể sai dấu, trên ảnh nguyên, crop và ảnh che vùng chữ.
+4. C7 với ngân sách pixel B1a trên VisR.
+5. Hệ số adapter 0,25 / 0,5 / 0,75 / 1 lúc inference, chỉ chọn trên tập validation riêng.
+
+Thiết kế v2a theo số mẫu thực sự được học, không theo tổng kho. Ví dụ 900 bước × 8 = 7.200 mẫu: ViTextVQA 2.520, MTVQA 1.440,
+ViInfographic multi-span 1.440, Computer Science 900, SEA 540, ChartTable 360. Lấy mẫu phân tầng theo nguồn và dạng đáp án.
+Lưu ý: lịch learning rate 900 bước giảm về 0 khác với checkpoint 829 của v1.
+
+## 8. Kết quả hai kiểm tra trước v2 (14/12/2026; `notebooks/lora_probe_dev.ipynb`)
+
+**Teacher forcing** (`src/lora/teacher_force.py`, `results/lora_probe/tf_summary.json`): model đọc prompt p2 + đáp án gold,
+ghi xác suất `<|im_end|>` trước mỗi token gold. VisR list, 65 câu có ít nhất một ranh giới ";":
+
+| | B0 | C6 | C7 |
+|---|---|---|---|
+| p(dừng) ở ranh giới ý đầu tiên, trung vị | 0,0003 | 0,152 | 0,120 |
+| p(dừng) lớn nhất trên các ranh giới, trung vị | 0,004 | 0,368 | 0,405 |
+| Tỉ lệ câu mà giải mã tham lam dừng ở một ranh giới ";" | 7,7% | 47,7% | 46,2% |
+| p(dừng) ở cuối thật của gold, trung vị | 0,16 | 0,97 | 0,95 |
+| NLL trung bình / token gold | 0,661 | 0,609 | 0,621 |
+
+- **Xác nhận giả thuyết dừng sớm.** Khi phần trước đã viết đúng gold, adapter vẫn muốn kết thúc sau một ý ở gần một nửa số câu list.
+- B0 thì ngược lại: hiếm khi dừng, kể cả ở cuối thật (0,16). Điều này khớp với việc B0 trả lời dài dòng.
+- NLL trên nội dung gold của C7 không tệ hơn B0 (0,62 so với 0,66). LoRA không làm model kém "đọc" nội dung list; lỗi nằm ở **quyết định dừng**.
+- Khớp với hành vi thật: ở 30 câu teacher forcing dự đoán dừng sớm, đáp án thật của C7 có trung vị 14 từ và chỉ 1 câu chứa đủ ý. Ở 35 câu còn lại: 43 từ, 9 câu đủ ý.
+- Ở ViTextVQA và VisR short, C7 dừng sớm ở ranh giới từ trong 9–13% câu, B0 khoảng 3–4%. Đây là nguồn của lỗi thiếu chữ ("phô mai trứng muối" → "phô mai").
+- Hệ quả cho v2: cần dữ liệu list/đáp án dài trong tỉ lệ đủ lớn. Có thể thêm trọng số loss theo token, thay cho loss trung bình theo mẫu, để `<|im_end|>` của đáp án ngắn không chiếm ưu thế. Thay đổi này phải khai báo trước.
+
+**C7 + B1a** (`src/lora/run_lora_b1a.py`):
+- Kiểm tra: model gốc + processor B1a trùng B1a 12/12 câu. 7,9 s/câu ở VisR, VRAM đỉnh 9,1 GB, 0 đáp án suy biến.
+- Chỉ số "chứa gold" sơ bộ, chưa chấm judge:
+
+| | VisR | ViTextVQA |
+|---|---|---|
+| B0 | 0,406 | 0,507 |
+| B1a | 0,478 | 0,513 |
+| C7 | 0,382 | 0,513 |
+| C7 + B1a | 0,434 | 0,537 |
+
+Judge (Qwen3.8-27B, chạy 13/12 UTC, kiểm tái lập 50/50, `results/judge/judge_run_20261214_b1a.json`):
+
+| VisR | n | B0 | B1a | C5 | C7 | C7 + crop | C7 + B1a |
+|---|---|---|---|---|---|---|---|
+| Tất cả | 251 | 0,510 | 0,622 | 0,645 | 0,522 | 0,546 | 0,566 |
+| short | 168 | 0,583 | 0,667 | 0,714 | 0,637 | 0,708 | 0,690 |
+| list | 69 | 0,319 | 0,493 | 0,449 | 0,261 | 0,203 | 0,275 |
+| long | 14 | 0,571 | 0,714 | 0,786 | 0,429 | 0,286 | 0,500 |
+
+ViTextVQA: C7 + B1a 0,663, gần như bằng C7 (0,647), B0 (0,667) và B1a (0,663).
+
+So sánh ghép cặp (McNemar chính xác, thăm dò, chưa Holm, chưa tính cụm tài liệu):
+- **VisR tất cả:** C7 + B1a so với C7: +28/−17, p = 0,14. So với C5: +23/−43, p = 0,02.
+- **VisR short:** C7 + B1a so với B0: +33/−15, p = 0,01. So với C5: p = 0,64.
+- **Tương tác** (C7 + B1a − C7) − (B1a − B0), bootstrap 95%:
+  - VisR tất cả: −0,068 [−0,143; +0,004].
+  - VisR short: −0,030 [−0,113; +0,054].
+  - VisR list: −0,159 [−0,319; 0,000].
+
+Đọc kết quả:
+- Ở câu short, thêm pixel giúp C7 gần như ngang B0: +0,053 so với +0,084.
+- Ở câu list, thêm pixel giúp B0 +0,174 nhưng C7 chỉ +0,014. Đọc rõ hơn không cứu được câu list khi adapter dừng sau ý đầu. Điều này khớp với teacher forcing: nút thắt của C7 ở câu list là quyết định dừng, không phải độ phân giải.
+- Chưa cấu hình LoRA nào vượt C5 ở hai bộ tiếng Việt.

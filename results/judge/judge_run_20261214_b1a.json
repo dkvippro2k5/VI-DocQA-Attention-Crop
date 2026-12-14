@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-13",
+ "judge": "Qwen3.8-27B-UD-Q4_K_M",
+ "judge_version": "j1",
+ "llama_cpp_commit": "b5dbca1e4422f7f35e1a9662e9a2c8892098c3a0",
+ "llama_cpp_commit_selection": "b5dbca1e4422f7f35e1a9662e9a2c8892098c3a0",
+ "gguf_repo_revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+ "server": {
+  "ctx": 16384,
+  "parallel": 8,
+  "seed": 0,
+  "temperature": 0
+ },
+ "repro_check_50": {
+  "n": 50,
+  "same_as_cached": 50,
+  "sec_per_item": 1.92,
+  "kappa_new_vs_human": 0.92
+ }
+}
