@@ -95,7 +95,8 @@ def cmd_run(a):
                 print(f"[{a.shard}] {name} {n}/{len(items)} | {(time.time() - t0) / 60:.1f} phút", flush=True)
         print(f"[{a.shard}] xong {name} ({(time.time() - t0) / 60:.1f} phút)", flush=True)
 
-    probe(model.eval(), "B0")
+    if not a.skip_b0:   # B0 đã đo ở lượt 13/12 (results/lora_probe/tf_B0_*); v2 bỏ qua để khỏi ghi đè shard cũ
+        probe(model.eval(), "B0")
     for ad in ads:   # mỗi adapter nạp lên model gốc rồi gỡ ra, để model gốc không bị đổi giữa các adapter
         pm = PeftModel.from_pretrained(model, ad["path"]).eval()
         probe(pm, f"{ad['branch']}_{ad['tag']}")   # v1: C7_step829 (như lượt 13/12); v2: C7_v2_D_step333
@@ -170,6 +171,7 @@ def main():
     p.add_argument("--step", type=int, default=None)
     p.add_argument("--variants", nargs="*", default=["v1"], help="v1 (mặc định), v2_D, v2_DT, ...")
     p.add_argument("--all_steps", action="store_true", help="mọi bước đã lưu của các biến thể (dùng cho v2)")
+    p.add_argument("--skip_b0", action="store_true", help="không đo lại B0 (đã có từ lượt 13/12)")
     p.add_argument("--datasets", nargs="*", default=VI_DATASETS)
     p.add_argument("--shard", type=int, default=0)
     p.add_argument("--nshard", type=int, default=1)

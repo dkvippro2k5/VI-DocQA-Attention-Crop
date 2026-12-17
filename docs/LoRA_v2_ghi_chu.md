@@ -247,3 +247,28 @@ So sánh ghép cặp (McNemar chính xác, thăm dò, chưa Holm, chưa tính c�
 - Ở câu short, thêm pixel giúp C7 gần như ngang B0: +0,053 so với +0,084.
 - Ở câu list, thêm pixel giúp B0 +0,174 nhưng C7 chỉ +0,014. Đọc rõ hơn không cứu được câu list khi adapter dừng sau ý đầu. Điều này khớp với teacher forcing: nút thắt của C7 ở câu list là quyết định dừng, không phải độ phân giải.
 - Chưa cấu hình LoRA nào vượt C5 ở hai bộ tiếng Việt.
+
+## 9. Kiểm định theo tài liệu cho v2 tuần 1 (17/12/2026; `src/lora/v2_cluster_stats.py`)
+
+Phân tích độ nhạy theo đề xuất của Codex, chỉ trên dev, không dùng để chọn. Kết quả đầy đủ ở `results/stats/lora_v2_cluster.json`.
+
+Ở dev, chỉ VisR-VI có cụm: 251 câu trong 8 tài liệu, trong đó `04520097` chiếm 103 câu. ViTextVQA mỗi câu một ảnh, nên kiểm định theo câu đã đúng.
+
+Với 8 tài liệu, bootstrap theo tài liệu không đáng tin, nên báo cáo thêm hai thứ:
+- kiểm định đảo dấu chính xác theo tài liệu. Tài liệu hòa không góp gì, nên với 5 tài liệu khác 0 thì p nhỏ nhất có thể là 0,0625. Kiểm định này gần như không có lực;
+- kết quả khi bỏ lần lượt từng tài liệu.
+
+| So sánh | VisR Δ | CI95 theo tài liệu | p đảo dấu | Tài liệu lên/xuống/hòa | Bỏ từng tài liệu (min…max) | TB tiếng Việt Δ (CI95 phân tầng) |
+|---|---|---|---|---|---|---|
+| D333 − C7 v1 | +0,064 | [0,000; 0,094] | 0,19 | 5/2/1 | +0,047…+0,073 | +0,042 [+0,007; +0,067] |
+| D333 − B0 | +0,076 | [0,048; 0,094] | 0,0625 (mức nhỏ nhất có thể) | 5/0/3 | +0,070…+0,080 | +0,038 [+0,010; +0,064] |
+| C7 v1 − B0 | +0,012 | [−0,013; 0,060] | 0,67 | 4/3/1 | 0,000…+0,027 | −0,004 [−0,033; +0,031] |
+| DT1000 − C7 v1 | +0,052 | [0,006; 0,080] | 0,19 | 4/1/3 | +0,041…+0,064 | +0,029 [0,000; +0,053] |
+| D667, D1000, DT333, DT667 − C7 v1 | +0,024…+0,044 | đều chứa 0 | ≥ 0,31 | | | CI đều chứa 0 |
+
+Đọc kết quả:
+- **D333 so với B0 ở VisR là kết quả vững nhất.** Không tài liệu nào giảm, và bỏ bất kỳ tài liệu nào thì Δ vẫn ở +0,070…+0,080. Mức tăng này không do riêng tài liệu `04520097`.
+- **D333 so với C7 v1 yếu hơn.** CI theo tài liệu chạm 0 (p bootstrap 0,051). Bỏ `04520097` thì Δ còn +0,047. Có 2 tài liệu nhỏ giảm 1 câu.
+- **ViTextVQA không đổi ở mọi so sánh** (D333 − B0: 0,000, CI [−0,05; +0,05]). Toàn bộ mức tăng của tiêu chí tiếng Việt đến từ VisR.
+- **D333 nổi bật so với các mốc v2 còn lại.** 4 trong 5 mốc kia có CI chứa 0 khi so với v1. Điều này khớp với nhận định chọn mốc cao nhất trong 6 mốc trên dev cho con số lạc quan.
+- **Lực của dev có giới hạn.** Kiểm định đảo dấu không đạt mức 0,05 ở bất kỳ so sánh nào, vì dev VisR chỉ có 8 tài liệu. Test VisR có 11 tài liệu, nên vẫn hạn chế. Báo cáo cuối cần ghi kiểm định theo câu (McNemar) cùng với phân tích theo tài liệu.
