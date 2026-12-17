@@ -1,0 +1,237 @@
+
+=== phiên 2026-12-14 09:05
+$ /usr/bin/python3 -m src.lora.train --run c7_v2_DT --layers all --quant none --items data/processed/lora_train_v2/train.jsonl --save_every 10 --gen_items data/processed/lora_train_v2/eval_visr_dev.jsonl --n_check 3 --out /kaggle/working/results/C7_lora_full/c7_v2_DT --ckpt_dir /kaggle/working/lora_ckpt/c7_v2_DT --adapter_dir /kaggle/working/lora_adapters/c7_v2_DT --time_budget_min 630 --loss token --lr=2e-4 --warmup=20 --rank=16 --alpha=32 --dropout=0.05 --accum=8 --seed=0 --steps=1000 --keep_at=333,667
+[c7_v2_DT] 8000 mẫu | 1000 bước | khởi động 20 bước | lưu thêm adapter ở bước [333, 667]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:38<00:38, 38.86s/it]Fetching 2 files: 100%|██████████| 2/2 [00:38<00:00, 19.43s/it]
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   0%|          | 1/824 [00:01<18:29,  1.35s/it]Loading weights:  11%|█         | 87/824 [00:01<00:09, 76.08it/s]Loading weights:  14%|█▎        | 113/824 [00:01<00:09, 78.34it/s]Loading weights:  16%|█▌        | 131/824 [00:02<00:08, 77.93it/s]Loading weights:  18%|█▊        | 145/824 [00:02<00:08, 79.63it/s]Loading weights:  19%|█▉        | 157/824 [00:02<00:07, 84.75it/s]Loading weights:  21%|██        | 169/824 [00:02<00:09, 72.36it/s]Loading weights:  22%|██▏       | 179/824 [00:02<00:08, 75.10it/s]Loading weights:  23%|██▎       | 189/824 [00:02<00:09, 68.57it/s]Loading weights:  24%|██▍       | 198/824 [00:03<00:09, 63.25it/s]Loading weights:  25%|██▌       | 209/824 [00:03<00:09, 66.16it/s]Loading weights:  27%|██▋       | 219/824 [00:03<00:08, 67.62it/s]Loading weights:  28%|██▊       | 231/824 [00:03<00:07, 74.16it/s]Loading weights:  29%|██▉       | 243/824 [00:03<00:07, 72.92it/s]Loading weights:  31%|███       | 255/824 [00:03<00:08, 69.19it/s]Loading weights:  33%|███▎      | 268/824 [00:04<00:07, 72.03it/s]Loading weights:  34%|███▍      | 279/824 [00:04<00:07, 70.06it/s]Loading weights:  35%|███▌      | 291/824 [00:04<00:07, 67.92it/s]Loading weights:  37%|███▋      | 303/824 [00:04<00:06, 75.52it/s]Loading weights:  38%|███▊      | 315/824 [00:04<00:07, 65.97it/s]Loading weights:  40%|███▉      | 328/824 [00:04<00:06, 71.17it/s]Loading weights:  41%|████      | 339/824 [00:05<00:06, 73.62it/s]Loading weights:  43%|████▎     | 352/824 [00:05<00:06, 78.24it/s]Loading weights:  44%|████▍     | 361/824 [00:05<00:05, 77.83it/s]Loading weights:  46%|████▌     | 375/824 [00:05<00:07, 63.50it/s]Loading weights:  47%|████▋     | 389/824 [00:05<00:05, 73.56it/s]Loading weights:  48%|████▊     | 399/824 [00:05<00:05, 74.62it/s]Loading weights:  50%|█████     | 412/824 [00:06<00:05, 75.48it/s]Loading weights:  51%|█████▏    | 424/824 [00:06<00:04, 81.59it/s]Loading weights:  57%|█████▋    | 466/824 [00:06<00:02, 155.37it/s]Loading weights:  63%|██████▎   | 516/824 [00:06<00:01, 234.91it/s]Loading weights:  68%|██████▊   | 560/824 [00:06<00:00, 274.26it/s]Loading weights:  73%|███████▎  | 600/824 [00:06<00:00, 306.03it/s]Loading weights:  78%|███████▊  | 644/824 [00:06<00:00, 326.56it/s]Loading weights:  84%|████████▎ | 690/824 [00:06<00:00, 338.04it/s]Loading weights:  90%|█████████ | 744/824 [00:06<00:00, 384.09it/s]Loading weights:  95%|█████████▌| 786/824 [00:07<00:00, 380.96it/s]Loading weights: 100%|██████████| 824/824 [00:07<00:00, 115.69it/s]
+[c7_v2_DT] module gắn LoRA: 144 | tham số train: 7,372,800 | nạp model 50s
+/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+  warnings.warn(
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+[c7_v2_DT] bước 1/1000 loss 1.3130 lr 1.00e-05 gn 1.17 61.7s VRAM 12.94GB
+[c7_v2_DT] bước 2/1000 loss 1.1043 lr 2.00e-05 gn 0.60 52.8s VRAM 13.0GB
+[c7_v2_DT] bước 5/1000 loss 1.5385 lr 5.00e-05 gn nan 57.3s VRAM 13.02GB
+[c7_v2_DT] bước 10/1000 loss 0.3526 lr 1.00e-04 gn 0.86 53.7s VRAM 13.02GB
+[c7_v2_DT] bước 15/1000 loss 1.0899 lr 1.50e-04 gn 2.04 62.3s VRAM 13.1GB
+[c7_v2_DT] bước 20/1000 loss 0.6661 lr 2.00e-04 gn 1.57 56.0s VRAM 13.1GB
+[c7_v2_DT] bước 25/1000 loss 0.5629 lr 1.99e-04 gn 0.85 49.2s VRAM 13.1GB
+[c7_v2_DT] bước 30/1000 loss 0.9098 lr 1.98e-04 gn 1.24 57.3s VRAM 13.1GB
+[c7_v2_DT] bước 35/1000 loss 0.8892 lr 1.97e-04 gn 1.13 52.8s VRAM 13.1GB
+[c7_v2_DT] bước 40/1000 loss 0.9070 lr 1.96e-04 gn 2.25 41.7s VRAM 13.1GB
+[c7_v2_DT] bước 45/1000 loss 0.2411 lr 1.95e-04 gn 0.90 59.4s VRAM 13.1GB
+[c7_v2_DT] bước 50/1000 loss 0.5164 lr 1.94e-04 gn 1.49 45.6s VRAM 13.1GB
+[c7_v2_DT] bước 55/1000 loss 0.7601 lr 1.93e-04 gn 1.69 56.2s VRAM 13.1GB
+[c7_v2_DT] bước 60/1000 loss 0.3317 lr 1.92e-04 gn 1.09 60.9s VRAM 13.1GB
+[c7_v2_DT] bước 65/1000 loss 1.1540 lr 1.91e-04 gn 1.67 46.1s VRAM 13.1GB
+[c7_v2_DT] bước 70/1000 loss 0.3092 lr 1.90e-04 gn 0.73 60.4s VRAM 13.1GB
+[c7_v2_DT] bước 75/1000 loss 0.3275 lr 1.89e-04 gn 1.50 64.3s VRAM 13.1GB
+[c7_v2_DT] bước 80/1000 loss 0.2701 lr 1.88e-04 gn 0.93 48.9s VRAM 13.1GB
+[c7_v2_DT] bước 85/1000 loss 0.7162 lr 1.87e-04 gn 1.65 47.9s VRAM 13.1GB
+[c7_v2_DT] bước 90/1000 loss 0.3235 lr 1.86e-04 gn 1.41 50.0s VRAM 13.1GB
+[c7_v2_DT] bước 95/1000 loss 0.4311 lr 1.85e-04 gn 1.25 42.8s VRAM 13.1GB
+[c7_v2_DT] bước 100/1000 loss 0.7683 lr 1.84e-04 gn 1.83 37.8s VRAM 13.1GB
+[c7_v2_DT] bước 105/1000 loss 0.5482 lr 1.83e-04 gn 2.89 50.8s VRAM 13.1GB
+[c7_v2_DT] bước 110/1000 loss 0.2860 lr 1.82e-04 gn 1.06 64.2s VRAM 13.1GB
+[c7_v2_DT] bước 115/1000 loss 0.2663 lr 1.81e-04 gn 1.04 54.1s VRAM 13.1GB
+[c7_v2_DT] bước 120/1000 loss 0.2651 lr 1.80e-04 gn 1.12 46.9s VRAM 13.1GB
+[c7_v2_DT] bước 125/1000 loss 0.2317 lr 1.79e-04 gn 0.70 46.6s VRAM 13.1GB
+[c7_v2_DT] bước 130/1000 loss 0.3226 lr 1.78e-04 gn 0.69 57.2s VRAM 13.1GB
+[c7_v2_DT] bước 135/1000 loss 0.4664 lr 1.77e-04 gn 1.34 48.7s VRAM 13.1GB
+[c7_v2_DT] bước 140/1000 loss 0.7613 lr 1.76e-04 gn 1.12 54.4s VRAM 13.1GB
+[c7_v2_DT] bước 145/1000 loss 0.6608 lr 1.75e-04 gn 1.61 47.7s VRAM 13.1GB
+[c7_v2_DT] bước 150/1000 loss 0.2361 lr 1.74e-04 gn 1.05 44.4s VRAM 13.1GB
+[c7_v2_DT] bước 155/1000 loss 0.2152 lr 1.73e-04 gn 0.76 51.5s VRAM 13.1GB
+[c7_v2_DT] bước 160/1000 loss 0.2733 lr 1.72e-04 gn 1.32 63.5s VRAM 13.1GB
+[c7_v2_DT] bước 165/1000 loss 0.5658 lr 1.71e-04 gn nan 60.3s VRAM 13.1GB
+[c7_v2_DT] bước 170/1000 loss 0.2501 lr 1.70e-04 gn 0.51 52.8s VRAM 13.1GB
+[c7_v2_DT] bước 175/1000 loss 0.7502 lr 1.69e-04 gn 2.96 40.6s VRAM 13.1GB
+[c7_v2_DT] bước 180/1000 loss 0.2015 lr 1.68e-04 gn 0.96 52.8s VRAM 13.1GB
+[c7_v2_DT] bước 185/1000 loss 0.5161 lr 1.67e-04 gn 2.06 45.1s VRAM 13.1GB
+[c7_v2_DT] bước 190/1000 loss 0.3364 lr 1.66e-04 gn 1.98 50.2s VRAM 13.1GB
+[c7_v2_DT] bước 195/1000 loss 1.8512 lr 1.64e-04 gn 1.89 48.1s VRAM 13.1GB
+[c7_v2_DT] bước 200/1000 loss 0.4335 lr 1.63e-04 gn 0.82 64.3s VRAM 13.1GB
+[c7_v2_DT] bước 205/1000 loss 0.7353 lr 1.62e-04 gn 1.27 48.6s VRAM 13.1GB
+[c7_v2_DT] bước 210/1000 loss 0.6874 lr 1.61e-04 gn 2.04 57.5s VRAM 13.1GB
+[c7_v2_DT] bước 215/1000 loss 0.3575 lr 1.60e-04 gn 0.80 58.1s VRAM 13.1GB
+[c7_v2_DT] bước 220/1000 loss 0.4140 lr 1.59e-04 gn 1.59 51.4s VRAM 13.1GB
+[c7_v2_DT] bước 225/1000 loss 0.3523 lr 1.58e-04 gn 1.22 59.9s VRAM 13.1GB
+[c7_v2_DT] bước 230/1000 loss 1.2471 lr 1.57e-04 gn 1.22 47.8s VRAM 13.1GB
+[c7_v2_DT] bước 235/1000 loss 0.1179 lr 1.56e-04 gn 1.02 41.6s VRAM 13.1GB
+[c7_v2_DT] bước 240/1000 loss 0.3757 lr 1.55e-04 gn 1.06 54.7s VRAM 13.1GB
+[c7_v2_DT] bước 245/1000 loss 0.3166 lr 1.54e-04 gn 1.13 45.8s VRAM 13.1GB
+[c7_v2_DT] bước 250/1000 loss 0.3519 lr 1.53e-04 gn 1.38 55.4s VRAM 13.1GB
+[c7_v2_DT] bước 255/1000 loss 0.2884 lr 1.52e-04 gn 1.77 58.7s VRAM 13.1GB
+[c7_v2_DT] bước 260/1000 loss 0.5132 lr 1.51e-04 gn 0.79 55.2s VRAM 13.1GB
+[c7_v2_DT] bước 265/1000 loss 0.5347 lr 1.50e-04 gn 1.23 52.3s VRAM 13.1GB
+[c7_v2_DT] bước 270/1000 loss 0.5735 lr 1.49e-04 gn 2.21 44.6s VRAM 13.1GB
+[c7_v2_DT] bước 275/1000 loss 0.3243 lr 1.48e-04 gn 0.74 58.4s VRAM 13.1GB
+[c7_v2_DT] bước 280/1000 loss 0.6831 lr 1.47e-04 gn 1.58 55.1s VRAM 13.1GB
+[c7_v2_DT] bước 285/1000 loss 1.2664 lr 1.46e-04 gn 1.43 51.6s VRAM 13.1GB
+[c7_v2_DT] bước 290/1000 loss 0.2328 lr 1.45e-04 gn 0.77 44.6s VRAM 13.1GB
+[c7_v2_DT] bước 295/1000 loss 0.6394 lr 1.44e-04 gn 0.63 38.4s VRAM 13.1GB
+[c7_v2_DT] bước 300/1000 loss 0.1679 lr 1.43e-04 gn 0.61 64.2s VRAM 13.1GB
+[c7_v2_DT] bước 305/1000 loss 1.0953 lr 1.42e-04 gn 2.60 56.2s VRAM 13.1GB
+[c7_v2_DT] bước 310/1000 loss 0.2016 lr 1.41e-04 gn 0.59 53.2s VRAM 13.1GB
+[c7_v2_DT] bước 315/1000 loss 0.4493 lr 1.40e-04 gn 0.82 49.8s VRAM 13.1GB
+[c7_v2_DT] bước 320/1000 loss 0.5741 lr 1.39e-04 gn 0.75 54.5s VRAM 13.1GB
+[c7_v2_DT] bước 325/1000 loss 0.3664 lr 1.38e-04 gn 0.92 47.8s VRAM 13.1GB
+[c7_v2_DT] bước 330/1000 loss 0.1669 lr 1.37e-04 gn 0.56 50.2s VRAM 13.1GB
+[c7_v2_DT] lưu adapter bước 333 -> /kaggle/working/lora_adapters/c7_v2_DT_step333
+[c7_v2_DT] bước 335/1000 loss 0.3721 lr 1.36e-04 gn 1.60 59.9s VRAM 13.1GB
+[c7_v2_DT] bước 340/1000 loss 0.5421 lr 1.35e-04 gn 0.99 56.2s VRAM 13.1GB
+[c7_v2_DT] bước 345/1000 loss 0.2898 lr 1.34e-04 gn 0.97 42.8s VRAM 13.1GB
+[c7_v2_DT] bước 350/1000 loss 0.3958 lr 1.33e-04 gn 0.94 52.3s VRAM 13.1GB
+[c7_v2_DT] bước 355/1000 loss 0.8087 lr 1.32e-04 gn 0.95 55.3s VRAM 13.1GB
+[c7_v2_DT] bước 360/1000 loss 0.4063 lr 1.31e-04 gn 1.16 38.1s VRAM 13.1GB
+[c7_v2_DT] bước 365/1000 loss 0.2345 lr 1.30e-04 gn 1.41 50.9s VRAM 13.1GB
+[c7_v2_DT] bước 370/1000 loss 0.4264 lr 1.29e-04 gn 2.36 50.9s VRAM 13.1GB
+[c7_v2_DT] bước 375/1000 loss 0.4371 lr 1.28e-04 gn 0.62 57.7s VRAM 13.1GB
+[c7_v2_DT] bước 380/1000 loss 0.1631 lr 1.27e-04 gn 1.86 52.7s VRAM 13.1GB
+[c7_v2_DT] bước 385/1000 loss 0.3377 lr 1.26e-04 gn 1.45 51.0s VRAM 13.1GB
+[c7_v2_DT] bước 390/1000 loss 0.1737 lr 1.25e-04 gn 1.11 62.2s VRAM 13.1GB
+[c7_v2_DT] bước 395/1000 loss 0.5468 lr 1.24e-04 gn 1.38 45.2s VRAM 13.1GB
+[c7_v2_DT] bước 400/1000 loss 0.5347 lr 1.23e-04 gn 0.91 47.3s VRAM 13.1GB
+[c7_v2_DT] bước 405/1000 loss 0.5663 lr 1.22e-04 gn 1.25 52.8s VRAM 13.1GB
+[c7_v2_DT] bước 410/1000 loss 0.8118 lr 1.21e-04 gn 2.26 50.3s VRAM 13.1GB
+[c7_v2_DT] bước 415/1000 loss 0.5147 lr 1.20e-04 gn 1.00 56.9s VRAM 13.1GB
+[c7_v2_DT] bước 420/1000 loss 0.3258 lr 1.19e-04 gn 0.79 54.1s VRAM 13.1GB
+[c7_v2_DT] bước 425/1000 loss 0.3359 lr 1.18e-04 gn 1.06 61.5s VRAM 13.1GB
+[c7_v2_DT] bước 430/1000 loss 0.3561 lr 1.17e-04 gn 2.01 58.8s VRAM 13.1GB
+[c7_v2_DT] bước 435/1000 loss 0.2659 lr 1.16e-04 gn 0.90 43.3s VRAM 13.1GB
+[c7_v2_DT] bước 440/1000 loss 0.6587 lr 1.14e-04 gn 1.18 40.5s VRAM 13.1GB
+[c7_v2_DT] bước 445/1000 loss 0.2228 lr 1.13e-04 gn 1.35 53.4s VRAM 13.1GB
+[c7_v2_DT] bước 450/1000 loss 0.4418 lr 1.12e-04 gn 0.89 54.7s VRAM 13.1GB
+[c7_v2_DT] bước 455/1000 loss 0.3179 lr 1.11e-04 gn 1.55 46.5s VRAM 13.1GB
+[c7_v2_DT] bước 460/1000 loss 0.4123 lr 1.10e-04 gn 0.75 44.6s VRAM 13.1GB
+[c7_v2_DT] bước 465/1000 loss 0.8497 lr 1.09e-04 gn 1.12 51.7s VRAM 13.1GB
+[c7_v2_DT] bước 470/1000 loss 0.3274 lr 1.08e-04 gn 1.24 59.5s VRAM 13.1GB
+[c7_v2_DT] bước 475/1000 loss 0.4162 lr 1.07e-04 gn 1.10 49.2s VRAM 13.1GB
+[c7_v2_DT] bước 480/1000 loss 0.3772 lr 1.06e-04 gn 0.68 47.4s VRAM 13.1GB
+[c7_v2_DT] bước 485/1000 loss 0.4029 lr 1.05e-04 gn 1.50 49.8s VRAM 13.1GB
+[c7_v2_DT] bước 490/1000 loss 0.5327 lr 1.04e-04 gn 1.30 57.2s VRAM 13.1GB
+[c7_v2_DT] bước 495/1000 loss 0.6192 lr 1.03e-04 gn 2.15 54.4s VRAM 13.1GB
+[c7_v2_DT] bước 500/1000 loss 0.1242 lr 1.02e-04 gn 0.43 43.4s VRAM 13.1GB
+[c7_v2_DT] bước 505/1000 loss 0.7922 lr 1.01e-04 gn 0.62 53.9s VRAM 13.1GB
+[c7_v2_DT] bước 510/1000 loss 0.4250 lr 1.00e-04 gn 0.81 57.0s VRAM 13.1GB
+[c7_v2_DT] bước 515/1000 loss 0.6218 lr 9.92e-05 gn 1.54 45.3s VRAM 13.1GB
+[c7_v2_DT] bước 520/1000 loss 0.6093 lr 9.82e-05 gn 1.45 51.7s VRAM 13.1GB
+[c7_v2_DT] bước 525/1000 loss 0.1593 lr 9.71e-05 gn 0.71 55.8s VRAM 13.1GB
+[c7_v2_DT] bước 530/1000 loss 0.4928 lr 9.61e-05 gn 1.19 51.9s VRAM 13.1GB
+[c7_v2_DT] bước 535/1000 loss 0.5189 lr 9.51e-05 gn 0.84 57.0s VRAM 13.1GB
+[c7_v2_DT] bước 540/1000 loss 0.7116 lr 9.41e-05 gn 2.27 40.7s VRAM 13.1GB
+[c7_v2_DT] bước 545/1000 loss 0.8194 lr 9.31e-05 gn 1.56 49.0s VRAM 13.1GB
+[c7_v2_DT] bước 550/1000 loss 0.2745 lr 9.20e-05 gn 0.67 45.7s VRAM 13.1GB
+[c7_v2_DT] bước 555/1000 loss 0.5570 lr 9.10e-05 gn 0.99 41.0s VRAM 13.1GB
+[c7_v2_DT] bước 560/1000 loss 0.6468 lr 9.00e-05 gn 1.43 49.8s VRAM 13.1GB
+[c7_v2_DT] bước 565/1000 loss 0.6238 lr 8.90e-05 gn 0.93 57.9s VRAM 13.1GB
+[c7_v2_DT] bước 570/1000 loss 0.3408 lr 8.80e-05 gn 1.25 49.2s VRAM 13.1GB
+[c7_v2_DT] bước 575/1000 loss 0.4210 lr 8.69e-05 gn 0.87 53.3s VRAM 13.1GB
+[c7_v2_DT] bước 580/1000 loss 0.3346 lr 8.59e-05 gn 1.92 62.2s VRAM 13.1GB
+[c7_v2_DT] bước 585/1000 loss 0.1336 lr 8.49e-05 gn 0.94 51.4s VRAM 13.1GB
+[c7_v2_DT] bước 590/1000 loss 0.2650 lr 8.39e-05 gn 1.11 54.8s VRAM 13.1GB
+[c7_v2_DT] bước 595/1000 loss 0.2266 lr 8.29e-05 gn 0.64 54.7s VRAM 13.1GB
+[c7_v2_DT] bước 600/1000 loss 0.2642 lr 8.18e-05 gn 1.12 56.4s VRAM 13.1GB
+[c7_v2_DT] bước 605/1000 loss 0.3546 lr 8.08e-05 gn 1.14 54.9s VRAM 13.1GB
+[c7_v2_DT] bước 610/1000 loss 0.2669 lr 7.98e-05 gn 1.47 59.3s VRAM 13.1GB
+[c7_v2_DT] bước 615/1000 loss 0.8807 lr 7.88e-05 gn 0.75 54.6s VRAM 13.1GB
+[c7_v2_DT] bước 620/1000 loss 0.3920 lr 7.78e-05 gn 1.22 53.0s VRAM 13.1GB
+[c7_v2_DT] bước 625/1000 loss 0.4760 lr 7.67e-05 gn 1.34 44.4s VRAM 13.1GB
+[c7_v2_DT] bước 630/1000 loss 0.4454 lr 7.57e-05 gn 1.26 61.3s VRAM 13.1GB
+[c7_v2_DT] bước 635/1000 loss 0.4759 lr 7.47e-05 gn 1.54 42.7s VRAM 13.1GB
+[c7_v2_DT] bước 640/1000 loss 0.3537 lr 7.37e-05 gn 2.21 52.5s VRAM 13.1GB
+[c7_v2_DT] bước 645/1000 loss 0.5353 lr 7.27e-05 gn 1.18 51.2s VRAM 13.1GB
+[c7_v2_DT] bước 650/1000 loss 0.7484 lr 7.16e-05 gn 1.42 46.3s VRAM 13.1GB
+[c7_v2_DT] bước 655/1000 loss 0.5559 lr 7.06e-05 gn 1.55 45.5s VRAM 13.1GB
+[c7_v2_DT] bước 660/1000 loss 0.4789 lr 6.96e-05 gn 1.31 44.7s VRAM 13.1GB
+[c7_v2_DT] bước 665/1000 loss 0.4838 lr 6.86e-05 gn 1.14 28.0s VRAM 13.1GB
+[c7_v2_DT] lưu adapter bước 667 -> /kaggle/working/lora_adapters/c7_v2_DT_step667
+[c7_v2_DT] bước 670/1000 loss 0.6233 lr 6.76e-05 gn 0.70 58.4s VRAM 13.1GB
+[c7_v2_DT] bước 675/1000 loss 0.6916 lr 6.65e-05 gn 1.30 57.4s VRAM 13.1GB
+[c7_v2_DT] bước 680/1000 loss 0.9223 lr 6.55e-05 gn 0.93 58.6s VRAM 13.1GB
+[c7_v2_DT] bước 685/1000 loss 0.2372 lr 6.45e-05 gn 1.02 56.4s VRAM 13.1GB
+[c7_v2_DT] bước 690/1000 loss 0.4314 lr 6.35e-05 gn 1.04 48.0s VRAM 13.1GB
+[c7_v2_DT] bước 695/1000 loss 0.4486 lr 6.24e-05 gn 1.68 41.2s VRAM 13.1GB
+[c7_v2_DT] bước 700/1000 loss 0.7886 lr 6.14e-05 gn 0.87 50.1s VRAM 13.1GB
+[c7_v2_DT] bước 705/1000 loss 0.7140 lr 6.04e-05 gn 2.78 53.1s VRAM 13.1GB
+[c7_v2_DT] bước 710/1000 loss 0.1711 lr 5.94e-05 gn 0.65 48.0s VRAM 13.1GB
+[c7_v2_DT] bước 715/1000 loss 0.8615 lr 5.84e-05 gn 1.06 39.3s VRAM 13.1GB
+[c7_v2_DT] bước 720/1000 loss 0.5024 lr 5.73e-05 gn 1.17 63.2s VRAM 13.1GB
+[c7_v2_DT] bước 725/1000 loss 0.4735 lr 5.63e-05 gn 1.32 51.6s VRAM 13.1GB
+[c7_v2_DT] bước 730/1000 loss 0.6068 lr 5.53e-05 gn 1.70 46.7s VRAM 13.1GB
+[c7_v2_DT] hết ngân sách 630 phút của phiên ở bước 730 (checkpoint đã lưu); chạy lại đúng lệnh này ở phiên sau để chạy tiếp
+
+=== phiên 2026-12-15 12:05
+$ /usr/bin/python3 -m src.lora.train --run c7_v2_DT --layers all --quant none --items data/processed/lora_train_v2/train.jsonl --save_every 10 --gen_items data/processed/lora_train_v2/eval_visr_dev.jsonl --n_check 3 --out /kaggle/working/results/C7_lora_full/c7_v2_DT --ckpt_dir /kaggle/working/lora_ckpt/c7_v2_DT --adapter_dir /kaggle/working/lora_adapters/c7_v2_DT --time_budget_min 630 --loss token --lr=2e-4 --warmup=20 --rank=16 --alpha=32 --dropout=0.05 --accum=8 --seed=0 --steps=1000 --keep_at=333,667
+[c7_v2_DT] 8000 mẫu | 1000 bước | khởi động 20 bước | lưu thêm adapter ở bước [333, 667]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:37<00:37, 37.47s/it]Fetching 2 files: 100%|██████████| 2/2 [00:37<00:00, 18.74s/it]
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   0%|          | 1/824 [00:01<18:31,  1.35s/it]Loading weights:  11%|█         | 87/824 [00:01<00:09, 78.49it/s]Loading weights:  14%|█▍        | 119/824 [00:01<00:08, 82.92it/s]Loading weights:  17%|█▋        | 141/824 [00:02<00:09, 72.93it/s]Loading weights:  19%|█▉        | 159/824 [00:02<00:09, 73.15it/s]Loading weights:  21%|██        | 172/824 [00:02<00:08, 78.75it/s]Loading weights:  22%|██▏       | 185/824 [00:02<00:08, 71.70it/s]Loading weights:  24%|██▍       | 197/824 [00:02<00:08, 76.99it/s]Loading weights:  25%|██▌       | 208/824 [00:03<00:07, 79.52it/s]Loading weights:  27%|██▋       | 220/824 [00:03<00:08, 70.12it/s]Loading weights:  29%|██▉       | 243/824 [00:03<00:08, 72.36it/s]Loading weights:  32%|███▏      | 267/824 [00:03<00:06, 80.97it/s]Loading weights:  34%|███▍      | 280/824 [00:04<00:06, 84.09it/s]Loading weights:  35%|███▌      | 291/824 [00:04<00:07, 71.49it/s]Loading weights:  37%|███▋      | 304/824 [00:04<00:06, 77.63it/s]Loading weights:  38%|███▊      | 315/824 [00:04<00:06, 78.65it/s]Loading weights:  40%|███▉      | 327/824 [00:04<00:06, 76.95it/s]Loading weights:  41%|████      | 339/824 [00:04<00:05, 83.28it/s]Loading weights:  43%|████▎     | 351/824 [00:05<00:06, 71.08it/s]Loading weights:  44%|████▍     | 364/824 [00:05<00:06, 74.77it/s]Loading weights:  46%|████▌     | 376/824 [00:05<00:05, 76.59it/s]Loading weights:  47%|████▋     | 387/824 [00:05<00:05, 79.40it/s]Loading weights:  48%|████▊     | 399/824 [00:05<00:05, 75.71it/s]Loading weights:  50%|█████     | 412/824 [00:05<00:05, 78.07it/s]Loading weights:  51%|█████▏    | 423/824 [00:05<00:05, 75.76it/s]Loading weights:  58%|█████▊    | 476/824 [00:06<00:02, 171.00it/s]Loading weights:  64%|██████▎   | 524/824 [00:06<00:01, 240.69it/s]Loading weights:  69%|██████▉   | 568/824 [00:06<00:00, 288.48it/s]Loading weights:  74%|███████▍  | 610/824 [00:06<00:00, 321.82it/s]Loading weights:  80%|███████▉  | 656/824 [00:06<00:00, 355.33it/s]Loading weights:  86%|████████▌ | 706/824 [00:06<00:00, 376.58it/s]Loading weights:  92%|█████████▏| 760/824 [00:06<00:00, 419.02it/s]Loading weights:  98%|█████████▊| 804/824 [00:06<00:00, 417.85it/s]Loading weights: 100%|██████████| 824/824 [00:06<00:00, 119.74it/s]
+[c7_v2_DT] module gắn LoRA: 144 | tham số train: 7,372,800 | nạp model 47s
+[c7_v2_DT] chạy tiếp từ bước 730 (đã train 632.4 phút)
+/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+  warnings.warn(
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+[c7_v2_DT] bước 735/1000 loss 0.1391 lr 5.43e-05 gn 0.77 51.2s VRAM 13.02GB
+[c7_v2_DT] bước 740/1000 loss 0.2885 lr 5.33e-05 gn 0.96 55.4s VRAM 13.07GB
+[c7_v2_DT] bước 745/1000 loss 0.2250 lr 5.22e-05 gn 0.52 64.2s VRAM 13.1GB
+[c7_v2_DT] bước 750/1000 loss 0.1675 lr 5.12e-05 gn 0.66 63.8s VRAM 13.1GB
+[c7_v2_DT] bước 755/1000 loss 0.3785 lr 5.02e-05 gn 1.39 74.6s VRAM 13.1GB
+[c7_v2_DT] bước 760/1000 loss 0.2308 lr 4.92e-05 gn 0.75 68.5s VRAM 13.1GB
+[c7_v2_DT] bước 765/1000 loss 0.2681 lr 4.82e-05 gn 1.51 57.7s VRAM 13.1GB
+[c7_v2_DT] bước 770/1000 loss 0.3307 lr 4.71e-05 gn 1.05 56.7s VRAM 13.1GB
+[c7_v2_DT] bước 775/1000 loss 0.3975 lr 4.61e-05 gn 1.84 60.9s VRAM 13.1GB
+[c7_v2_DT] bước 780/1000 loss 0.3719 lr 4.51e-05 gn 1.02 52.7s VRAM 13.1GB
+[c7_v2_DT] bước 785/1000 loss 0.1590 lr 4.41e-05 gn 0.56 69.9s VRAM 13.1GB
+[c7_v2_DT] bước 790/1000 loss 0.3348 lr 4.31e-05 gn 1.31 54.6s VRAM 13.1GB
+[c7_v2_DT] bước 795/1000 loss 0.7212 lr 4.20e-05 gn 1.23 64.7s VRAM 13.1GB
+[c7_v2_DT] bước 800/1000 loss 0.3153 lr 4.10e-05 gn 2.34 63.0s VRAM 13.1GB
+[c7_v2_DT] bước 805/1000 loss 0.2225 lr 4.00e-05 gn 0.86 62.7s VRAM 13.1GB
+[c7_v2_DT] bước 810/1000 loss 0.1410 lr 3.90e-05 gn 0.64 67.4s VRAM 13.1GB
+[c7_v2_DT] bước 815/1000 loss 0.2033 lr 3.80e-05 gn 1.41 62.6s VRAM 13.1GB
+[c7_v2_DT] bước 820/1000 loss 0.3282 lr 3.69e-05 gn 1.86 70.7s VRAM 13.1GB
+[c7_v2_DT] bước 825/1000 loss 0.9758 lr 3.59e-05 gn 1.45 53.1s VRAM 13.1GB
+[c7_v2_DT] bước 830/1000 loss 0.4113 lr 3.49e-05 gn 0.57 57.9s VRAM 13.1GB
+[c7_v2_DT] bước 835/1000 loss 0.5285 lr 3.39e-05 gn 0.78 56.7s VRAM 13.1GB
+[c7_v2_DT] bước 840/1000 loss 0.3122 lr 3.29e-05 gn 0.95 62.3s VRAM 13.1GB
+[c7_v2_DT] bước 845/1000 loss 0.3533 lr 3.18e-05 gn 0.67 68.1s VRAM 13.1GB
+[c7_v2_DT] bước 850/1000 loss 1.1258 lr 3.08e-05 gn 1.53 52.2s VRAM 13.1GB
+[c7_v2_DT] bước 855/1000 loss 0.3456 lr 2.98e-05 gn 0.65 63.9s VRAM 13.1GB
+[c7_v2_DT] bước 860/1000 loss 0.1417 lr 2.88e-05 gn 0.92 74.5s VRAM 13.1GB
+[c7_v2_DT] bước 865/1000 loss 0.3164 lr 2.78e-05 gn 1.02 68.0s VRAM 13.1GB
+[c7_v2_DT] bước 870/1000 loss 0.1853 lr 2.67e-05 gn 0.67 59.5s VRAM 13.1GB
+[c7_v2_DT] bước 875/1000 loss 0.4613 lr 2.57e-05 gn 1.03 61.0s VRAM 13.1GB
+[c7_v2_DT] bước 880/1000 loss 0.1453 lr 2.47e-05 gn 0.59 65.6s VRAM 13.1GB
+[c7_v2_DT] bước 885/1000 loss 0.1701 lr 2.37e-05 gn 1.00 67.3s VRAM 13.1GB
+[c7_v2_DT] bước 890/1000 loss 0.8031 lr 2.27e-05 gn 1.55 59.8s VRAM 13.1GB
+[c7_v2_DT] bước 895/1000 loss 0.4564 lr 2.16e-05 gn 0.90 73.8s VRAM 13.1GB
+[c7_v2_DT] bước 900/1000 loss 0.2548 lr 2.06e-05 gn 0.78 48.6s VRAM 13.1GB
+[c7_v2_DT] bước 905/1000 loss 0.2101 lr 1.96e-05 gn 0.75 55.1s VRAM 13.1GB
+[c7_v2_DT] bước 910/1000 loss 0.6052 lr 1.86e-05 gn 2.05 59.6s VRAM 13.1GB
+[c7_v2_DT] bước 915/1000 loss 0.1603 lr 1.76e-05 gn 1.42 70.7s VRAM 13.1GB
+[c7_v2_DT] bước 920/1000 loss 0.5619 lr 1.65e-05 gn 0.72 59.8s VRAM 13.1GB
+[c7_v2_DT] bước 925/1000 loss 0.4440 lr 1.55e-05 gn 0.63 68.1s VRAM 13.1GB
+[c7_v2_DT] bước 930/1000 loss 0.2599 lr 1.45e-05 gn 1.07 64.8s VRAM 13.1GB
+[c7_v2_DT] bước 935/1000 loss 0.4255 lr 1.35e-05 gn 1.14 55.8s VRAM 13.1GB
+[c7_v2_DT] bước 940/1000 loss 0.4086 lr 1.24e-05 gn 1.09 67.6s VRAM 13.1GB
+[c7_v2_DT] bước 945/1000 loss 0.3135 lr 1.14e-05 gn 1.50 67.3s VRAM 13.1GB
+[c7_v2_DT] bước 950/1000 loss 0.2942 lr 1.04e-05 gn 0.83 73.8s VRAM 13.1GB
+[c7_v2_DT] bước 955/1000 loss 0.9206 lr 9.39e-06 gn 1.30 61.9s VRAM 13.1GB
+[c7_v2_DT] bước 960/1000 loss 1.0545 lr 8.37e-06 gn 3.30 60.0s VRAM 13.1GB
+[c7_v2_DT] bước 965/1000 loss 0.0820 lr 7.35e-06 gn 0.81 60.8s VRAM 13.1GB
+[c7_v2_DT] bước 970/1000 loss 0.4563 lr 6.33e-06 gn 1.03 68.0s VRAM 13.1GB
+[c7_v2_DT] bước 975/1000 loss 0.3493 lr 5.31e-06 gn 2.17 60.4s VRAM 13.1GB
+[c7_v2_DT] bước 980/1000 loss 0.1840 lr 4.29e-06 gn 0.59 58.9s VRAM 13.1GB
+[c7_v2_DT] bước 985/1000 loss 0.1637 lr 3.27e-06 gn 1.23 58.0s VRAM 13.1GB
+[c7_v2_DT] bước 990/1000 loss 0.2749 lr 2.24e-06 gn 0.68 61.1s VRAM 13.1GB
+[c7_v2_DT] bước 995/1000 loss 0.5297 lr 1.22e-06 gn 0.91 65.2s VRAM 13.1GB
+[c7_v2_DT] bước 1000/1000 loss 0.3738 lr 2.04e-07 gn 1.11 64.9s VRAM 13.1GB
+[c7_v2_DT] xong: 1000 bước, 905.7 phút train, VRAM đỉnh 13.1 GB, bước bị bỏ 3
+
+$ /usr/bin/python3 -m src.lora.eval_adapter --adapter /kaggle/working/lora_adapters/c7_v2_DT --base fp16 --eval_items data/processed/lora_train_v2/eval_visr_dev.jsonl --train_dir /kaggle/working/results/C7_lora_full/c7_v2_DT --n_zero 16 --out /kaggle/working/results/C7_lora_full/c7_v2_DT/eval_kaggle_fp16.jsonl
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   0%|          | 1/824 [00:00<09:38,  1.42it/s]Loading weights:   8%|▊         | 63/824 [00:00<00:07, 102.54it/s]Loading weights:  11%|█▏        | 94/824 [00:01<00:06, 120.67it/s]Loading weights:  14%|█▍        | 118/824 [00:01<00:05, 128.17it/s]Loading weights:  17%|█▋        | 139/824 [00:01<00:05, 124.74it/s]Loading weights:  19%|█▉        | 159/824 [00:01<00:04, 133.77it/s]Loading weights:  21%|██▏       | 176/824 [00:01<00:04, 137.39it/s]Loading weights:  24%|██▎       | 195/824 [00:01<00:04, 138.13it/s]Loading weights:  26%|██▌       | 211/824 [00:01<00:04, 124.99it/s]Loading weights:  28%|██▊       | 233/824 [00:02<00:04, 136.50it/s]Loading weights:  31%|███       | 255/824 [00:02<00:04, 140.90it/s]Loading weights:  33%|███▎      | 270/824 [00:02<00:04, 138.09it/s]Loading weights:  35%|███▌      | 291/824 [00:02<00:03, 145.98it/s]Loading weights:  37%|███▋      | 306/824 [00:02<00:03, 143.82it/s]Loading weights:  40%|███▉      | 327/824 [00:02<00:03, 145.21it/s]Loading weights:  43%|████▎     | 351/824 [00:02<00:03, 141.56it/s]Loading weights:  44%|████▍     | 366/824 [00:02<00:03, 142.16it/s]Loading weights:  47%|████▋     | 387/824 [00:03<00:03, 140.01it/s]Loading weights:  49%|████▉     | 402/824 [00:03<00:03, 130.56it/s]Loading weights:  51%|█████▏    | 423/824 [00:03<00:02, 148.70it/s]Loading weights:  59%|█████▉    | 488/824 [00:03<00:01, 271.21it/s]Loading weights:  68%|██████▊   | 560/824 [00:03<00:00, 381.08it/s]Loading weights:  77%|███████▋  | 635/824 [00:03<00:00, 479.74it/s]Loading weights:  85%|████████▍ | 699/824 [00:03<00:00, 516.65it/s]Loading weights:  92%|█████████▏| 762/824 [00:03<00:00, 546.74it/s]Loading weights: 100%|█████████▉| 821/824 [00:04<00:00, 493.15it/s]Loading weights: 100%|██████████| 824/824 [00:04<00:00, 205.81it/s]
+/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+  warnings.warn(
+Tắt adapter: 16/16 câu trùng B0
+Nạp lại adapter: 0.0 3
+{"adapter": "/kaggle/working/lora_adapters/c7_v2_DT", "base": "fp16", "train_quant": "none", "branch": "C7", "load_sec": 5.8, "zero_adapter_same_as_b0": 16, "zero_adapter_n": 16, "zero_adapter_diff": [], "roundtrip_loss": {"after_train": [1.8284378051757812, 2.6040287017822266, 0.24856090545654297], "reloaded": [1.8284378051757812, 2.6040287017822266, 0.24856090545654297], "max_abs_diff": 0.0}, "roundtrip_gen_same": 3, "roundtrip_gen_n": 3, "n": 16, "sec_per_question": 4.08, "vram_peak_gb": 10.33, "degenerate": 0, "same_as_b0": 1}

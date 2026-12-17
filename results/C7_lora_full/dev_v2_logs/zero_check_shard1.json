@@ -1,0 +1,148 @@
+{
+ "same": 20,
+ "n": 20,
+ "torch": "2.11.0+cu130",
+ "gpu": "Tesla T4",
+ "rows": [
+  {
+   "qid": "textvqa_37858",
+   "dataset": "textvqa",
+   "same": true,
+   "pred": "FERRET",
+   "b0_pred": "FERRET"
+  },
+  {
+   "qid": "textvqa_37834",
+   "dataset": "textvqa",
+   "same": true,
+   "pred": "Constellation Energy",
+   "b0_pred": "Constellation Energy"
+  },
+  {
+   "qid": "textvqa_35187",
+   "dataset": "textvqa",
+   "same": true,
+   "pred": "STOP",
+   "b0_pred": "STOP"
+  },
+  {
+   "qid": "textvqa_36770",
+   "dataset": "textvqa",
+   "same": true,
+   "pred": "10:25",
+   "b0_pred": "10:25"
+  },
+  {
+   "qid": "textvqa_34995",
+   "dataset": "textvqa",
+   "same": true,
+   "pred": "New; i; Erase",
+   "b0_pred": "New; i; Erase"
+  },
+  {
+   "qid": "docvqa_30358",
+   "dataset": "docvqa",
+   "same": true,
+   "pred": "31",
+   "b0_pred": "31"
+  },
+  {
+   "qid": "docvqa_60005",
+   "dataset": "docvqa",
+   "same": true,
+   "pred": "Deferred Cable",
+   "b0_pred": "Deferred Cable"
+  },
+  {
+   "qid": "docvqa_50938",
+   "dataset": "docvqa",
+   "same": true,
+   "pred": "paper documents",
+   "b0_pred": "paper documents"
+  },
+  {
+   "qid": "docvqa_50931",
+   "dataset": "docvqa",
+   "same": true,
+   "pred": "Takeda",
+   "b0_pred": "Takeda"
+  },
+  {
+   "qid": "docvqa_56936",
+   "dataset": "docvqa",
+   "same": true,
+   "pred": "13.6",
+   "b0_pred": "13.6"
+  },
+  {
+   "qid": "vitextvqa_20402",
+   "dataset": "vitextvqa",
+   "same": true,
+   "pred": "(D)",
+   "b0_pred": "(D)"
+  },
+  {
+   "qid": "vitextvqa_1709",
+   "dataset": "vitextvqa",
+   "same": true,
+   "pred": "Xe cháy là do Lửa.",
+   "b0_pred": "Xe cháy là do Lửa."
+  },
+  {
+   "qid": "vitextvqa_29221",
+   "dataset": "vitextvqa",
+   "same": true,
+   "pred": "29-N4 0327",
+   "b0_pred": "29-N4 0327"
+  },
+  {
+   "qid": "vitextvqa_46789",
+   "dataset": "vitextvqa",
+   "same": true,
+   "pred": "Đây là hình ảnh chụp từ một nguồn không được cung cấp trong tài liệu.",
+   "b0_pred": "Đây là hình ảnh chụp từ một nguồn không được cung cấp trong tài liệu."
+  },
+  {
+   "qid": "vitextvqa_46807",
+   "dataset": "vitextvqa",
+   "same": true,
+   "pred": "FreshFoods",
+   "b0_pred": "FreshFoods"
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p18_v56",
+   "dataset": "visr_bench_vi",
+   "same": true,
+   "pred": "Khi nào phải thông báo kế hoạch của chuyến bay không thường lệ cho CSCCDV:\n\n- Khi lịch bay theo mùa được xác định;\n- Khi kế hoạch có thay đổi;\n- Trước ít nhất 24 giờ so với giờ chuyến bay dự định khởi hành.",
+   "b0_pred": "Khi nào phải thông báo kế hoạch của chuyến bay không thường lệ cho CSCCDV:\n\n- Khi lịch bay theo mùa được xác định;\n- Khi kế hoạch có thay đổi;\n- Trước ít nhất 24 giờ so với giờ chuyến bay dự định khởi hành."
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p19_v58",
+   "dataset": "visr_bench_vi",
+   "same": true,
+   "pred": "Tiếng Anh, tiếng Việt",
+   "b0_pred": "Tiếng Anh, tiếng Việt"
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p20_v60",
+   "dataset": "visr_bench_vi",
+   "same": true,
+   "pred": "1. Những tin tức khí tượng mới nhất;\n2. Bản tin dự báo gió trên cao, nhiệt độ không khí trên cao, dự báo hiện tượng thời tiết nguy hiểm SIGWX trên đường bay, độ cao đối lưu hạn (ĐLH) và dòng chảy xiết thu nhận từ số liệu, sản phẩm dự báo thời tiết toàn cầu (WAFS).",
+   "b0_pred": "1. Những tin tức khí tượng mới nhất;\n2. Bản tin dự báo gió trên cao, nhiệt độ không khí trên cao, dự báo hiện tượng thời tiết nguy hiểm SIGWX trên đường bay, độ cao đối lưu hạn (ĐLH) và dòng chảy xiết thu nhận từ số liệu, sản phẩm dự báo thời tiết toàn cầu (WAFS)."
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p20_v62",
+   "dataset": "visr_bench_vi",
+   "same": true,
+   "pred": "Đối với các chuyến bay từ các cảng hàng không, sân bay nội địa được chuẩn bị sẵn sàng trước 01 giờ so với giờ dự định khởi hành; Trong trường hợp tổ lái hoặc người khai thác tàu bay cần nhận các tin tức khí tượng cho một chuyến bay cụ thể sớm hơn thời gian nêu trên thì phải thông báo cho CSCCDV khí tượng trước 24 giờ so với giờ dự định khởi hành.",
+   "b0_pred": "Đối với các chuyến bay từ các cảng hàng không, sân bay nội địa được chuẩn bị sẵn sàng trước 01 giờ so với giờ dự định khởi hành; Trong trường hợp tổ lái hoặc người khai thác tàu bay cần nhận các tin tức khí tượng cho một chuyến bay cụ thể sớm hơn thời gian nêu trên thì phải thông báo cho CSCCDV khí tượng trước 24 giờ so với giờ dự định khởi hành."
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p21_v64",
+   "dataset": "visr_bench_vi",
+   "same": true,
+   "pred": "Bản tin thời tiết METAR, SPECI cho cảng hàng không, sân bay dự định đến; Bản tin dự báo thời tiết TAF, TAF AMD, hoặc dự báo TREND cho cảng hàng không, sân bay đến; Thông báo SIGMET, tin tức về xoáy thuận nhiệt đới, tro bụi núi lửa; Khuyến cáo về khả năng tàu bay gặp thời tiết nguy hiểm trong khu vực cất cánh lấy độ cao như nhiễu động sóng núi, mây liên kết, giông, mưa rào, mưa đá, gió mạnh, gió giật, lốc; Các tin tức về hiện tượng thời tiết nguy hiểm trên đường bay.",
+   "b0_pred": "Bản tin thời tiết METAR, SPECI cho cảng hàng không, sân bay dự định đến; Bản tin dự báo thời tiết TAF, TAF AMD, hoặc dự báo TREND cho cảng hàng không, sân bay đến; Thông báo SIGMET, tin tức về xoáy thuận nhiệt đới, tro bụi núi lửa; Khuyến cáo về khả năng tàu bay gặp thời tiết nguy hiểm trong khu vực cất cánh lấy độ cao như nhiễu động sóng núi, mây liên kết, giông, mưa rào, mưa đá, gió mạnh, gió giật, lốc; Các tin tức về hiện tượng thời tiết nguy hiểm trên đường bay."
+  }
+ ]
+}

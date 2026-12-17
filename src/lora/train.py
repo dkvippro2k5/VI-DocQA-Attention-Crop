@@ -84,6 +84,9 @@ def main() -> None:
     ap.add_argument("--steps", type=int, default=None, help="số bước tối ưu; bỏ trống thì dùng --epochs")
     ap.add_argument("--epochs", type=int, default=None, help="số epoch; số bước = epochs * số mẫu // accum")
     ap.add_argument("--accum", type=int, default=8)
+    ap.add_argument("--loss", choices=["sample", "token"], default="sample",
+                    help="sample (v1): loss trung bình theo token của từng mẫu, chia accum; token (v2 công thức DT, scope "
+                         "8.1): tổng loss mọi token đáp án của nhóm accum mẫu chia tổng số token đáp án của nhóm")
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--warmup", type=int, default=5)
     ap.add_argument("--warmup_frac", type=float, default=None, help="khởi động = round(frac * số bước), tối thiểu 1; "
@@ -167,6 +170,7 @@ def main() -> None:
     if (ckpt_dir / "state.pt").exists():
         st = torch.load(ckpt_dir / "state.pt", map_location="cpu", weights_only=False)
         assert st["data_sha"] == data_sha and st["run"] == a.run, "checkpoint của lượt khác"
+        assert st.get("loss_mode", "sample") == a.loss, f"checkpoint train với --loss {st.get('loss_mode', 'sample')}"
         set_peft_model_state_dict(model, st["adapter"])
         for p in params:   # set_peft_model_state_dict có thể đổi dtype theo checkpoint; giữ fp32
             p.data = p.data.float()
@@ -198,20 +202,33 @@ def main() -> None:
         lr = lr_at(step, a.lr, a.warmup, a.steps)
         for g in opt.param_groups:
             g["lr"] = lr
-        t0, losses, idx, ntok = time.time(), [], [], []
+        t0, losses, idx, ntok, nans = time.time(), [], [], [], []
+        # Dựng đủ nhóm trước khi forward để biết tổng số token đáp án của nhóm (cần cho --loss token). build_example
+        # không có ngẫu nhiên nên với --loss sample kết quả giống hệt v1.
+        group = []
         for j in range(a.accum):
             k = item_at(step * a.accum + j, len(items), a.seed)
             enc = L.build_example(processor, items[k], a.max_len)
             if enc is None:
                 n_long += 1
                 continue
+            group.append((k, enc))
+        # Loss của HF là trung bình trên các token có nhãn sau khi dịch 1 vị trí; vị trí 0 luôn là -100 (prompt) nên
+        # số token tính loss = (labels != -100).sum().
+        n_ans = [int((enc["labels"] != -100).sum()) for _, enc in group]
+        n_ans_total = max(1, sum(n_ans))
+        for (k, enc), na in zip(group, n_ans):
             loss = model(**L.to_device(enc, dev)).loss
             if not torch.isfinite(loss):
                 n_nan += 1
-            scaler.scale(loss / a.accum).backward()
+            if a.loss == "sample":
+                scaler.scale(loss / a.accum).backward()
+            else:
+                scaler.scale(loss * (na / n_ans_total)).backward()
             losses.append(loss.item())
             idx.append(k)
             ntok.append(int(enc["input_ids"].shape[1]))
+            nans.append(na)
         scaler.unscale_(opt)
         gn = float(torch.nn.utils.clip_grad_norm_(params, a.max_grad_norm))
         scale0 = scaler.get_scale()
@@ -223,7 +240,9 @@ def main() -> None:
         step += 1
         dt = time.time() - t0
         train_sec += dt
-        rec = {"step": step, "lr": lr, "loss": float(np.mean(losses)) if losses else None, "grad_norm": gn,
+        rec = {"step": step, "lr": lr, "loss": float(np.mean(losses)) if losses else None,
+               "loss_tok": float(np.dot(losses, nans) / max(1, sum(nans))) if losses else None, "ans_tokens": nans,
+               "grad_norm": gn,
                "skipped": bool(skipped), "scale": scaler.get_scale(), "sec": round(dt, 2), "items": idx,
                "tokens": ntok, "vram_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2) if torch.cuda.is_available() else None,
                "vram_reserved_gb": round(torch.cuda.max_memory_reserved() / 2**30, 2) if torch.cuda.is_available() else None,
@@ -240,10 +259,11 @@ def main() -> None:
             model.save_pretrained(kd)
             (kd / "keep_meta.json").write_text(json.dumps({"run": a.run, "step": step, "steps_total": a.steps,
                                                            "data_sha": data_sha, "samples_seen": step * a.accum,
+                                                           "loss_mode": a.loss,
                                                            "lr_next": lr_at(step, a.lr, a.warmup, a.steps)}), encoding="utf-8")
             print(f"[{a.run}] lưu adapter bước {step} -> {kd}", flush=True)
         if step % a.save_every == 0 or step == a.steps or step == a.stop_at:
-            save_ckpt(model, opt, scaler, step, train_sec, ckpt_dir, {"data_sha": data_sha, "run": a.run})
+            save_ckpt(model, opt, scaler, step, train_sec, ckpt_dir, {"data_sha": data_sha, "run": a.run, "loss_mode": a.loss})
         if (a.time_budget_min is not None and step < a.steps and step % a.save_every == 0
                 and time.time() - t_sess > a.time_budget_min * 60):
             print(f"[{a.run}] hết ngân sách {a.time_budget_min:.0f} phút của phiên ở bước {step} (checkpoint đã lưu); "
@@ -258,7 +278,7 @@ def main() -> None:
     model.save_pretrained(adapter_dir)
     (adapter_dir / "keep_meta.json").write_text(json.dumps({"run": a.run, "step": a.steps, "steps_total": a.steps,
                                                             "data_sha": data_sha, "samples_seen": a.steps * a.accum,
-                                                            "lr_next": 0.0}), encoding="utf-8")
+                                                            "lr_next": 0.0, "loss_mode": a.loss}), encoding="utf-8")
     # Kiểm sau train: loss eval trên vài mẫu train và đáp án vài câu dev; eval_adapter.py nạp lại adapter và so.
     model.eval()
     model.gradient_checkpointing_disable()
@@ -284,6 +304,8 @@ def main() -> None:
                       "accum": a.accum, "batch": 1, "max_grad_norm": a.max_grad_norm, "grad_scaler": True,
                       "autocast": False, "gradient_checkpointing": True},
             "epochs": a.epochs, "warmup_frac": a.warmup_frac,
+            "loss_reduction": {"sample": "trung bình theo token từng mẫu, chia accum (v1)",
+                               "token": "tổng loss token đáp án của nhóm accum mẫu / tổng token đáp án (v2 DT)"}[a.loss],
             "keep_at": keep_at, "keep_dirs": {str(k): str(v) for k, v in keep_dirs.items()},
             "steps": a.steps, "samples_seen": a.steps * a.accum, "seed": a.seed,
             "data": {"file": a.items, "sha256": data_sha, "n_items": len(items),

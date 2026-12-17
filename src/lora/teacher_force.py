@@ -50,9 +50,14 @@ def cmd_run(a):
     from src.vlm.qwen import DEFAULT_MAX_PIXELS, DEFAULT_MODEL, load_qwen
 
     random.seed(SEED), np.random.seed(SEED), torch.manual_seed(SEED)
-    step = a.step or step_star()
-    ads = [ad for ad in discover(a.adapters, a.branches) if ad["step"] == step]
-    assert len(ads) == len(a.branches), f"thiếu adapter bước {step}: {[(x['branch'], x['step']) for x in ads]}"
+    variants = [("" if v == "v1" else v) for v in a.variants]
+    ads = discover(a.adapters, a.branches, variants)
+    if not a.all_steps:   # mặc định: bước đã chọn của v1 (results/lora_step_selection.json)
+        step = a.step or step_star()
+        ads = [ad for ad in ads if ad["step"] == step]
+    else:
+        step = "mọi bước"
+    assert ads, f"không có adapter nào: {a.branches} {variants} bước {step}"
     items = items_for(a.datasets, a.shard, a.nshard, a.limit)
     model, processor = load_qwen(DEFAULT_MODEL, DEFAULT_MAX_PIXELS, "eager", vision_fp32=True)
     tok = processor.tokenizer
@@ -93,7 +98,7 @@ def cmd_run(a):
     probe(model.eval(), "B0")
     for ad in ads:   # mỗi adapter nạp lên model gốc rồi gỡ ra, để model gốc không bị đổi giữa các adapter
         pm = PeftModel.from_pretrained(model, ad["path"]).eval()
-        probe(pm, f"{ad['branch']}_step{ad['step']}")
+        probe(pm, f"{ad['branch']}_{ad['tag']}")   # v1: C7_step829 (như lượt 13/12); v2: C7_v2_D_step333
         model = pm.unload()
         torch.cuda.empty_cache()
     print(f"[{a.shard}] VRAM đỉnh {torch.cuda.max_memory_allocated() / 2**30:.2f} GB", flush=True)
@@ -163,6 +168,8 @@ def main():
     p.add_argument("--adapters", required=True)
     p.add_argument("--branches", nargs="*", default=["C7", "C6"])
     p.add_argument("--step", type=int, default=None)
+    p.add_argument("--variants", nargs="*", default=["v1"], help="v1 (mặc định), v2_D, v2_DT, ...")
+    p.add_argument("--all_steps", action="store_true", help="mọi bước đã lưu của các biến thể (dùng cho v2)")
     p.add_argument("--datasets", nargs="*", default=VI_DATASETS)
     p.add_argument("--shard", type=int, default=0)
     p.add_argument("--nshard", type=int, default=1)

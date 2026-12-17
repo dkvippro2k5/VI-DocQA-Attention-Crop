@@ -237,7 +237,7 @@ Ghi trước khi chạy C4, C5, B1a, R, O trên dev 4 bộ (`src/crop/run_dev.py
 - **Vì sao đổi:** danh sách cũ (ViInfographicVQA, ViTextVQA, MTVQA) gần như không có trang tài liệu dày chữ như VisR-Bench.
 - **Quy tắc khóa (đặt trước):**
   - Thêm nguồn mới chỉ trước lượt train đầu tiên của C7, và phải qua cùng các cổng: kiểm trùng với mọi tập đánh giá; nhãn LLM chưa duyệt hết thì qua cổng duyệt mẫu. Bộ đang chờ quyền tải (Viet-Doc-VQA-II, Viet-Doc-VQA-verIII) thuộc trường hợp này.
-  - Thành phần và tỉ lệ khóa tại lượt train đầu tiên (không tính lượt chạy thử đo VRAM). Không đổi sau khi có bất kỳ kết quả dev nào của C6/C7.
+  - Thành phần và tỉ lệ khóa tại lượt train đầu tiên (không tính lượt chạy thử đo VRAM). Không đổi sau khi có bất kỳ kết quả dev nào của C6/C7. *(Sửa đổi 14/12/2026: vòng v2 dùng danh sách mới, khai báo ở mục 8.1; danh sách và kết quả v1 giữ nguyên.)*
   - Danh sách mẫu lấy bằng script với seed cố định, lưu cùng kết quả.
 - **Computer Science (`src/data_prep/codex_page_qa.py`):** ngưỡng đặt trước và commit trước khi Codex chạy (23/11): ≥ 95% câu đạt, trên ít nhất 100 câu. Kết quả 24/11: 145/145 câu trên 77 trang (1 câu "đúng nhưng dở", không đưa vào train). Ba lưu ý phải ghi khi báo cáo:
   - người duyệt chấm trên trang duyệt không ghi ảnh đã hiện; có lời xác nhận của người duyệt và Claude kiểm chéo cả 145 câu;
@@ -311,6 +311,129 @@ Lưu ý kỹ thuật:
   - Lưu adapter ở 1/3, 2/3 và cuối epoch (làm tròn xuống theo bước). Đánh giá cả 3 checkpoint của **cả C6 và C7** trên dev 4 bộ, chấm bằng judge đã chốt.
   - Chọn **một** số bước chung cho hai nhánh: số bước có trung bình độ chính xác judge của C6 và C7 trên dev gộp 4 bộ cao nhất (cùng cách chọn s\*, mục 6.2); hòa thì lấy số bước nhỏ hơn. Test chạy một lần với checkpoint đã chọn của mỗi nhánh. Không đổi r, α, lr theo kết quả dev (không đủ GPU để dò); ghi là giới hạn.
   - C6 và C7 train trên cùng loại GPU, đánh giá trên T4 như các nhánh khác. GPU train là **T4**, cùng loại GPU với lúc đánh giá: chạy trên Kaggle T4 x2, C7 ở GPU 0 và C6 ở GPU 1 song song, mỗi nhánh một tiến trình một GPU như lượt chạy thử (`notebooks/lora_train_kaggle.ipynb`; mỗi phiên tự dừng sau checkpoint khi đã train khoảng 630 phút, phiên sau chạy tiếp); smoke trên Colab T4 ngày 05/12 (7,1 s/mẫu, VRAM đỉnh 13,1 GB, model gốc 16/16 trùng B0) xác nhận cài đặt; sửa đổi 06/12/2026, trước lượt train thật đầu tiên: dự định ban đầu là A100, nhưng gói Colab Pro không cấp ổn định A100 hay L4 (phiên chọn hai loại này nhiều lần bị cấp T4). Cài đặt đã chạy thử trên Kaggle T4 (30/11/2026: 6,5 s/mẫu, VRAM đỉnh 13,1/15 GB), nên mỗi nhánh mất khoảng 30 giờ, chạy qua nhiều phiên bằng checkpoint. Đổi GPU train không ảnh hưởng phép so C6 vs C7 vì hai nhánh dùng cùng GPU; siêu tham số giữ nguyên.
+
+### 8.1. Vòng LoRA v2 (khai báo 14/12/2026, trước mọi lượt train v2; người dùng chọn thiết kế)
+
+**Đây là sửa đổi có chủ ý quy tắc khóa ở mục 7.2** ("không đổi sau khi có bất kỳ kết quả dev nào của C6/C7").
+- Danh sách v1 (19.913 câu), các adapter v1 và mọi kết quả dev v1 giữ nguyên. Chúng được báo cáo dù v2 tốt hay xấu.
+- v2 là một danh sách train mới, khóa tại lượt train v2 đầu tiên. Thay đổi sau đó tính là vòng v3 và phải khai báo riêng.
+- Test vẫn chỉ chạy một lần, sau khi đã chọn xong giữa v1 và v2.
+- Lý do: mục tiêu là phân tích rồi cải thiện trên dev (người dùng quyết 12/12/2026), không phải kết luận sau một lượt.
+
+**Những gì đã thấy trước khi viết khai báo này (đều trên dev):**
+- **Chọn bước v1.** Bước 829 được chọn theo quy tắc ở trên. Trung bình C6 và C7 theo bước: 829 → 0,7254; 1.659 → 0,7238; 2.489 → 0,7172.
+- **C7 và C6 so với B0:** chỉ tăng có ý nghĩa ở TextVQA. Hai bộ tiếng Việt không tăng.
+  - ViTextVQA: B0 0,667, C7 0,647, C6 0,630.
+  - VisR: B0 0,510, C7 0,522, C6 0,502.
+  - VisR list: C7 0,261, B0 0,319.
+- **C7 + crop C5 (phân tích bổ sung 2):** 0,765 trên dev gộp. Thấp hơn C5 ở VisR list.
+- **Phân tích lỗi** (`docs/LoRA_v2_ghi_chu.md`, có đính chính sau phản biện độc lập, mục 7):
+  - LoRA trả lời câu list quá ngắn.
+  - Chưa có bằng chứng LoRA làm tăng lỗi dấu.
+  - Judge không nhất quán ở lỗi dấu.
+- **Teacher forcing** (`results/lora_probe/tf_summary.json`). Ở VisR list, nếu phần trước đã viết đúng gold, giải mã tham lam vẫn dừng ở một ranh giới ";" trong:
+  - 46,2% câu với C7 và 47,7% với C6;
+  - 7,7% câu với B0.
+  - NLL trên nội dung gold của C7 không cao hơn B0.
+- **C7 + B1a:** VisR 0,566; list 0,275. Thêm pixel không cứu được câu list của C7.
+- **Thống kê phân bố đáp án** (`src/data_prep/v2_pool_stats.py`). Câu dài (≥ 13 từ) và câu liệt kê:
+  - dev VisR: 47% và 35%;
+  - train v1: 6% và 10%.
+- **Giả thuyết của v2:** adapter học quyết định dừng từ phân bố đáp án ngắn của train v1. Loss trung bình theo mẫu khiến token `<|im_end|>` của đáp án ngắn chiếm tỉ trọng lớn.
+
+**Phạm vi v2:**
+- Chỉ dùng dữ liệu đã có người viết hoặc đã qua cổng duyệt của v1 (v2a). Không gán nhãn mới.
+- Phương án v2b (tài liệu mới, nhãn LLM qua cổng 100 mẫu) nếu làm sẽ là một vòng riêng, có khai báo và cổng riêng.
+- Ngân sách vòng lặp trước test: v2, cộng tối đa một vòng nữa.
+
+**Danh sách train v2** (script dựng mới, cùng các cổng của v1: kiểm dHash ≤ 20 bit với mọi ảnh dev/test của 4 bộ, tối đa 3 câu mỗi ảnh với bộ công khai, `norm_answer`, `max_len` 1.500, bỏ câu có cờ nhạy cảm; seed 20261214):
+- Tổng **8.000 mẫu** = 1.000 bước × batch 8. Mỗi mẫu học đúng một lần (thiết kế theo số mẫu thực sự học; ở v1, bước 829 mới thấy 1/3 danh sách).
+- **Nhóm dài/liệt kê:** đáp án đã chuẩn hóa có dấu ";" (gồm cả xuống dòng đã đổi thành "; ") hoặc dài ≥ 13 từ.
+  - Lấy **toàn bộ** câu thuộc nhóm này của ViInfographicVQA (single-image, `image-span` và `multi-span` như v1), MTVQA-VI và ViTextVQA train, trong hạn 3 câu/ảnh.
+  - Kho đếm ngày 14/12 (trước kiểm dHash): ViInfographicVQA 1.202, MTVQA 586, ViTextVQA 930, tổng khoảng 2.700 câu (khoảng 34%).
+  - Computer Science, SEA-Vision, ChartTableViVQA gần như không có câu loại này.
+  - Đáp án liệt kê bằng dấu phẩy không có ";" và ngắn hơn 13 từ không tính vào nhóm này.
+- **Nhóm ngắn:** phần còn lại tới 8.000 câu, chia theo nguồn:
+
+  | Nguồn | Số câu |
+  |---|---|
+  | ViTextVQA | 1.850 |
+  | Computer Science | 1.350 |
+  | ViInfographicVQA | 650 |
+  | MTVQA-VI | 550 |
+  | ChartTableViVQA | 450 |
+  | SEA-Vision `pilot_train` | 450 |
+
+  - Nếu nhóm dài thiếu so với 2.700 sau khi kiểm dHash, phần thiếu bù bằng nhóm ngắn của ViTextVQA, để tổng giữ 8.000.
+  - Hạn 3 câu/ảnh tính chung cho cả hai nhóm. Nhóm dài được bốc trước.
+- **Không dùng:**
+  - ViInfographicVQA multi-image (pipeline chỉ nhận một ảnh mỗi mẫu; scope chỉ duyệt phần single-image);
+  - các phần `non-extractive` và `Non-Span` (đáp án một từ, không chép từ ảnh).
+- Thứ tự mẫu xáo theo seed. C6 và C7 dùng đúng một file v2.
+- **Bản dựng 14/12/2026** (`src/lora/build_train_v2.py`; `data/processed/lora_train_v2/meta.json`; sha256 `train.jsonl` 3052a029…485c8f0e): **8.000 câu**.
+  - Nhóm dài 2.703 câu: ViInfographicVQA 1.202, ViTextVQA 917 (26 ảnh ViTextVQA bị loại vì giống ảnh đánh giá), MTVQA 584.
+  - Nhóm ngắn: ViTextVQA 1.847, Computer Science 1.350, ViInfographicVQA 650, MTVQA 550, ChartTableViVQA 450, SEA-Vision 450.
+  - 2 câu MTVQA dài quá 1.500 token bị bỏ và được bù bằng câu ngắn ViTextVQA dự phòng.
+  - Đáp án: trung vị 4 từ, p90 22 từ; 2.654 câu dài ≥ 13 từ.
+  - Token mỗi mẫu: trung bình 950, dài nhất 1.431.
+  - 75,9% đáp án có dấu thanh. 4.433 câu trùng với danh sách v1.
+  - **Hạn chế ghi nhận khi dựng:** chỉ 225 đáp án có ";".
+    - Phần lớn đáp án liệt kê của ViInfographicVQA và ViTextVQA ngăn các ý bằng dấu phẩy. Theo luật nhóm dài, chúng vào nhóm nhờ độ dài ≥ 13 từ, không nhờ dấu ";".
+    - Không đổi dấu phẩy thành ";" vì nhiều đáp án như địa chỉ cũng chứa dấu phẩy mà không phải danh sách. Vì vậy v2 dạy model trả lời đủ nhiều ý, nhưng không dạy đúng định dạng ";" mà prompt p2 yêu cầu.
+    - Judge chấm theo nội dung nên không bị ảnh hưởng. `item_cover` thì có thể bị ảnh hưởng.
+- **Ghi rõ khi báo cáo:** tỉ lệ nhóm dài (khoảng 34%) được chọn **sau khi xem thống kê độ dài đáp án của dev**, tức là khớp theo thống kê của dev. Đây là một nguồn quá khớp dev. Không khớp theo nội dung hay tài liệu dev.
+
+**Hai công thức, cùng danh sách v2:**
+- **D:** loss như v1, trung bình theo mẫu rồi chia cho 8 khi tích lũy gradient.
+- **DT:** loss theo token. Tổng cross-entropy trên mọi token đáp án (gồm `<|im_end|>`) của cả nhóm 8 mẫu, chia cho tổng số token đáp án của nhóm.
+  - Cài đặt: dựng đủ 8 mẫu và đếm `labels != -100` trước khi backward, vì `train.py` hiện backward từng mẫu ngay khi dựng.
+- **Giữ như v1:**
+  - r 16, α 32, dropout 0,05, AdamW lr 2e-4, batch hiệu dụng 8, `max_grad_norm` 1,0, LoRA fp16 + GradScaler;
+  - module gắn LoRA (C6: 12 layer đã chẩn đoán; C7: 36 layer), vision và merger đóng băng;
+  - `max_pixels` và prompt p2.
+- **Lịch:** khởi động tuyến tính 20 bước (2%), giảm tuyến tính về 0 ở bước 1.000. Lưu adapter ở bước 333, 667, 1.000.
+  - Khác v1: ở bước 829 của v1, lr còn khoảng 2/3 mức đỉnh. Lịch v2 kết thúc ở lr 0.
+
+**Trình tự và quy tắc chọn (tách hai yếu tố, người dùng chọn):**
+1. **Tuần 1:** train C7-D và C7-DT song song trên Kaggle T4 x2, mỗi lượt khoảng 15 giờ. Sinh đáp án cho 6 adapter trên dev 4 bộ (đường suy luận như B0) và chấm bằng judge đã chốt.
+2. **Chọn công thức và số bước.** Tiêu chí chính là **trung bình độ chính xác judge của hai bộ tiếng Việt** (ViTextVQA, VisR-VI), người dùng chọn.
+   - Điều kiện kèm: trung bình hai bộ tiếng Anh (TextVQA, DocVQA) không thấp hơn C7 v1 bước 829 (0,8600) quá 2 điểm phần trăm.
+   - Hòa thì ưu tiên D, rồi số bước nhỏ hơn.
+   - Nếu không adapter v2 nào có tiêu chí chính cao hơn C7 v1 bước 829 (0,5843), dừng v2: không train C6 v2, giữ v1, ghi kết quả âm.
+3. **Tuần 2:** train C6 với đúng công thức và lịch đã chọn (1.000 bước, cùng file v2), rồi đánh giá ở đúng số bước đã chọn cho C7.
+   - C6 không được chọn công thức hay số bước riêng.
+   - Hai mốc còn lại của C6 có thể chạy để báo cáo, nhưng không dùng để chọn.
+4. **Chọn v1 hay v2 cho test:** so trung bình của C6 và C7 theo tiêu chí chính.
+   - v1 tính ở bước 829: C6 0,5660, C7 0,5843, trung bình 0,5751.
+   - v2 tính ở công thức và số bước đã chọn.
+   - Bản nào cao hơn thì dùng cho cả hai nhánh; hòa thì giữ v1. Báo cáo cả hai bản trên dev.
+5. **Teacher forcing** (`src/lora/teacher_force.py`) chạy trên mọi adapter v2 **chỉ để chẩn đoán** (tỉ lệ dừng sớm ở VisR list và ViTextVQA). Không dùng để chọn.
+
+**Không đổi:** prompt p2, judge (Qwen3.8-27B, `j1`), cách chấm, `max_pixels`, mọi nhánh không phải LoRA. Vì vậy không phải chạy lại nhánh nào khác.
+
+**Giới hạn ghi khi báo cáo:**
+- Công thức, số bước và việc chọn v1 hay v2 đều chọn trên cùng dev 2 × 2 đã dùng để phân tích lỗi, nên con số dev của bản được chọn lạc quan hơn thực tế. Chỉ số kết luận là test.
+- Tỉ lệ nhóm dài khớp theo thống kê dev (ghi ở trên).
+- r, α, lr không được dò.
+
+**Kết quả tuần 1 (17/12/2026, `results/lora_v2_selection.json`):**
+- Train 15–16/12: C7-D và C7-DT đủ 1.000 bước (2 phiên Kaggle, nối ở bước 690 và 730), 14,7 và 15,1 giờ, VRAM đỉnh 13,1 GB, bỏ 9 và 3 bước do tràn fp16; nạp lại adapter khớp, adapter rỗng trùng B0 16/16. Sinh đáp án dev: model gốc trùng B0 20/20 mỗi GPU, 2 câu suy biến (VisR, cùng ở bước 333).
+- Judge (Qwen3.8-27B, `j1`; lượt chấm lại 50 câu trùng cache 50/50):
+
+  | Adapter | ViTextVQA | VisR-VI | TB tiếng Việt | TextVQA | DocVQA | TB tiếng Anh |
+  |---|---|---|---|---|---|---|
+  | B0 | 0,667 | 0,510 | 0,588 | 0,753 | 0,877 | 0,815 |
+  | C7 v1 bước 829 | 0,647 | 0,522 | 0,5843 | 0,833 | 0,887 | 0,8600 |
+  | **D bước 333** | **0,667** | **0,586** | **0,6262** | 0,823 | 0,893 | 0,8583 |
+  | D bước 667 | 0,657 | 0,566 | 0,6112 | 0,820 | 0,897 | 0,8583 |
+  | D bước 1.000 | 0,653 | 0,546 | 0,5996 | 0,823 | 0,900 | 0,8617 |
+  | DT bước 333 | 0,643 | 0,550 | 0,5966 | 0,823 | 0,903 | 0,8633 |
+  | DT bước 667 | 0,650 | 0,562 | 0,6059 | 0,817 | 0,903 | 0,8600 |
+  | DT bước 1.000 | 0,653 | 0,574 | 0,6135 | 0,817 | 0,900 | 0,8583 |
+
+- Cả 6 adapter qua điều kiện tiếng Anh (≥ 0,8400) và đều cao hơn C7 v1 ở tiêu chí chính. **Theo quy tắc: chọn D, bước 333; tuần 2 train C6 với công thức D, đánh giá ở bước 333.**
+- Thăm dò (không dùng để chọn, không hiệu chỉnh Holm), D bước 333 so với C7 v1 bước 829: VisR 32 câu sai → đúng, 16 đúng → sai (McNemar chính xác p = 0,029); ViTextVQA 21/15 (p = 0,41); hiệu trung bình tiếng Việt, bootstrap ghép cặp 95%: [+0,008; +0,075]. So với B0: ViTextVQA 28/28 (p = 1,0), VisR 42/23 (p = 0,025). VisR theo dạng đáp án: `list` 0,319 (B0) / 0,261 (v1) / 0,377 (D 333); `short` 0,583 / 0,637 / 0,667; `long` (14 câu) 0,571 / 0,429 / 0,643.
+- Lưu ý: bước 333 tốt nhất trong khi loss train còn giảm tới bước 1.000; chênh giữa các mốc (0,60–0,63) nằm trong cỡ sai số của dev nên thứ tự các mốc không chắc chắn. Con số của mốc được chọn lạc quan hơn thực tế (giới hạn ở trên).
 
 ## 9. Đánh giá
 

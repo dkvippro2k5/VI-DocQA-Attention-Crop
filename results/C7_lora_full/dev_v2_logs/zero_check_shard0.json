@@ -1,0 +1,148 @@
+{
+ "same": 20,
+ "n": 20,
+ "torch": "2.11.0+cu130",
+ "gpu": "Tesla T4",
+ "rows": [
+  {
+   "qid": "textvqa_36949",
+   "dataset": "textvqa",
+   "same": true,
+   "pred": "C",
+   "b0_pred": "C"
+  },
+  {
+   "qid": "textvqa_35387",
+   "dataset": "textvqa",
+   "same": true,
+   "pred": "08/24/13",
+   "b0_pred": "08/24/13"
+  },
+  {
+   "qid": "textvqa_35451",
+   "dataset": "textvqa",
+   "same": true,
+   "pred": "RIO",
+   "b0_pred": "RIO"
+  },
+  {
+   "qid": "textvqa_39415",
+   "dataset": "textvqa",
+   "same": true,
+   "pred": "Fagiolina del Trasimeno",
+   "b0_pred": "Fagiolina del Trasimeno"
+  },
+  {
+   "qid": "textvqa_38049",
+   "dataset": "textvqa",
+   "same": true,
+   "pred": "88",
+   "b0_pred": "88"
+  },
+  {
+   "qid": "docvqa_58842",
+   "dataset": "docvqa",
+   "same": true,
+   "pred": "State of Florida; Program Office on Aging and Adult Services",
+   "b0_pred": "State of Florida; Program Office on Aging and Adult Services"
+  },
+  {
+   "qid": "docvqa_50536",
+   "dataset": "docvqa",
+   "same": true,
+   "pred": "499150499",
+   "b0_pred": "499150499"
+  },
+  {
+   "qid": "docvqa_54908",
+   "dataset": "docvqa",
+   "same": true,
+   "pred": "67.7%",
+   "b0_pred": "67.7%"
+  },
+  {
+   "qid": "docvqa_52287",
+   "dataset": "docvqa",
+   "same": true,
+   "pred": "Where does the tobacco come from?",
+   "b0_pred": "Where does the tobacco come from?"
+  },
+  {
+   "qid": "docvqa_63664",
+   "dataset": "docvqa",
+   "same": true,
+   "pred": "112*",
+   "b0_pred": "112*"
+  },
+  {
+   "qid": "vitextvqa_41190",
+   "dataset": "vitextvqa",
+   "same": true,
+   "pred": "Ngành nghề: Kế toán",
+   "b0_pred": "Ngành nghề: Kế toán"
+  },
+  {
+   "qid": "vitextvqa_342",
+   "dataset": "vitextvqa",
+   "same": true,
+   "pred": "TRIỀU KÝ",
+   "b0_pred": "TRIỀU KÝ"
+  },
+  {
+   "qid": "vitextvqa_12278",
+   "dataset": "vitextvqa",
+   "same": true,
+   "pred": "250K/1 con",
+   "b0_pred": "250K/1 con"
+  },
+  {
+   "qid": "vitextvqa_40184",
+   "dataset": "vitextvqa",
+   "same": true,
+   "pred": "Đại lý Bích Uyên chuyên cung cấp bánh kẹo và trà rượu.",
+   "b0_pred": "Đại lý Bích Uyên chuyên cung cấp bánh kẹo và trà rượu."
+  },
+  {
+   "qid": "vitextvqa_20717",
+   "dataset": "vitextvqa",
+   "same": true,
+   "pred": "Linh Luxury",
+   "b0_pred": "Linh Luxury"
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p18_v55",
+   "dataset": "visr_bench_vi",
+   "same": true,
+   "pred": "Công bố số 272 + 273/17-4-2007/VBQPPL/QĐ-BGTVT/420\n\nĐiều 24. Cung cấp tin tức khí tượng tại cảng hàng không quốc tế\n\n1. Tin tức khí tượng được cung cấp tại cảng hàng không quốc tế để lập kế hoạch bay bao gồm:\n\na) Dự báo gió và nhiệt độ không khí trên cao;\n\nb) Dự báo hiện tượng thời tiết nguy hiểm trên đường bay, độ cao đối lưu hạn (ĐLH) và dòng chảy xiết;\n\nc) Dự báo thời tiết TAF, TAF AMD tại cảng hàng không, sân bay;\n\nd) Báo cáo thời tiết METAR, SPECI, dự báo hạ cánh (TREND) tại cảng hàng không, sân bay;\n\ne) Dự báo cất cánh;\n\nf) Thông báo SIGMET, xoáy thuận nhiệt đới, mây tro bụi núi lửa;\n\ng) Cảnh báo cảng hàng không, sân bay;\n\nh) Báo cáo đặc biệt từ tàu bay.",
+   "b0_pred": "Công bố số 272 + 273/17-4-2007/VBQPPL/QĐ-BGTVT/420\n\nĐiều 24. Cung cấp tin tức khí tượng tại cảng hàng không quốc tế\n\n1. Tin tức khí tượng được cung cấp tại cảng hàng không quốc tế để lập kế hoạch bay bao gồm:\n\na) Dự báo gió và nhiệt độ không khí trên cao;\n\nb) Dự báo hiện tượng thời tiết nguy hiểm trên đường bay, độ cao đối lưu hạn (ĐLH) và dòng chảy xiết;\n\nc) Dự báo thời tiết TAF, TAF AMD tại cảng hàng không, sân bay;\n\nd) Báo cáo thời tiết METAR, SPECI, dự báo hạ cánh (TREND) tại cảng hàng không, sân bay;\n\ne) Dự báo cất cánh;\n\nf) Thông báo SIGMET, xoáy thuận nhiệt đới, mây tro bụi núi lửa;\n\ng) Cảnh báo cảng hàng không, sân bay;\n\nh) Báo cáo đặc biệt từ tàu bay."
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p19_v57",
+   "dataset": "visr_bench_vi",
+   "same": true,
+   "pred": "2. Tin tức khí tượng được cung cấp tại cảng hàng không quốc tế để nghiên cứu mở đường bay mới, lập kế hoạch khai thác bay bao gồm:\n\na) Bảng số liệu khí hậu cảng hàng không quốc tế và cảng hàng không, sân bay nội địa;\n\nb) Bảng tóm tắt khí hậu cảng hàng không quốc tế và cảng hàng không, sân bay nội địa.\n\nĐiều 25. Phương thức cung cấp dịch vụ khí tượng tại cảng hàng không quốc tế\n\n1. Thuyết trình và tư vấn:\n\na) Thuyết trình và tư vấn các thông tin về thời tiết được thực hiện bằng phương thức đối thoại trực tiếp giữa nhân viên khí tượng với thành viên tổ lái hoặc đại diện của người khai thác tàu bay; nhân viên khí tượng có trách nhiệm trình bày, giải thích và trả lời các câu hỏi về tin tức khí tượng mới nhất; khi cần thiết, nhân viên khí tượng có thể đưa ra những khuyến cáo về xu thế hay tác động của các hiện tượng thời tiết nguy hiểm đến chuyến bay;\n\nb) Đối với các chuyến bay tầng thấp (dưới FL100 hoặc FL150 ở vùng đồi núi) và các chuyến bay đến các cảng hàng không, sân bay nội địa, việc thuyết trình phải đề cập đến điều kiện thời tiết nguy hiểm ảnh hưởng đến chuyến bay như vị trí, bề dày của vùng mây; khu vực có nhiều động và giáng thủy; khu vực có các hiện tượng thời tiết gây giảm tầm nhìn dưới 5000 mét trên diện rộng; khu vực có Trần mây thấp hơn chương ngại vật địa hình;\n\nc) Ngôn ngữ sử dụng để thuyết trình và tư vấn thông tin thời tiết cho tổ lái bằng tiếng Anh, tiếng Việt.\n\n2. Cung cấp hồ sơ khí tượng",
+   "b0_pred": "2. Tin tức khí tượng được cung cấp tại cảng hàng không quốc tế để nghiên cứu mở đường bay mới, lập kế hoạch khai thác bay bao gồm:\n\na) Bảng số liệu khí hậu cảng hàng không quốc tế và cảng hàng không, sân bay nội địa;\n\nb) Bảng tóm tắt khí hậu cảng hàng không quốc tế và cảng hàng không, sân bay nội địa.\n\nĐiều 25. Phương thức cung cấp dịch vụ khí tượng tại cảng hàng không quốc tế\n\n1. Thuyết trình và tư vấn:\n\na) Thuyết trình và tư vấn các thông tin về thời tiết được thực hiện bằng phương thức đối thoại trực tiếp giữa nhân viên khí tượng với thành viên tổ lái hoặc đại diện của người khai thác tàu bay; nhân viên khí tượng có trách nhiệm trình bày, giải thích và trả lời các câu hỏi về tin tức khí tượng mới nhất; khi cần thiết, nhân viên khí tượng có thể đưa ra những khuyến cáo về xu thế hay tác động của các hiện tượng thời tiết nguy hiểm đến chuyến bay;\n\nb) Đối với các chuyến bay tầng thấp (dưới FL100 hoặc FL150 ở vùng đồi núi) và các chuyến bay đến các cảng hàng không, sân bay nội địa, việc thuyết trình phải đề cập đến điều kiện thời tiết nguy hiểm ảnh hưởng đến chuyến bay như vị trí, bề dày của vùng mây; khu vực có nhiều động và giáng thủy; khu vực có các hiện tượng thời tiết gây giảm tầm nhìn dưới 5000 mét trên diện rộng; khu vực có Trần mây thấp hơn chương ngại vật địa hình;\n\nc) Ngôn ngữ sử dụng để thuyết trình và tư vấn thông tin thời tiết cho tổ lái bằng tiếng Anh, tiếng Việt.\n\n2. Cung cấp hồ sơ khí tượng"
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p19_v59",
+   "dataset": "visr_bench_vi",
+   "same": true,
+   "pred": "- Vị trí, bề dầy của vùng mây;\n- Khu vực có nhiều động và giáng thủy;\n- Khu vực có các hiện tượng thời tiết gây giảm tầm nhìn dưới 5000 mét trên diện rộng;\n- Khu vực có Trần mây thấp hơn chương ngại vật địa hình.",
+   "b0_pred": "- Vị trí, bề dầy của vùng mây;\n- Khu vực có nhiều động và giáng thủy;\n- Khu vực có các hiện tượng thời tiết gây giảm tầm nhìn dưới 5000 mét trên diện rộng;\n- Khu vực có Trần mây thấp hơn chương ngại vật địa hình."
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p20_v61",
+   "dataset": "visr_bench_vi",
+   "same": true,
+   "pred": "Trong trường hợp tổ lái đã làm xong thủ tục tiếp nhận dịch vụ khí tượng nhưng tàu bay còn chưa khởi hành, nếu nhận được tin tức mới có khác biệt so với các tin tức đã được cung cấp trước đó, thì nhân viên khí tượng trực sẽ thông báo bổ sung.",
+   "b0_pred": "Trong trường hợp tổ lái đã làm xong thủ tục tiếp nhận dịch vụ khí tượng nhưng tàu bay còn chưa khởi hành, nếu nhận được tin tức mới có khác biệt so với các tin tức đã được cung cấp trước đó, thì nhân viên khí tượng trực sẽ thông báo bổ sung."
+  },
+  {
+   "qid": "04520097db669156861e11f50b026e22_p21_v63",
+   "dataset": "visr_bench_vi",
+   "same": true,
+   "pred": "CSCCDV khi tương có trách nhiệm cung cấp dịch vụ khí tượng cho CSCCDV không lưu theo \"Hợp đồng cung cấp dịch vụ khí tượng\" được ký kết giữa hai bên.",
+   "b0_pred": "CSCCDV khi tương có trách nhiệm cung cấp dịch vụ khí tượng cho CSCCDV không lưu theo \"Hợp đồng cung cấp dịch vụ khí tượng\" được ký kết giữa hai bên."
+  }
+ ]
+}

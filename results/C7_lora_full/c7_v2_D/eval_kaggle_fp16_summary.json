@@ -1,0 +1,38 @@
+{
+ "adapter": "/kaggle/working/lora_adapters/c7_v2_D",
+ "base": "fp16",
+ "train_quant": "none",
+ "branch": "C7",
+ "load_sec": 6.5,
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "không có (ModuleNotFoundError)",
+  "accelerate": "1.15.0",
+  "gpu": "Tesla T4"
+ },
+ "zero_adapter_same_as_b0": 16,
+ "zero_adapter_n": 16,
+ "zero_adapter_diff": [],
+ "roundtrip_loss": {
+  "after_train": [
+   1.7152906656265259,
+   2.221466064453125,
+   0.14702123403549194
+  ],
+  "reloaded": [
+   1.7152906656265259,
+   2.221466064453125,
+   0.14702123403549194
+  ],
+  "max_abs_diff": 0.0
+ },
+ "roundtrip_gen_same": 3,
+ "roundtrip_gen_n": 3,
+ "n": 16,
+ "sec_per_question": 3.35,
+ "vram_peak_gb": 10.33,
+ "degenerate": 0,
+ "same_as_b0": 1
+}

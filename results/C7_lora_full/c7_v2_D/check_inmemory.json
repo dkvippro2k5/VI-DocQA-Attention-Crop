@@ -1,0 +1,27 @@
+{
+ "loss_items": [
+  "cs_cs_3078_1",
+  "mtvqa_vi_VI_69_3",
+  "vitextvqa_train_38427"
+ ],
+ "loss": [
+  1.7152906656265259,
+  2.221466064453125,
+  0.14702123403549194
+ ],
+ "gen": [
+  {
+   "qid": "0148f888c390bc3f904b558a736105a1_p13_v20",
+   "pred": "tiếng Nhật"
+  },
+  {
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p0_v2",
+   "pred": "70%"
+  },
+  {
+   "qid": "939060208f76fb5bda354d5a46b7980e_p7_v22",
+   "pred": "328 NAM MY DƯƠNG MY DINHHN"
+  }
+ ],
+ "gen_degenerate": 0
+}

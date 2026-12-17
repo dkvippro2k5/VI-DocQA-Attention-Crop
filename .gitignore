@@ -36,6 +36,8 @@ results/**/*.csv
 !results/crop_size_selection.json
 # Quyết định chọn số bước LoRA (quy tắc khai báo trước, scope mục 8)
 !results/lora_step_selection.json
+!results/lora_v2_selection.json
+!results/lora_kaggle_summary_*.json
 !results/lora_probe/*.json
 # LoRA C6, C7: tóm tắt, kiểm sau train, tóm tắt đánh giá (nhỏ; là căn cứ chọn LoRA fp16 hay QLoRA). Adapter không commit.
 !results/C6_lora_heads/**/*.json

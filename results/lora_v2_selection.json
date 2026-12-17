@@ -1,0 +1,66 @@
+{
+ "rule": "scope 8.1 (14/12/2026), tuần 1",
+ "judge_model": "Qwen3.8-27B-UD-Q4_K_M",
+ "reference_C7_v1_step829": {
+  "vi": 0.5843,
+  "en": 0.86
+ },
+ "en_margin": 0.02,
+ "candidates": [
+  {
+   "recipe": "D",
+   "step": 1000,
+   "tag": "v2_D_step1000",
+   "vi": 0.5996,
+   "en": 0.8617,
+   "en_ok": true
+  },
+  {
+   "recipe": "D",
+   "step": 333,
+   "tag": "v2_D_step333",
+   "vi": 0.6262,
+   "en": 0.8583,
+   "en_ok": true
+  },
+  {
+   "recipe": "D",
+   "step": 667,
+   "tag": "v2_D_step667",
+   "vi": 0.6112,
+   "en": 0.8583,
+   "en_ok": true
+  },
+  {
+   "recipe": "DT",
+   "step": 1000,
+   "tag": "v2_DT_step1000",
+   "vi": 0.6135,
+   "en": 0.8583,
+   "en_ok": true
+  },
+  {
+   "recipe": "DT",
+   "step": 333,
+   "tag": "v2_DT_step333",
+   "vi": 0.5966,
+   "en": 0.8633,
+   "en_ok": true
+  },
+  {
+   "recipe": "DT",
+   "step": 667,
+   "tag": "v2_DT_step667",
+   "vi": 0.6059,
+   "en": 0.86,
+   "en_ok": true
+  }
+ ],
+ "chosen": {
+  "recipe": "D",
+  "step": 333,
+  "tag": "v2_D_step333"
+ },
+ "decision": "train C6 với công thức D, đánh giá ở bước 333",
+ "date": "2026-12-17"
+}

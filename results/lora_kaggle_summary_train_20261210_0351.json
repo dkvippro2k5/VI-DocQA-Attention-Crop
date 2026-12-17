@@ -1,0 +1,209 @@
+{
+ "date": "2026-12-10",
+ "gpus": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "không có (ModuleNotFoundError)",
+  "accelerate": "1.15.0",
+  "gpu": "Tesla T4"
+ },
+ "train_list_sha256": "0c556f5506a779c9015632e4d22b9412db59fba357c5466501131be3151bf502",
+ "runs": {
+  "C7": {
+   "run": "c7_lora16_hp1",
+   "gpu": "Tesla T4",
+   "steps": 2489,
+   "n_items": 19913,
+   "data_sha256": "f40caf03952d51612e5acfc023648065fafe844defde183cd27ce781b44ae73d",
+   "optim": {
+    "name": "AdamW",
+    "lr": 0.0002,
+    "weight_decay": 0.0,
+    "warmup": 50,
+    "schedule": "tuyến tính về 0",
+    "accum": 8,
+    "batch": 1,
+    "max_grad_norm": 1.0,
+    "grad_scaler": true,
+    "autocast": false,
+    "gradient_checkpointing": true
+   },
+   "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "layers": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35
+    ],
+    "n_modules": 144
+   },
+   "trainable": 7372800,
+   "train_min": 2373.19,
+   "sec_per_sample": 7.151,
+   "vram_peak_gb": 13.1,
+   "vram_reserved_peak_gb": 13.71,
+   "skipped_steps": 12,
+   "resumed_from": [
+    630,
+    1350,
+    1980
+   ],
+   "too_long_last_session": 0,
+   "keep_at": [
+    829,
+    1659
+   ],
+   "kept": [
+    "c7_lora16_hp1_step1659",
+    "c7_lora16_hp1_step829"
+   ],
+   "loss_first5": [
+    2.1367136482149363,
+    1.0499251252040267,
+    2.018086913973093,
+    0.7891610777005553,
+    0.9185021398589015
+   ],
+   "loss_last5": [
+    0.16902550755185075,
+    0.16775980194142903,
+    0.20469374072854407,
+    0.43125300080282614,
+    0.3183828559704125
+   ],
+   "resume_check": {
+    "steps_once": true,
+    "lr_matches": true,
+    "items_match": true
+   },
+   "reload_loss_max_abs_diff": 0.0,
+   "reload_gen_same": "3/3",
+   "zero_adapter_same_as_b0": "16/16",
+   "degenerate": 0
+  },
+  "C6": {
+   "run": "c6_lora16_hp1",
+   "gpu": "Tesla T4",
+   "steps": 2489,
+   "n_items": 19913,
+   "data_sha256": "f40caf03952d51612e5acfc023648065fafe844defde183cd27ce781b44ae73d",
+   "optim": {
+    "name": "AdamW",
+    "lr": 0.0002,
+    "weight_decay": 0.0,
+    "warmup": 50,
+    "schedule": "tuyến tính về 0",
+    "accum": 8,
+    "batch": 1,
+    "max_grad_norm": 1.0,
+    "grad_scaler": true,
+    "autocast": false,
+    "gradient_checkpointing": true
+   },
+   "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "layers": [
+     5,
+     7,
+     20,
+     22,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32
+    ],
+    "n_modules": 48
+   },
+   "trainable": 2457600,
+   "train_min": 2354.97,
+   "sec_per_sample": 7.096,
+   "vram_peak_gb": 13.03,
+   "vram_reserved_peak_gb": 13.61,
+   "skipped_steps": 2,
+   "resumed_from": [
+    680,
+    1350,
+    2000
+   ],
+   "too_long_last_session": 0,
+   "keep_at": [
+    829,
+    1659
+   ],
+   "kept": [
+    "c6_lora16_hp1_step1659",
+    "c6_lora16_hp1_step829"
+   ],
+   "loss_first5": [
+    2.1367136482149363,
+    1.0506834834814072,
+    2.01846045255661,
+    0.7884482815861702,
+    0.9220283422619104
+   ],
+   "loss_last5": [
+    0.1679230141453445,
+    0.14516548860410694,
+    0.2491653382894583,
+    0.3964544334303355,
+    0.36227964534191415
+   ],
+   "resume_check": {
+    "steps_once": true,
+    "lr_matches": true,
+    "items_match": true
+   },
+   "reload_loss_max_abs_diff": 0.0,
+   "reload_gen_same": "3/3",
+   "zero_adapter_same_as_b0": "16/16",
+   "degenerate": 0
+  }
+ },
+ "c6_c7_same_setup": true
+}

@@ -1,0 +1,195 @@
+{
+ "branch": "C7",
+ "variant": "v2_DT",
+ "split": "dev",
+ "datasets": [
+  "textvqa",
+  "docvqa",
+  "vitextvqa",
+  "visr_bench_vi"
+ ],
+ "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+ "dtype": "float16",
+ "vision_dtype": "float32",
+ "attn": "eager",
+ "max_pixels": 802816,
+ "prompt_version": "p2",
+ "max_new_tokens": 384,
+ "decoding": "greedy",
+ "seed": 0,
+ "adapter_merged": false,
+ "adapters": [
+  {
+   "run": "c7_v2_DT",
+   "step": 333,
+   "steps_total": 1000,
+   "data_sha": "ae018d698d9bdbaeb38e0d1f9925f63be1a1a10fd5e10a985d46f18b437b3956",
+   "tag": "v2_DT_step333",
+   "loss_mode": "token",
+   "adapter_sha256": "fb80742b4454f54db3c56037731b586da0631fa1a52266e6d6c3a7a1af099887"
+  },
+  {
+   "run": "c7_v2_DT",
+   "step": 667,
+   "steps_total": 1000,
+   "data_sha": "ae018d698d9bdbaeb38e0d1f9925f63be1a1a10fd5e10a985d46f18b437b3956",
+   "tag": "v2_DT_step667",
+   "loss_mode": "token",
+   "adapter_sha256": "b0e8d8b04f0b580d510ef9b8fe10b44a9ce4f9e6d94eab74055da5ebe1a70bbc"
+  },
+  {
+   "run": "c7_v2_DT",
+   "step": 1000,
+   "steps_total": 1000,
+   "data_sha": "ae018d698d9bdbaeb38e0d1f9925f63be1a1a10fd5e10a985d46f18b437b3956",
+   "tag": "v2_DT_step1000",
+   "loss_mode": "token",
+   "adapter_sha256": "20808f87cef38116c39b04cfba25adc2b357337e4956e81113595304e4b2aeeb"
+  }
+ ],
+ "zero_adapter_check": [
+  {
+   "same": 20,
+   "n": 20,
+   "torch": "2.11.0+cu130",
+   "gpu": "Tesla T4"
+  },
+  {
+   "same": 20,
+   "n": 20,
+   "torch": "2.11.0+cu130",
+   "gpu": "Tesla T4"
+  }
+ ],
+ "files": {
+  "results/C7_lora_full/dev_v2_D_step333_textvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_D_step333_docvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_D_step333_vitextvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_D_step333_visr_bench_vi.jsonl": {
+   "n": 251,
+   "missing": 0,
+   "degenerate": 1
+  },
+  "results/C7_lora_full/dev_v2_D_step667_textvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_D_step667_docvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_D_step667_vitextvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_D_step667_visr_bench_vi.jsonl": {
+   "n": 251,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_D_step1000_textvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_D_step1000_docvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_D_step1000_vitextvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_D_step1000_visr_bench_vi.jsonl": {
+   "n": 251,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_DT_step333_textvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_DT_step333_docvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_DT_step333_vitextvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_DT_step333_visr_bench_vi.jsonl": {
+   "n": 251,
+   "missing": 0,
+   "degenerate": 1
+  },
+  "results/C7_lora_full/dev_v2_DT_step667_textvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_DT_step667_docvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_DT_step667_vitextvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_DT_step667_visr_bench_vi.jsonl": {
+   "n": 251,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_DT_step1000_textvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_DT_step1000_docvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_DT_step1000_vitextvqa.jsonl": {
+   "n": 300,
+   "missing": 0,
+   "degenerate": 0
+  },
+  "results/C7_lora_full/dev_v2_DT_step1000_visr_bench_vi.jsonl": {
+   "n": 251,
+   "missing": 0,
+   "degenerate": 0
+  }
+ },
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "không có (ModuleNotFoundError)",
+  "accelerate": "1.15.0",
+  "gpu": "Tesla T4"
+ },
+ "date": "2026-12-16"
+}
