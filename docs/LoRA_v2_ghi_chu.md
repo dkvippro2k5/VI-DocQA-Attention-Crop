@@ -272,3 +272,32 @@ Với 8 tài liệu, bootstrap theo tài liệu không đáng tin, nên báo cá
 - **ViTextVQA không đổi ở mọi so sánh** (D333 − B0: 0,000, CI [−0,05; +0,05]). Toàn bộ mức tăng của tiêu chí tiếng Việt đến từ VisR.
 - **D333 nổi bật so với các mốc v2 còn lại.** 4 trong 5 mốc kia có CI chứa 0 khi so với v1. Điều này khớp với nhận định chọn mốc cao nhất trong 6 mốc trên dev cho con số lạc quan.
 - **Lực của dev có giới hạn.** Kiểm định đảo dấu không đạt mức 0,05 ở bất kỳ so sánh nào, vì dev VisR chỉ có 8 tài liệu. Test VisR có 11 tài liệu, nên vẫn hạn chế. Báo cáo cuối cần ghi kiểm định theo câu (McNemar) cùng với phân tích theo tài liệu.
+
+## 10. Teacher forcing trên adapter v2 (18/12/2026; chỉ chẩn đoán, scope 8.1 bước 5)
+
+Chạy trên Kaggle GPU 1, song song với train C6, cho 6 adapter C7 v2 và C6 v2 ở bước 333 và 667. B0 và v1 lấy từ lượt 13/12. Đường suy luận và đáp án gold như mục 8. Kết quả đầy đủ ở `results/lora_probe/tf_summary.json`; log ở `results/lora_probe/logs/tf_run_v2.log`.
+
+**VisR list (65 câu có ranh giới ý ";"):**
+
+| Adapter | p_end ở ranh giới ý đầu (trung vị) | Tỉ lệ greedy dừng sớm | p_end ở cuối thật | NLL/token | Judge list |
+|---|---|---|---|---|---|
+| B0 | 0,0003 | 7,7% | 0,16 | 0,661 | 0,319 |
+| C7 v1 bước 829 | 0,120 | 46,2% | 0,95 | 0,621 | 0,261 |
+| C6 v1 bước 829 | 0,152 | 47,7% | 0,97 | 0,609 | |
+| C7 v2 D 333 | 0,0075 | 24,6% | 0,97 | 0,568 | 0,377 |
+| C7 v2 D 667 | 0,0081 | 29,2% | 0,98 | 0,551 | |
+| C7 v2 D 1000 | 0,0158 | 30,8% | 0,98 | 0,552 | |
+| C7 v2 DT 333 | 0,0073 | 24,6% | 0,98 | 0,555 | |
+| C7 v2 DT 667 | 0,0066 | 30,8% | 0,99 | 0,537 | |
+| C7 v2 DT 1000 | 0,0121 | 27,7% | 0,97 | 0,528 | 0,377 |
+| C6 v2 D 333 | 0,0142 | 29,2% | 0,95 | 0,591 | |
+| C6 v2 D 667 | 0,0032 | 27,7% | 0,97 | 0,568 | |
+
+Đọc kết quả:
+- **Dữ liệu v2 giảm dừng sớm nhưng chưa hết.** Ở ranh giới ý đầu, p_end giảm khoảng 10–20 lần so với v1. Tỉ lệ greedy dừng sớm giảm từ khoảng 46% xuống 25–31%. Mức này vẫn cao hơn B0 (7,7%).
+- **Loss theo token (DT) không giảm dừng sớm hơn D**: ở bước 333 cả hai đều 24,6%. Giả thuyết "token kết thúc chiếm tỉ trọng lớn trong loss theo mẫu" không được ủng hộ. Phần giảm dừng sớm đến từ dữ liệu (nhiều đáp án dài), không đến từ cách tính loss.
+- **Dừng sớm khớp với điểm VisR list.** v1 dừng sớm 46% và đạt 0,261; v2 dừng sớm 25–31% và đạt 0,377. Phần lớn mức tăng ở VisR list nhiều khả năng là sửa lỗi định dạng (trả lời đủ ý), không phải đọc tốt hơn.
+  - Tuy vậy, VisR `short` cũng tăng nhẹ (C7 v1 0,637 → D333 0,667), nên không quy được toàn bộ mức tăng cho định dạng.
+- **Giữa các mốc v2:** NLL trên gold giảm dần tới bước 1.000, nhưng judge tiếng Việt lại cao nhất ở bước 333. Dừng sớm cũng thấp nhất ở 333 (24,6%, so với 29–31%), nhưng chênh 3–4 câu trên 65 câu nên không đủ để giải thích.
+- **ViTextVQA:** dừng sớm ở ranh giới từ thấp ở mọi adapter (5,5–9,8%; B0 3,1%). NLL giảm mạnh so với B0 (2,00 → 0,66–0,77), phần lớn do kiểu chữ (gold viết thường). Judge không tăng, nên lỗi ở ViTextVQA không nằm ở chuyện dừng sớm.
+- **C6 v2 có cùng hành vi với C7 v2.**

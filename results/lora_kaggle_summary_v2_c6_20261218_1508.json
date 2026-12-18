@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-18",
+ "gpus": [
+  "Tesla T4",
+  "Tesla T4"
+ ],
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "bitsandbytes": "không có (ModuleNotFoundError)",
+  "accelerate": "1.15.0",
+  "gpu": "Tesla T4"
+ },
+ "train_list_sha256": "3052a02985b9f2e0764a28fc3cb66e437e7a77ad71c96531b465e151485c8f0e",
+ "runs": {
+  "C6-D": {
+   "run": "c6_v2_D",
+   "gpu": "Tesla T4",
+   "steps": 1000,
+   "n_items": 8000,
+   "data_sha256": "ae018d698d9bdbaeb38e0d1f9925f63be1a1a10fd5e10a985d46f18b437b3956",
+   "optim": {
+    "name": "AdamW",
+    "lr": 0.0002,
+    "weight_decay": 0.0,
+    "warmup": 20,
+    "schedule": "tuyến tính về 0",
+    "accum": 8,
+    "batch": 1,
+    "max_grad_norm": 1.0,
+    "grad_scaler": true,
+    "autocast": false,
+    "gradient_checkpointing": true
+   },
+   "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "layers": [
+     5,
+     7,
+     20,
+     22,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32
+    ],
+    "n_modules": 48
+   },
+   "trainable": 2457600,
+   "train_min": 857.43,
+   "sec_per_sample": 6.431,
+   "vram_peak_gb": 13.03,
+   "vram_reserved_peak_gb": 13.62,
+   "skipped_steps": 1,
+   "resumed_from": [
+    750
+   ],
+   "too_long_last_session": 0,
+   "keep_at": [
+    333,
+    667
+   ],
+   "kept": [
+    "c6_v2_D_step333",
+    "c6_v2_D_step667"
+   ],
+   "loss_first5": [
+    1.3129875902086496,
+    1.1038036365061998,
+    0.8844692148268223,
+    0.8419150412082672,
+    1.6308218836784363
+   ],
+   "loss_last5": [
+    0.2997783264145255,
+    0.3025106017012149,
+    0.2648140115197748,
+    0.21704692486673594,
+    0.3802600889466703
+   ],
+   "resume_check": {
+    "steps_once": true,
+    "lr_matches": true,
+    "items_match": true
+   },
+   "reload_loss_max_abs_diff": 0.0,
+   "reload_gen_same": "3/3",
+   "zero_adapter_same_as_b0": "16/16",
+   "degenerate": 0
+  }
+ },
+ "same_setup_except_loss": true,
+ "loss_mode": {
+  "C6-D": "trung bình theo token từng mẫu, chia accum (v1)"
+ }
+}

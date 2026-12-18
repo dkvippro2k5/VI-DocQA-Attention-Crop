@@ -1,0 +1,27 @@
+{
+ "loss_items": [
+  "cs_cs_3078_1",
+  "mtvqa_vi_VI_69_3",
+  "vitextvqa_train_38427"
+ ],
+ "loss": [
+  1.9056733846664429,
+  2.5403892993927,
+  0.29240044951438904
+ ],
+ "gen": [
+  {
+   "qid": "0148f888c390bc3f904b558a736105a1_p13_v20",
+   "pred": "khóa học tiếng Nhật cho học sinh tiểu học, học sinh trung học cơ sở đến từ nước ngoài"
+  },
+  {
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p0_v2",
+   "pred": "70%"
+  },
+  {
+   "qid": "939060208f76fb5bda354d5a46b7980e_p7_v22",
+   "pred": "328 NAM MY DINGHN"
+  }
+ ],
+ "gen_degenerate": 0
+}
