@@ -203,6 +203,27 @@ Ghi trước khi chạy C4, C5, B1a, R, O trên dev 4 bộ (`src/crop/run_dev.py
 - **O:** hợp các `evidence_bbox`, nới ra (giữ tâm) tới ít nhất kích thước hộp C5 của câu đó ở s\*, dời vào trong trang; hợp lớn hơn thì giữ nguyên. Đây là cách hiểu cụ thể của "kích thước crop đã chọn cho C5" ở mục 6.1.
 - Với VisR-Bench, mỗi nhánh crop ghi thêm tỉ lệ diện tích bằng chứng nằm trong hộp, dùng cho phân tích ở mục 6.1 và mục 9.
 
+**C3 (ViCrop `rel_att`), khai báo 21/12/2026, trước khi chạy C3 trên dev mới** (`src/crop/run_c3.py`, `notebooks/c3_dev.ipynb`):
+- Bản đồ: theo code gốc mllms_know (`qwen2_5_methods.py`, tải 21/12/2026). Lấy attention ở layer 22 (mặc định của bản gốc), không dò layer. Lượt quét C3 cũ (p1, tháng 10) có thử layer 14/22/30, nhưng không dùng lại kết quả đó.
+  - Prompt câu hỏi = câu hỏi + câu chỉ dẫn p2.
+  - Prompt chung = "Write a general description of the image." + cùng câu chỉ dẫn, vì bản gốc nối cùng câu chỉ dẫn vào cả hai prompt.
+- Hộp: hàm gốc `bbox_from_att_image_adaptive`, chép nguyên văn. Cạnh cơ sở theo cùng lưới tương đối với C4, C5: s ∈ {0,20; 0,30; 0,45}, cạnh = s·√(W·H). Bản gốc dùng 224 px với `max_pixels` 256·28·28; cạnh cố định không dùng chung được cho 4 bộ.
+- Trả lời: giống hệt C4, C5 (ảnh gốc + crop phóng tới `max_pixels`, p2, greedy, 384 token). Bản gốc dùng câu chỉ dẫn "single word or phrase" và 20 token; C3 dùng prompt chung của mọi nhánh.
+- Chọn s\*_C3 = argmax J(C3, s) trên dev gộp 4 bộ (1.151 câu, judge chính). Bằng nhau thì lấy s nhỏ hơn. Ghi vào `results/C3_vicrop/size_selection.json`.
+  - C3 có s\* riêng vì là phương pháp khác.
+  - C4, C5 giữ s\* = 0,45 đã chọn.
+  - Không đổi lưới hay quy tắc sau khi thấy kết quả.
+- Sau khi có J(C3), tính lại Δ_best ở mục 6.1 và ghi vào `results/extension_decision.json`. Quyết định 30/11/2026 (Δ_O = 5,36 < 8, nên không thêm nhánh) không phụ thuộc Δ_best, nên không đổi.
+- Ghi chú đối chiếu (21/12/2026): hàm lấy hộp `bbox_from_att_map` mà C4, C5 đã dùng là bản tự cài trước khi có code gốc. Nó khác hàm gốc ở 3 điểm:
+  - làm tròn số ô lưới (round thay vì int);
+  - so độ nhọn với 8 cửa sổ lân cận thay vì 4;
+  - không có nhánh xử lý cửa sổ phủ cả bản đồ.
+
+  Không chạy lại C4, C5, vì cả hai dùng cùng hàm nên so sánh chính C5 vs C4 không bị ảnh hưởng. Đây là sai khác so với "lấy hộp như ViCrop" của paper HAVC và phải nêu trong báo cáo.
+  - Mức ảnh hưởng, đo lại trên bản đồ HAVC thật đã lưu ở lượt sweep (s = 0,45, dev, không cần GPU): IoU giữa hộp của hàm gốc và hộp đã dùng có trung vị 0,93–1,00 tùy bộ; 69–78% câu có IoU > 0,8; 7–12% câu có IoU < 0,5.
+  - Trên VisR, tỉ lệ phủ bằng chứng trung bình: C4 0,698 (hàm gốc) so với 0,728 (đã dùng); C5 0,716 so với 0,732.
+  - Do đó C3 và C4/C5 khác nhau ở cả cách lấy bản đồ lẫn hàm lấy hộp. Để tách hai yếu tố, mỗi dòng kết quả C3 ghi thêm hộp của hàm tự cài (`bbox_selfimpl`).
+
 ## 7. Dataset
 
 ### 7.1. Đánh giá: thiết kế 2 × 2
