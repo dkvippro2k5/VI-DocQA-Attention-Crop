@@ -1,0 +1,39 @@
+{
+  "branch": "C3",
+  "method": "ViCrop rel_att (mllms_know, qwen2_5_methods.py + utils.bbox_from_att_image_adaptive)",
+  "split": "dev",
+  "datasets": [
+    "textvqa",
+    "docvqa",
+    "vitextvqa",
+    "visr_bench_vi"
+  ],
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "dtype": "float16",
+  "vision_dtype": "float32",
+  "attn": "eager",
+  "max_pixels": 802816,
+  "att_layer": 22,
+  "general_prompt": "Write a general description of the image. + câu chỉ dẫn p2 (như bản gốc nối cùng câu chỉ dẫn vào cả hai prompt)",
+  "sizes": [
+    0.2,
+    0.3,
+    0.45
+  ],
+  "size_def": "cạnh cơ sở = s * sqrt(W*H) của ảnh gốc",
+  "input_mode": "orig_crop",
+  "crop_upscale": "bicubic tới diện tích max_pixels",
+  "prompt_version": "p2",
+  "max_new_tokens": 384,
+  "decoding": "greedy",
+  "seed": 0,
+  "nshard": 2,
+  "selection": "scope 6.2 phần C3: argmax J(C3, s), hòa lấy s nhỏ",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "accelerate": "1.15.0",
+  "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+  ]
+}

@@ -1,0 +1,80 @@
+{
+ "rule": "argmax_s J(C3, s) trên dev gộp 4 bộ; bằng nhau lấy s nhỏ hơn (scope 6.2, phần C3, 21/12/2026)",
+ "judge_model": "Qwen3.8-27B-UD-Q4_K_M",
+ "sizes": [
+  0.2,
+  0.3,
+  0.45
+ ],
+ "s_star": 0.45,
+ "table": {
+  "s0.20": {
+   "pooled_acc": 0.7255,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 237
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 264
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 204
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 130
+    }
+   }
+  },
+  "s0.30": {
+   "pooled_acc": 0.7315,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 236
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 266
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 207
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 133
+    }
+   }
+  },
+  "s0.45": {
+   "pooled_acc": 0.7446,
+   "n": 1151,
+   "per_dataset": {
+    "textvqa": {
+     "n": 300,
+     "correct": 238
+    },
+    "docvqa": {
+     "n": 300,
+     "correct": 271
+    },
+    "vitextvqa": {
+     "n": 300,
+     "correct": 208
+    },
+    "visr_bench_vi": {
+     "n": 251,
+     "correct": 140
+    }
+   }
+  }
+ },
+ "seed": 0,
+ "date": "2026-12-22"
+}

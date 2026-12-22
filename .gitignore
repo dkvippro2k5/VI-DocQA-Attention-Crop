@@ -34,6 +34,7 @@ results/**/*.csv
 !results/judge/*.json
 # Quyết định chọn kích thước crop s* (quy tắc khai báo trước, scope 6.2)
 !results/crop_size_selection.json
+!results/C3_vicrop/size_selection.json
 # Quyết định chọn số bước LoRA (quy tắc khai báo trước, scope mục 8)
 !results/lora_step_selection.json
 !results/lora_v2_selection.json

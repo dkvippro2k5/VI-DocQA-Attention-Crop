@@ -62,5 +62,20 @@
   "tag": "v2_D_step333"
  },
  "decision": "train C6 với công thức D, đánh giá ở bước 333",
- "date": "2026-12-17"
+ "date": "2026-12-17",
+ "final": {
+  "rule": "scope 8.1 (14/12/2026), tuần 2: trung bình C6, C7 theo tiêu chí chính; hòa giữ v1",
+  "v1": {
+   "C6": 0.566,
+   "C7": 0.5843,
+   "mean": 0.5751
+  },
+  "v2": {
+   "C6": 0.5769,
+   "C7": 0.6262,
+   "mean": 0.6015
+  },
+  "use_for_test": "v2",
+  "date": "2026-12-22"
+ }
 }
