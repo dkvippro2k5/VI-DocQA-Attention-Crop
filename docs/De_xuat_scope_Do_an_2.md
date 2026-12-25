@@ -153,6 +153,12 @@ Mục này được ghi trước khi có kết quả dev của bất kỳ nhánh
     - (b) 30 câu ngẫu nhiên trong nhóm judge chấm hai nhánh giống nhau.
   - Cách chấm: người chấm thấy câu hỏi, đáp án chuẩn và dự đoán, nhưng không biết dự đoán thuộc nhánh nào, không thấy nhãn judge, thứ tự câu xáo.
   - Báo cáo: tỉ lệ đồng ý với judge ở (a) và (b); với (a), chiều của C5 − C4 theo người và theo judge có trùng nhau không. Không đổi judge hay prompt judge dựa trên kết quả này; nếu lệch nhiều thì ghi vào báo cáo như một giới hạn.
+  - *Bổ sung 22/12/2026, trước khi người chấm.* Trên dev ở s\* = 0,45, judge chấm C4 và C5 giống nhau ở cả 168 câu `short`; 162 câu hai nhánh trả lời giống hệt từng ký tự. Vì vậy (a) rỗng.
+    - Giữ nguyên (b).
+    - Thêm (c): 15 cặp B0/C5 và 15 cặp B0/C7 v2 (công thức D, bước 333) mà judge chấm đảo, chọn ngẫu nhiên (seed 0). Hai cặp này đại diện cho so sánh phụ của crop và của LoRA.
+    - Cùng cách chấm mù. Cùng (câu hỏi, dự đoán) chỉ hiện một lần, nên trang có 83 mục.
+    - Báo cáo (c) như (a): tỉ lệ đồng ý, và chiều của hiệu theo người so với theo judge.
+    - Code: `src/eval/blind_audit.py`. Khóa (nhánh, nhãn judge) ở `results/judge/blind_audit_key.json`, người chấm không mở.
 - Đã loại: Granite 4.2 8B (tiếng Việt không có trong danh sách ngôn ngữ đã kiểm thử), UniRRM-14B (reward model tự sinh tiêu chí và chấm thang 1–5, sinh hàng nghìn token mỗi câu, không hợp chấm đúng/sai theo đáp án).
 
 **Ngưỡng: Y = 8 điểm %, X = 4 điểm %.**
@@ -223,6 +229,32 @@ Ghi trước khi chạy C4, C5, B1a, R, O trên dev 4 bộ (`src/crop/run_dev.py
   - Mức ảnh hưởng, đo lại trên bản đồ HAVC thật đã lưu ở lượt sweep (s = 0,45, dev, không cần GPU): IoU giữa hộp của hàm gốc và hộp đã dùng có trung vị 0,93–1,00 tùy bộ; 69–78% câu có IoU > 0,8; 7–12% câu có IoU < 0,5.
   - Trên VisR, tỉ lệ phủ bằng chứng trung bình: C4 0,698 (hàm gốc) so với 0,728 (đã dùng); C5 0,716 so với 0,732.
   - Do đó C3 và C4/C5 khác nhau ở cả cách lấy bản đồ lẫn hàm lấy hộp. Để tách hai yếu tố, mỗi dòng kết quả C3 ghi thêm hộp của hàm tự cài (`bbox_selfimpl`).
+
+### 6.3. Nhánh ghép H: chọn giữa crop và LoRA theo độ tin cậy (khai báo 22/12/2026, trước khi chạy)
+
+Ngoài các nhánh đã duyệt; chỉ thay đổi inference, không train thêm. Cần báo GVHD.
+
+**Lý do (số liệu dev, đã biết trước khi khai báo).**
+- C5 và C7 v2 (công thức D, bước 333) đúng ở những câu khác nhau. Ở ViTextVQA, 41 câu C5 đúng còn C7 v2 sai, và 18 câu ngược lại. Ở VisR là 43 và 28 câu.
+- Nếu luôn chọn được câu đúng trong hai câu trả lời, trần lý thuyết cao hơn C5 18 câu (ViTextVQA) và 28 câu (VisR).
+- Ghép kiểu chồng lên (C7 v1 đọc thêm crop C5, mục 8.1) chỉ có lợi ở tiếng Anh. Ở tiếng Việt nó thua C5: ViTextVQA 212 so với 223, VisR 137 so với 162.
+
+**Quy tắc chọn (cố định, không dò):** `src/hybrid/run_hybrid.py`.
+- Mỗi câu dùng hai câu trả lời đã sinh sẵn của C5 và C7 v2, không sinh mới. Hai câu giống hệt từng ký tự thì lấy luôn.
+- Model gốc (không adapter) đọc ảnh gốc ở `max_pixels` mặc định, với prompt p2 theo ngôn ngữ của bộ. Nối câu trả lời ứng viên và `<|im_end|>`, chạy một lượt forward.
+- Điểm của ứng viên = trung bình log xác suất mỗi token (kể cả `<|im_end|>`). Chọn ứng viên có điểm cao hơn; bằng nhau thì lấy C5.
+- Tổng log xác suất được ghi để báo cáo, nhưng không được thay quy tắc sau khi thấy kết quả dev.
+
+**Tiêu chí đưa vào test:**
+- Điều kiện: trên dev, trung bình 2 bộ tiếng Việt (ViTextVQA, VisR, mọi dạng đáp án) của J(H) − J(C5) ≥ 2 điểm %. J là tỉ lệ đúng theo judge chính. Kết quả ghi vào `results/H_hybrid/dev_decision.json`.
+- Nếu đạt: trên test, H dùng chính đáp án test của C5 và C7 v2, cộng một lượt chấm xác suất.
+  - Thêm H vs C5 và H vs C7 v2 vào nhóm so sánh phụ (hiệu chỉnh Holm).
+  - So sánh chính C5 vs C4 không đổi.
+- Nếu không đạt: không chạy H trên test, và báo cáo kết quả dev như một kết quả âm.
+
+Báo cáo kèm, chỉ để mô tả: trần lý thuyết; tỉ lệ chọn đúng khi đúng một trong hai câu trả lời; tỉ lệ chọn C7 v2 theo từng bộ. Model gốc có thể thiên về câu trả lời viết hoa giống kiểu của chính nó (tức thiên về C5); đây là giới hạn đã biết của quy tắc.
+
+**Kết quả dev (24/12/2026): không đạt tiêu chí, không chạy H trên test.** J(H) lần lượt ở TextVQA, DocVQA, ViTextVQA, VisR: 79,33 / 88,67 / 72,00 / 64,94 (C5: 79,33 / 90,67 / 74,33 / 64,54). Trung bình hai bộ tiếng Việt J(H) − J(C5) = −0,97 điểm. Khi chỉ một trong hai câu trả lời đúng, H chọn đúng 102/196 câu; H chọn C7 v2 ở 81/820 câu có hai đáp án khác nhau. Quy tắc chọn giữ nguyên, không dò lại.
 
 ## 7. Dataset
 
@@ -455,6 +487,7 @@ Lưu ý kỹ thuật:
 - Cả 6 adapter qua điều kiện tiếng Anh (≥ 0,8400) và đều cao hơn C7 v1 ở tiêu chí chính. **Theo quy tắc: chọn D, bước 333; tuần 2 train C6 với công thức D, đánh giá ở bước 333.**
 - Thăm dò (không dùng để chọn, không hiệu chỉnh Holm), D bước 333 so với C7 v1 bước 829: VisR 32 câu sai → đúng, 16 đúng → sai (McNemar chính xác p = 0,029); ViTextVQA 21/15 (p = 0,41); hiệu trung bình tiếng Việt, bootstrap ghép cặp 95%: [+0,008; +0,075]. So với B0: ViTextVQA 28/28 (p = 1,0), VisR 42/23 (p = 0,025). VisR theo dạng đáp án: `list` 0,319 (B0) / 0,261 (v1) / 0,377 (D 333); `short` 0,583 / 0,637 / 0,667; `long` (14 câu) 0,571 / 0,429 / 0,643.
 - Lưu ý: bước 333 tốt nhất trong khi loss train còn giảm tới bước 1.000; chênh giữa các mốc (0,60–0,63) nằm trong cỡ sai số của dev nên thứ tự các mốc không chắc chắn. Con số của mốc được chọn lạc quan hơn thực tế (giới hạn ở trên).
+- **Cập nhật 24/12/2026, sau khi sửa một đáp án chuẩn sai dấu** (`data/qa/visr_bench_vi_v2_gold_fixes.json`) và chấm judge lại: 9 phán quyết của C6, C7 đổi từ sai thành đúng, nên VisR của 6 adapter v2 trong bảng trên tăng khoảng 0,4 điểm (D bước 333: VisR 0,590, trung bình tiếng Việt 0,6282). C7 v1 bước 829 không đổi; C6 v1 bước 829 đổi trung bình tiếng Việt từ 0,5660 thành 0,5680. Chạy lại hai lệnh chọn: công thức D bước 333 vẫn đứng đầu; v2 vẫn được chọn cho test (trung bình C6 và C7: v2 0,6035, v1 0,5761); s*_C3 = 0,45 không đổi.
 
 ## 9. Đánh giá
 

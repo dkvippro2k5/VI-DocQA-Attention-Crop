@@ -1,0 +1,16 @@
+{
+  "branch": "H",
+  "split": "dev",
+  "rule": "scope 6.3: trung bình log xác suất mỗi token dưới model gốc, ảnh gốc, p2; hòa lấy C5",
+  "candidates": {
+    "C5": "C5_havc_vi/dev_sweep_s0.45",
+    "C7v2": "C7_lora_full/dev_v2_D_step333"
+  },
+  "scorer": "Qwen/Qwen2.5-VL-3B-Instruct (không adapter), fp16, vision fp32, eager, max_pixels 802816",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "gpus": [
+    "Tesla T4",
+    "Tesla T4"
+  ]
+}
