@@ -1,0 +1,15 @@
+{
+ "note": "Sửa đáp án chuẩn sau khi chốt bộ nhãn v2. Chỉ sửa khi ảnh gốc cho thấy nhãn chép sai; không sửa theo dự đoán của model. Sửa thì phải chấm judge lại câu đó cho mọi nhánh.",
+ "fixes": [
+  {
+   "qid": "04520097db669156861e11f50b026e22_p23_v70",
+   "split": "dev",
+   "date": "2026-12-22",
+   "field": "answer",
+   "old": "phân vùng",
+   "new": "phần vùng",
+   "evidence": "ảnh trang 23, vùng evidence_bbox: '...trong vùng trời Việt Nam và phần vùng thông báo bay trên biển quốc tế...'",
+   "found_by": "người dùng (case atlas), đối chiếu ảnh"
+  }
+ ]
+}
