@@ -38,6 +38,8 @@ results/**/*.csv
 # Quyết định chọn số bước LoRA (quy tắc khai báo trước, scope mục 8)
 !results/lora_step_selection.json
 !results/lora_v2_selection.json
+# Khóa cấu hình lượt test một lần (scope 6.5, src/eval/run_test.py)
+!results/test_run_lock.json
 !results/lora_kaggle_summary_*.json
 !results/lora_probe/*.json
 # LoRA C6, C7: tóm tắt, kiểm sau train, tóm tắt đánh giá (nhỏ; là căn cứ chọn LoRA fp16 hay QLoRA). Adapter không commit.

@@ -43,11 +43,11 @@ cp .env.example .env  # điền API key
 
 ## Các nhánh thí nghiệm
 
-Tất cả nhánh chạy trên cùng tập test, cùng câu hỏi, cùng prompt sinh đáp án và cùng script chấm. Đầu vào là trang chứa đáp án.
+Các nhánh chạy trên cùng câu hỏi, cùng prompt sinh đáp án và cùng script chấm. Chạy test: B0, B1a, C4, C5, C7 v2 và một model tham chiếu (scope mục 6.5); các nhánh còn lại chỉ báo cáo trên dev. Lượt test chạy bằng `notebooks/test_run.ipynb` (diễn tập trên dev trước, chỉ chạy test sau khi khóa cấu hình). Đầu vào là trang chứa đáp án.
 
 | Nhánh | Nội dung | Thư mục code | Thư mục kết quả |
 |---|---|---|---|
-| B0 | Model gốc (Qwen2.5-VL-3B; Vintern-1B tham khảo) | `src/vlm/` | `results/B0_base/` |
+| B0 | Model gốc (Qwen2.5-VL-3B) | `src/vlm/` | `results/B0_base/` |
 | B1 | Tiền xử lý: tăng `max_pixels`, xử lý ảnh | `src/vlm/` | `results/B1_preproc/` |
 | C3 | ViCrop | `src/crop/` | `results/C3_vicrop/` |
 | C4 | HAVC (head chọn bằng chữ tiếng Anh) | `src/crop/`, `src/diagnosis/` | `results/C4_havc_en/` |
@@ -56,5 +56,6 @@ Tất cả nhánh chạy trên cùng tập test, cùng câu hỏi, cùng prompt 
 | O | Crop theo `evidence_bbox` chuẩn (trần trên, chỉ VisR-Bench, chỉ phân tích) | `src/crop/` | `results/O_oracle_crop/` |
 | C6 | LoRA trên 12 layer chứa head đã chẩn đoán | `src/lora/` | `results/C6_lora_heads/` |
 | C7 | LoRA trên mọi layer attention (đối chứng C6) | `src/lora/` | `results/C7_lora_full/` |
+| REF | Mốc tham chiếu: Vintern, EraX và bản gốc của chúng (scope mục 6.4) | `src/vlm/run_reference.py` | `results/REF_models/` |
 
 So sánh chính khai báo trước: C5 vs C4. Thư mục `results/A_*`, `B_*`, `C1_*`, `C2_*` giữ lại cho phần truy xuất ở khóa luận.

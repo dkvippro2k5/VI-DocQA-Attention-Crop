@@ -88,7 +88,7 @@ Cho một ảnh trang (hoặc ảnh có chữ) và câu hỏi q, VLM sinh câu t
 
 ## 6. Các nhánh thí nghiệm
 
-Tất cả nhánh chạy trên **cùng tập test, cùng câu hỏi, cùng prompt sinh đáp án, cùng script chấm**.
+Các nhánh chạy trên **cùng câu hỏi, cùng prompt sinh đáp án, cùng script chấm**. Mọi nhánh chạy trên dev; danh sách chạy test ở mục 6.5 (sửa 25/12/2026).
 
 | Nhánh | Nội dung | Vai trò |
 |---|---|---|
@@ -159,6 +159,12 @@ Mục này được ghi trước khi có kết quả dev của bất kỳ nhánh
     - Cùng cách chấm mù. Cùng (câu hỏi, dự đoán) chỉ hiện một lần, nên trang có 83 mục.
     - Báo cáo (c) như (a): tỉ lệ đồng ý, và chiều của hiệu theo người so với theo judge.
     - Code: `src/eval/blind_audit.py`. Khóa (nhánh, nhãn judge) ở `results/judge/blind_audit_key.json`, người chấm không mở.
+  - *Kết quả 26/12/2026 (một người chấm, 83 mục).* 67 mục có kết luận, 16 mục "không chắc" (12 mục trong đó judge chấm sai).
+    - Trên 67 mục: trùng judge 62 (92,5%), κ = 0,83. Theo nhóm, bỏ mục không chắc: (b) 24/25, κ = 0,86; (c) 43/47, κ = 0,82.
+    - Chiều của hiệu ở (c): 14/17 cặp đủ kết luận có hiệu trùng nhau. Tổng hiệu so với B0 trên các cặp đó, judge và người: C5 +7 và +5 (9 cặp); C7 v2 +8 và +7 (8 cặp).
+    - Trên đủ 15 cặp mỗi nhánh, dù xếp mọi mục không chắc theo hướng bất lợi nhất cho nhánh can thiệp, hiệu theo người vẫn dương: C5 +2 (judge +7), C7 v2 +6 (judge +11).
+    - Giới hạn: một người chấm, tỉ lệ không chắc 19%, cặp chỉ lấy từ các câu judge chấm đảo nên không ước lượng được độ lớn của mức tăng; so sánh chính C5 với C4 không được kiểm ở đây vì (a) rỗng.
+    - Đã xem ảnh trang của 8 câu có đáp án chuẩn bị nghi ngờ hoặc cần đối chiếu: cả 8 đáp án chuẩn đều đúng, không sửa nhãn. Judge và prompt judge giữ nguyên. Quyết định của người chấm: `results/judge/blind_audit_decisions.json`.
 - Đã loại: Granite 4.2 8B (tiếng Việt không có trong danh sách ngôn ngữ đã kiểm thử), UniRRM-14B (reward model tự sinh tiêu chí và chấm thang 1–5, sinh hàng nghìn token mỗi câu, không hợp chấm đúng/sai theo đáp án).
 
 **Ngưỡng: Y = 8 điểm %, X = 4 điểm %.**
@@ -256,6 +262,85 @@ Báo cáo kèm, chỉ để mô tả: trần lý thuyết; tỉ lệ chọn đú
 
 **Kết quả dev (24/12/2026): không đạt tiêu chí, không chạy H trên test.** J(H) lần lượt ở TextVQA, DocVQA, ViTextVQA, VisR: 79,33 / 88,67 / 72,00 / 64,94 (C5: 79,33 / 90,67 / 74,33 / 64,54). Trung bình hai bộ tiếng Việt J(H) − J(C5) = −0,97 điểm. Khi chỉ một trong hai câu trả lời đúng, H chọn đúng 102/196 câu; H chọn C7 v2 ở 81/820 câu có hai đáp án khác nhau. Quy tắc chọn giữ nguyên, không dò lại.
 
+### 6.4. Mốc tham chiếu: các VLM công khai (khai báo 25/12/2026, trước khi chạy)
+
+**Lý do.** Mọi nhánh hiện chỉ so với Qwen2.5-VL-3B gốc, nên chưa biết các con số judge là cao hay thấp so với model đã được công khai tinh chỉnh cho tiếng Việt. GVHD yêu cầu bổ sung mốc này. Đây là tham chiếu, không phải phương pháp của đồ án và không vào nhóm kiểm định Holm. Mục này thay cho dòng "Vintern-1B để tham khảo" của B0.
+
+**Model** (`src/vlm/run_reference.py`; revision ghim trong code):
+
+| Model | Cỡ | Bản gốc để đo mức tăng | Vai trò |
+|---|---|---|---|
+| Vintern-1B-v3.5 | 1B | InternVL2.5-1B | Tinh chỉnh tiếng Việt |
+| EraX-VL-2B-V1.5 | 2B | Qwen2-VL-2B | Tinh chỉnh tiếng Việt |
+| Vintern-3B-beta | 3B | Không có (ghép Qwen2.5-3B với InternViT-300M) | Tinh chỉnh tiếng Việt, cùng cỡ với model của đồ án |
+| EraX-VL-7B-V1.5 | 7B | Qwen2-VL-7B | Tinh chỉnh tiếng Việt, lớn hơn; báo cáo riêng |
+
+Không chạy: Vintern-3B-R-beta (sinh chuỗi suy luận dài, khác dạng đầu ra), SenOCR-Vi (chỉ OCR), các repo tinh chỉnh không có mô tả dữ liệu và cách train.
+
+**Hai chế độ, chỉ dev 4 bộ (1.151 câu):**
+- `same` (chính), mọi model: prompt p2, greedy, 384 token và ngân sách ảnh như B0. Họ InternVL dùng tối đa 4 ô 448 × 448 = 802.816 điểm ảnh, đúng bằng `max_pixels` của B0, cộng một ảnh thu nhỏ theo code gốc. Đây là mức tối đa: code gốc chọn lưới ô theo tỉ lệ ảnh, nên một trang dọc thường chỉ nhận lưới 1 × 2 (khoảng 0,4 triệu điểm ảnh). Vì vậy Vintern có thể bị thiệt ở chế độ này trên trang tài liệu; chế độ `author` (tối đa 6 ô) bù phần đó. Số token ảnh được ghi từng câu.
+- `author`, mọi model: số ô hoặc `max_pixels`, beam và repetition penalty theo model card của bản tinh chỉnh; bản gốc dùng đúng cấu hình của bản tinh chỉnh đi cùng; chỉ đưa câu hỏi, không nối câu chỉ dẫn p2; vẫn 384 token. Mục đích là không để model tham chiếu bị thiệt vì cấu hình. Lý do bỏ p2: khi chạy thử 8 câu dev trên CPU (25/12/2026, trước lượt chạy chính, chưa chấm điểm), Vintern-1B chép lại câu chỉ dẫn tiếng Anh ở 2/2 câu TextVQA. Số câu chép lại câu chỉ dẫn được đếm và báo cáo ở mọi model.
+- `repetition_penalty` ở chế độ `same` theo file `generation_config` của từng repo, như B0 đã làm: Qwen2.5-VL-3B là 1,05, các model khác là 1,0. Giá trị thực dùng được ghi vào `dev_<model>_<chế độ>_config.json`.
+- Model 1B và 2B chạy fp32; 3B và 7B chạy phần ngôn ngữ fp16, phần ảnh fp32. Đếm câu suy biến và câu chạm giới hạn 384 token.
+
+**Đại lượng báo cáo:**
+1. Điểm judge tuyệt đối. Khi so với các nhánh của đồ án, lấy chế độ có điểm VisR-Bench cao hơn của mỗi model tham chiếu.
+2. Mức tăng so với chính bản gốc, ở cả hai chế độ (Vintern-1B − InternVL2.5-1B, EraX − Qwen2-VL), đặt cạnh C5 − B0 và C7 v2 − B0. Các model gốc khác nhau nên mức tăng công bằng hơn điểm tuyệt đối. Ở chế độ `same`, mức tăng lẫn cả khả năng làm theo câu chỉ dẫn p2, nên phải đọc cùng chế độ `author`.
+3. Trung vị số từ của câu trả lời, để nhận ra model tả ảnh hoặc trả lời lan man thay vì trả lời thẳng.
+
+**Kiểm tra độ tin cậy:**
+- **Pipeline:** so TextVQA và DocVQA ở chế độ `author` với số trên model card (Vintern-1B 68,2 và 78,8; InternVL2.5-1B 72,0 và 84,8). Chỉ số và split khác nhau nên chỉ cần gần đúng; lệch lớn thì kiểm lại tiền xử lý trước khi kết luận model yếu.
+  - *Kết quả kiểm 26/12/2026 (dev, 300 câu mỗi bộ, tỉ lệ câu trả lời chứa đáp án; khác chỉ số và split với model card nên chỉ so gần đúng):* Vintern-1B TextVQA 67,3 và DocVQA 70,0; InternVL2.5-1B 74,0 và 75,0 (DocVQA theo ANLS: 80,4). Mức này hợp lý, không thấy dấu hiệu lỗi tiền xử lý. EraX-2B thấp ở DocVQA (55,7, bản gốc 84,0) vì hay trả lời bằng tiếng Việt cho câu hỏi tiếng Anh. Giới hạn: phép kiểm này không có số trên model card cho Vintern-3B, model được chọn ở mục 6.5.
+- **Trùng dữ liệu:** paper Vintern-1B (arXiv 2408.12480, đọc các đoạn về dữ liệu, chưa đọc toàn văn) liệt kê Viet-ViTextVQA-gemini-VQA trong dữ liệu train, và ViTextVQA dev/test của đồ án lấy từ tập test gốc. Chưa biết họ dùng ảnh của split nào. Model card InternVL và EraX đã đọc cũng không loại trừ được điều này. Vì vậy cột ViTextVQA của model tham chiếu ghi "có thể đã thấy ảnh", và kết luận dựa trên VisR-Bench. VisR-Bench cũng không kiểm được với model không công bố dữ liệu.
+- **Judge:** κ = 0,92 chỉ đo trên đáp án của B0. Chấm thêm bằng judge đối chứng Gemma 4 12B trên 50 câu VisR `short` (seed 0) của mỗi model tham chiếu được đưa vào so sánh cuối, báo cáo tỉ lệ đồng ý; kèm EM, F1, tỉ lệ chứa đáp án.
+  - *Làm rõ 26/12/2026, trước khi có điểm của model tham chiếu nào.* Gemma chấm mọi model đã tinh chỉnh tiếng Việt ở cả hai chế độ, không chờ biết model nào vào so sánh cuối. Mọi model dùng chung 50 câu. Thêm B0 trên đúng 50 câu đó làm mốc cho tỉ lệ đồng ý. Kết quả không đổi judge chính và không đổi điểm. Code: `src/eval/second_judge.py`.
+
+### 6.5. Danh sách chạy test (chốt 25/12/2026 theo góp ý của GVHD, trước khi mở test)
+
+GVHD đề nghị chỉ chạy test cho một vài phương pháp tốt nhất, để tránh trùng lặp và các nhánh không cải thiện đáng kể. Danh sách dưới đây đã được người dùng xác nhận ngày 25/12/2026, khi chưa có kết quả test của nhánh nào và chưa có điểm của model tham chiếu nào:
+
+| Chạy test | Lý do |
+|---|---|
+| B0 | Mốc gốc |
+| B1a | Mốc đơn giản nhất: chỉ tăng điểm ảnh. C5 phải hơn mốc này mới có ý nghĩa |
+| C4, C5 | So sánh chính đã khai báo. C4 dùng chung lượt lấy attention với C5 nên thêm ít chi phí |
+| C7 v2 | Nhánh fine-tune tốt nhất trên dev |
+| Một model tham chiếu | Trong nhóm ≤ 3B đã tinh chỉnh tiếng Việt, lấy model và chế độ có điểm VisR-Bench dev cao nhất |
+
+| Chỉ báo cáo trên dev | Hệ quả |
+|---|---|
+| C3, R, O | Phần ViCrop của RQ1 và đối chứng vị trí crop chỉ có kết luận trên dev |
+| C6 (v1, v2) | So sánh C6 với C7 của RQ4 chỉ có kết luận trên dev |
+| C7 v1, công thức DT, H | Các vòng thử trước khi chọn C7 v2; H đã không đạt tiêu chí ở mục 6.3 |
+
+So sánh chính vẫn là C5 vs C4. Nhóm so sánh phụ hiệu chỉnh Holm trên test gồm: C4, C5, C7 v2 so với B0; C4, C5, C7 v2 so với B1a; C7 v2 so với C5. Model tham chiếu chỉ báo cáo mô tả, không vào nhóm Holm. Mục này thay cho danh sách so sánh phụ ở mục 6 và các câu nói mọi nhánh, nhánh O đều chạy test ở mục 6, 6.1 và 11.
+
+**Quy trình chạy test một lần (viết 26/12/2026, chưa chạy test).** Code ở `src/eval/run_test.py` và `notebooks/test_run.ipynb`:
+
+1. *Diễn tập trên dev:* 40 câu dev (mỗi bộ 10: 4 câu có hộp C4 khác C5, 3 câu nhiều token ảnh nhất ở B1a, 3 câu đầu còn lại). Đáp án của cả năm nhánh và hộp crop của C4, C5 phải trùng hẳn kết quả dev đã lưu; khác một câu thì không chạy test.
+2. *Khóa cấu hình:* sau khi chọn được model tham chiếu trên dev và người dùng xác nhận lần cuối, ghi `results/test_run_lock.json` (siêu tham số, sha256 của adapter, danh sách head, code và dữ liệu, phiên bản thư viện). Có gì đổi sau khi khóa thì chương trình dừng.
+3. *Chạy test:* diễn tập lại trong cùng phiên rồi mới đọc câu test. Phiên bị cắt thì chạy tiếp các câu còn thiếu. Notebook không in câu trả lời hay điểm trên test. Chỉ gộp khi đủ 2.080 câu của cả năm nhánh và không ghi đè kết quả đã có.
+4. Model tham chiếu chạy test bằng `src/vlm/run_reference.py --split test`, chỉ nhận đúng model và chế độ đã khóa.
+
+*Kết quả diễn tập 26/12/2026 (Kaggle T4 x2, chữ ký cấu hình `ac1479d51a99`):* cả năm nhánh trùng 40/40 câu dev, kể cả hộp crop của C4, C5; phiên bản thư viện giống lượt dev; VRAM đỉnh 10,6 GB; không có câu suy biến.
+
+*Đổi thứ tự, ghi 26/12/2026 trước khi chạy test:* theo yêu cầu của người dùng, năm nhánh B0, B1a, C4, C5, C7 v2 được khóa và chạy test trước, song song với lượt dev của các model tham chiếu (thay cho bước 2 ở trên, vốn chờ chọn xong model tham chiếu). Cấu hình năm nhánh không phụ thuộc model tham chiếu. Model tham chiếu vẫn chọn theo đúng quy tắc đã khai báo, chỉ dựa trên điểm VisR-Bench dev, và phải ghi vào file khóa trước khi chấm judge kết quả test.
+
+*Đã chạy xong test năm nhánh, nhập về ngày 26/12/2026:* đủ 2.080 câu mỗi nhánh, khớp shard gốc và file khóa; diễn tập trong cùng phiên trùng 40/40 ở cả năm nhánh; không có câu suy biến hay câu rỗng. Chưa tính điểm và chưa chấm judge kết quả test: chờ chọn model tham chiếu trên VisR-Bench dev.
+
+*Chọn model tham chiếu 27/12/2026, trước khi chấm bất kỳ kết quả test nào:* **Vintern-3B-beta, chế độ `author`**. Điểm judge trên VisR-Bench dev (251 câu) của nhóm ≤ 3B đã tinh chỉnh tiếng Việt:
+
+| Model | `same` | `author` |
+|---|---|---|
+| Vintern-1B-v3.5 | 34,3 | 49,8 |
+| **Vintern-3B-beta** | 38,6 | **54,2** |
+| EraX-VL-2B-V1.5 | 37,8 | 40,6 |
+
+- Model này cũng cao nhất khi chỉ tính 168 câu `short` (65,5). Chênh với Vintern-1B `author` chưa có ý nghĩa thống kê (27/16, p = 0,13), nên đây là kết quả của quy tắc chọn, không phải kết luận model nào tốt hơn.
+- Lượt chấm: judge chính tái lập 50/50 câu mẫu; Gemma đồng ý 49/50 câu với Vintern-3B `author`, thấp nhất là 43/50 với EraX-2B `same`.
+- Đã ghi vào `results/test_run_lock.json`. Chạy test bằng `notebooks/reference_test.ipynb`: diễn tập 40 câu dev (10 câu đầu mỗi bộ) phải trùng hẳn đáp án dev đã lưu rồi mới đọc câu test.
+- Judge chấm test năm nhánh có thể chạy trước khi model tham chiếu chạy xong test, vì model và chế độ đã khóa.
+
 ## 7. Dataset
 
 ### 7.1. Đánh giá: thiết kế 2 × 2
@@ -271,6 +356,7 @@ Báo cáo kèm, chỉ để mô tả: trần lý thuyết; tỉ lệ chọn đú
   - ràng buộc: phần dev 27–33% số câu (chia theo tài liệu nên không đạt đúng 30%); dev ít nhất 5 tài liệu; không tài liệu nào chiếm quá nửa test;
   - trong các cách thỏa ràng buộc, chọn cách có tổng khoảng cách biến phân toàn phần (TVD) giữa dev và test nhỏ nhất trên ba phân bố: `question_type`, dạng đáp án, cờ dấu; hòa thì lấy cách có phần dev gần 30% hơn;
   - chỉ dùng nhãn, không dùng kết quả model. Chạy một lần sau khi loại bằng chứng đã chốt; cấu hình, phân bố hai phần và 10 cách gán tốt nhất lưu ở `data/qa/visr_bench_vi_v2_split.json`.
+- *Soát lại nhãn test 26/12/2026, trước khi chạy model nào trên test.* Claude đọc ảnh vùng bằng chứng của 100/580 câu test chọn ngẫu nhiên (seed 0): không thấy đáp án chép sai chữ, số hay dấu. Ba câu được đưa cho người dùng quyết định: sửa hai (một ý bị tách thành hai; mất chữ "hoặc"), giữ một (câu hỏi hơi mơ hồ). Giới hạn: người soát thấy đáp án trước khi đọc ảnh, và chỉ 8 câu được xem cả trang. Danh sách: `data/qa/visr_test_recheck_100.json`; bằng chứng: `data/qa/visr_bench_vi_v2_gold_fixes.json`.
   - Lý do chọn 30/70: dev cần đủ câu `short` cho quy tắc mở rộng (mục 6.1; với khoảng 166 câu, sai số chuẩn của Δ_O khoảng 4 điểm, nên Y = 8 xấp xỉ 2 lần sai số chuẩn) và để chọn siêu tham số LoRA. Hạ dev xuống 20% chỉ làm test nhạy hơn khoảng 0,3–0,5 điểm, còn nâng lên 50% làm test kém nhạy hơn khoảng 1 điểm (McNemar, α = 0,05, power 80%). Với khoảng 390 câu `short` ở test, độ lệch nhỏ nhất C5 – C4 phát hiện được là khoảng 4,5–6,4 điểm (tùy tỉ lệ câu bất đồng giữa hai nhánh, 10–20%); đây là giới hạn của bộ dữ liệu, ghi vào báo cáo.
 - So sánh giữa các ô dựa trên **mức chênh trước và sau can thiệp** trong cùng một bộ, không so điểm tuyệt đối giữa các bộ. Lý do: Qwen2.5-VL có thể đã học tập train của TextVQA/DocVQA.
 
@@ -580,7 +666,7 @@ Giới hạn cần nêu trong báo cáo:
 | 6–7 | B1; C3, C4, C5, R trên dev 4 bộ; O (crop theo bbox chuẩn) trên dev VisR-Bench; đo VRAM/thời gian của HAVC; áp quy tắc mở rộng mục 6.1. Song song: chạy thử C7 QLoRA trên tập nhỏ (VRAM, thời gian, lưu/nạp adapter, sinh đáp án); chốt danh sách mẫu train chung cho C6/C7 | Kết quả RQ1–RQ3 trên dev; `extension_decision.json`; pipeline LoRA chạy trọn |
 | 7–9 | Train C7, rồi C6 cùng dữ liệu và số bước; chọn siêu tham số trên dev; chấm mù kiểm judge (mục 6.1); C8 nếu quy tắc 6.1 kích hoạt | C6, C7 (và C8 nếu có) chạy được trên dev |
 | 10 | Chốt toàn bộ cấu hình và ghi lại (khai báo trước khi chạy test) | Cấu hình cuối |
-| 11 | Chạy **một lần** tất cả nhánh trên test 4 bộ | Bảng kết quả |
+| 11 | Chạy **một lần** các nhánh ở mục 6.5 trên test 4 bộ | Bảng kết quả |
 | 12 | Kiểm định thống kê, phân tích lỗi theo loại câu hỏi, phân tích head | Phân tích |
 | 13 | Viết báo cáo | Báo cáo |
 | 14 | Chuẩn bị bảo vệ | Đồ án hoàn chỉnh |

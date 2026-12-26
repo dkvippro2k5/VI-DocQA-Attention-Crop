@@ -1,0 +1,90 @@
+{
+ "branch": "B1a",
+ "split": "test",
+ "run_sig": "ac1479d51a99",
+ "locked": "2026-12-26",
+ "signature": {
+  "branches": [
+   "B0",
+   "B1a",
+   "C4",
+   "C5",
+   "C7"
+  ],
+  "datasets": [
+   "textvqa",
+   "docvqa",
+   "vitextvqa",
+   "visr_bench_vi"
+  ],
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "dtype": "float16",
+  "vision_dtype": "float32",
+  "attn": "eager",
+  "max_pixels": 802816,
+  "b1a_max_pixels": 1605632,
+  "s_star": 0.45,
+  "input_mode": "orig_crop",
+  "crop_upscale": "bicubic tới diện tích max_pixels",
+  "K": 8,
+  "alpha": 0.4,
+  "tau": 0.1,
+  "entropy_thresh": 0.3,
+  "lambda_c": 0.1,
+  "lambda_d": 0.5,
+  "grad_scale": 1024.0,
+  "prompt_version": "p2",
+  "max_new_tokens": 384,
+  "decoding": "greedy",
+  "seed": 0,
+  "adapter": {
+   "run": "c7_v2_D",
+   "step": 333,
+   "steps_total": 1000,
+   "data_sha": "ae018d698d9bdbaeb38e0d1f9925f63be1a1a10fd5e10a985d46f18b437b3956",
+   "sha256": "7ed7c77a01cc19eb9859cdf096a52631174dfdd775e20b94d748802c9a28b246"
+  },
+  "adapter_merged": false,
+  "versions": {
+   "torch": "2.11.0",
+   "transformers": "5.20.2",
+   "peft": "0.21.2",
+   "accelerate": "1.15.0"
+  },
+  "head_files": {
+   "C4": "33dd3829a724131e52efd84a1d324f33b3c228c347a1b9fd0311a0b1cdbff996",
+   "C5": "ada921c14858bd394855fce3d009c674ccf03cd7e72f6fe0f63a8d6cd2a04102"
+  },
+  "code": {
+   "src/eval/run_test.py": "ccca35b16eac8ce6c30e5d07cdd16194069b0e0b645b27e5af57f0cd83d78e3a",
+   "src/crop/run_dev.py": "d4d6fc1f8fc35560b07c3ae7f43b5bfbee44fa3d54e4eed61ca94fcdd2668cf4",
+   "src/crop/havc.py": "c73897b1697b0345deb9e88ce661b5bfc36fd038ee489c0ee983a64a1bedd78a",
+   "src/crop/vicrop_relatt.py": "ecb3f937bd9058be2eeb486fd0ac828eb6a4a090d7ac49a53653b3a819246286",
+   "src/vlm/qwen.py": "d101de346f9afc06d42e3d6934cbac30a3dc8acf88d4a5e04a35028ed514f98a",
+   "src/vlm/prompts.py": "6699f922de89cec9d15073beb00b14322d07fcc5a60403821ad22525d09b94dc",
+   "src/vlm/run_reference.py": "57b9260d6a33bbb42c3996340978ec71cbaf1df4d20ffbe2e0e14e5dc81a4b4f",
+   "src/data_prep/eval_sets.py": "161091764bfb7f02c5dfa9f48b94b0a51ece5cd7f7d2f45e39ad9005663b137a",
+   "src/eval/score.py": "7f38c22df0aa6c1ea515a6f56c3e9b74c7b2ae34a7c5763dcfc64c3808f0309d"
+  },
+  "data": {
+   "data/qa/public/textvqa.jsonl": "bddfeb9cdc74bff66cc768f00e4371e89c6bd9176479d2e034baf1271e3424ef",
+   "data/qa/public/docvqa.jsonl": "22de11f390f7f8a7e75a46d54e8362697c3a377112a344a5740ced96940f05b2",
+   "data/qa/public/vitextvqa.jsonl": "391333ff42027c0bfcc7892032227fa870c61bef891071f37cd925915695fb59",
+   "data/qa/visr_bench_vi_v2.jsonl": "a375f6b4e1aa4fecd3936d4f5a0321398773643d5178ca264cf7575764f6a41d"
+  }
+ },
+ "rehearsal": {
+  "B0": "40/40",
+  "B1a": "40/40",
+  "C4": "40/40",
+  "C5": "40/40",
+  "C7": "40/40"
+ },
+ "versions": {
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "peft": "0.21.2",
+  "accelerate": "1.15.0"
+ },
+ "date": "2026-12-26"
+}
