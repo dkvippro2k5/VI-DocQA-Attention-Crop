@@ -1,0 +1,421 @@
+{
+ "date": "2026-12-25",
+ "n_items": 83,
+ "decisions": [
+  {
+   "item": "ec582a21e4",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "c8a6fd2d9e",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "b3fe369fc9",
+   "verdict": "wrong",
+   "note": "sai BÀC và NGỌ THỊ (tự ý thêm dấu so với đáp án)"
+  },
+  {
+   "item": "1526b3598e",
+   "verdict": "wrong",
+   "note": "có vẻ do liệt kê tất cả giá trị của 1 cột"
+  },
+  {
+   "item": "755918937d",
+   "verdict": "correct",
+   "note": "ý 2 có vẻ vẫn đúng cho câu này"
+  },
+  {
+   "item": "9bea91940e",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "76a234850b",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "bc16347003",
+   "verdict": "wrong",
+   "note": ""
+  },
+  {
+   "item": "a9bede0b8f",
+   "verdict": "wrong",
+   "note": "sai dấu cho khi tương so với đáp án chuẩn (có thể đáp án chuẩn sai)"
+  },
+  {
+   "item": "6286240b89",
+   "verdict": "unsure",
+   "note": "cảm giác đáp án dự đoán đúng hơn so với đáp án chuẩn"
+  },
+  {
+   "item": "568894580b",
+   "verdict": "unsure",
+   "note": "có chứa đáp án chuẩn nhưng hơi mơ hồ gây khó hiểu"
+  },
+  {
+   "item": "ff6aa5bd68",
+   "verdict": "unsure",
+   "note": "Công văn số có khác gì so với Thông tư số không? "
+  },
+  {
+   "item": "e13712d7e1",
+   "verdict": "wrong",
+   "note": "Miayagi khác Miyagi"
+  },
+  {
+   "item": "d0c7dfa96b",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "a9f59f27e7",
+   "verdict": "wrong",
+   "note": "trả lời dài nhưng không đúng ý nào"
+  },
+  {
+   "item": "084b844079",
+   "verdict": "unsure",
+   "note": "một cái trả lời tiếng anh, một cái tiếng việt, có thể đúng về ý nghĩa nhưng đang lệch so với đáp án chuẩn"
+  },
+  {
+   "item": "49ac84a00d",
+   "verdict": "wrong",
+   "note": ""
+  },
+  {
+   "item": "e3d18609b7",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "7de6ad1994",
+   "verdict": "wrong",
+   "note": "có chứa đáp án nhưng chỉ rất ít "
+  },
+  {
+   "item": "867ec3613f",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "0cb023e154",
+   "verdict": "unsure",
+   "note": "có chứa đáp án nhưng chỉ rất ngắn so với câu trả lời dự đoán nên tôi nghĩ là sai"
+  },
+  {
+   "item": "e88a70bed1",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "1da91148cd",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "fbe5407fca",
+   "verdict": "wrong",
+   "note": ""
+  },
+  {
+   "item": "e0e0a31541",
+   "verdict": "unsure",
+   "note": "đúng về ý nghĩa nhưng sai chính tả chi so với đáp án chuẩn"
+  },
+  {
+   "item": "62cb7dcf4f",
+   "verdict": "wrong",
+   "note": ""
+  },
+  {
+   "item": "49dbe1d690",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "4019b5ff74",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "51cdd77ef3",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "fc85f107ae",
+   "verdict": "unsure",
+   "note": "câu này có vẻ đáp án chuẩn không đúng bằng đáp án dự đoán"
+  },
+  {
+   "item": "b236c26add",
+   "verdict": "correct",
+   "note": "thiếu kakari nhưng đúng ý nghĩa"
+  },
+  {
+   "item": "e85147e308",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "7d04b1777b",
+   "verdict": "wrong",
+   "note": ""
+  },
+  {
+   "item": "44ce060299",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "50f0e266a7",
+   "verdict": "unsure",
+   "note": "đoạn đầu có vẻ hơi thừa mặc dù câu này có vẻ đúng về ý nghĩa"
+  },
+  {
+   "item": "547911f6d5",
+   "verdict": "wrong",
+   "note": "giống câu 34 trên nhưng dự đoán ở đây lại sai khác?"
+  },
+  {
+   "item": "d8a1d97b98",
+   "verdict": "unsure",
+   "note": "cảm giác dự đoán đúng hơn đáp án chuẩn"
+  },
+  {
+   "item": "3cb3728bbd",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "736203a82f",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "e62e7c2d75",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "a35c824740",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "21693bfa90",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "140528d81b",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "2b4a2facb4",
+   "verdict": "unsure",
+   "note": "tương tự câu trên, cảm giác câu dự đoán đúng hơn"
+  },
+  {
+   "item": "44c5fffac2",
+   "verdict": "wrong",
+   "note": "sai chính tả mục bay"
+  },
+  {
+   "item": "699d635324",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "b8d2344638",
+   "verdict": "wrong",
+   "note": ""
+  },
+  {
+   "item": "f2f1b30273",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "b306ae4d12",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "ee50c5f643",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "02d30de77d",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "9615c0b44f",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "1458156328",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "f14db6b3c0",
+   "verdict": "wrong",
+   "note": "sai chính tả cho ngọc (ngo), hòa (hoa), bắc(bac)"
+  },
+  {
+   "item": "fd48e3961e",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "a3deef49f8",
+   "verdict": "wrong",
+   "note": "các câu về bảng biểu này tôi không chắc đáp án chuẩn đúng 100%"
+  },
+  {
+   "item": "6528c7ceb6",
+   "verdict": "wrong",
+   "note": "sai chính tả KIQT (KIOT)"
+  },
+  {
+   "item": "04396e5d46",
+   "verdict": "correct",
+   "note": "không chắc ý 2 thừa có làm sai không"
+  },
+  {
+   "item": "7638a9b485",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "b2919b271d",
+   "verdict": "correct",
+   "note": "dài nhưng có vẻ đúng ý nghĩa và đầy đủ ngữ cảnh"
+  },
+  {
+   "item": "b836e8cbd6",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "0363dd44a9",
+   "verdict": "unsure",
+   "note": "không chắc 2 đáp án có giống nhau không vì không có cái gì tham chiếu"
+  },
+  {
+   "item": "059ae5a17f",
+   "verdict": "wrong",
+   "note": ""
+  },
+  {
+   "item": "dcc253715d",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "2920a3d02f",
+   "verdict": "unsure",
+   "note": "thiếu sau 15 ngày nhưng có vẻ đúng ý nghĩa"
+  },
+  {
+   "item": "9573ab14f7",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "d01025acdf",
+   "verdict": "correct",
+   "note": "thiếu được ủy quyền nhưng có vẻ vẫn đúng"
+  },
+  {
+   "item": "0fb37b7354",
+   "verdict": "wrong",
+   "note": ""
+  },
+  {
+   "item": "34ccbfea95",
+   "verdict": "wrong",
+   "note": ""
+  },
+  {
+   "item": "d54c032aec",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "6821b41c75",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "ce473b5e4b",
+   "verdict": "unsure",
+   "note": "có vẻ đáp án dự đoán đúng hơn so với đáp án chuẩn"
+  },
+  {
+   "item": "ce84dec871",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "604cc31c64",
+   "verdict": "unsure",
+   "note": "có vẻ đáp án dự đoán đầy đủ hơn so với đáp án chuẩn"
+  },
+  {
+   "item": "926ec9d699",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "de25666cb0",
+   "verdict": "unsure",
+   "note": "không chắc đáp án chuẩn đúng hay dự đoán đúng, nhưng đáp án dự đoán khác chuẩn vì # khác *"
+  },
+  {
+   "item": "900fd211a1",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "3bc49a117b",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "16831722ee",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "769511f173",
+   "verdict": "unsure",
+   "note": "có vẻ ý nghĩa giống nhau "
+  },
+  {
+   "item": "f4aa3cdb8d",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "item": "8d70cba248",
+   "verdict": "wrong",
+   "note": "sai so với đáp án chuẩn"
+  },
+  {
+   "item": "497e7b361d",
+   "verdict": "correct",
+   "note": "có vẻ đầy đủ hơn nhưng vẫn đúng"
+  }
+ ]
+}

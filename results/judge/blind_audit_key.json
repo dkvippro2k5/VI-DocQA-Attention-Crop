@@ -1,0 +1,825 @@
+{
+ "date": "2026-12-22",
+ "seed": 0,
+ "judge_model": "Qwen3.8-27B-UD-Q4_K_M",
+ "files": {
+  "B0": "results/B0_base/dev_visr_bench_vi.jsonl",
+  "C4": "results/C4_havc_en/dev_sweep_s0.45_visr_bench_vi.jsonl",
+  "C5": "results/C5_havc_vi/dev_sweep_s0.45_visr_bench_vi.jsonl",
+  "C7v2": "results/C7_lora_full/dev_v2_D_step333_visr_bench_vi.jsonl"
+ },
+ "n_flip_C4_C5": 0,
+ "n_items_shown": 83,
+ "entries": [
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p14_v42",
+   "pred": "Theo công văn số 4140/TXNK-CST ngày 05/5/2021 của TCHQ về thuế tự vệ, thuế chống bán phá giá.",
+   "judge": 1,
+   "item": "1da91148cd"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p5_v15",
+   "pred": "Theo Công văn số 16460/CTHN-TTHT ngày 17/5/2021 của Cục thuế Hà Nội, trường hợp Công ty A (sau đây gọi tắt là Công ty) có chuyên gia nước ngoài đang hiện diện tại Việt Nam được xác định là cá nhân không cư trú và có thu nhập tại nước ngoài nhưng không tách riêng được phần thu nhập phát sinh tại Việt Nam thì tổng thu nhập chịu thuế TNCN phát sinh tại Việt Nam của chuyên gia nước ngoài được xác định theo hướng dẫn tại Tiết b Khoản 2 Điều 18 Thông tư số 111/2013/TT-BTC ngày 15/8/2013 của Bộ Tài chính.",
+   "judge": 1,
+   "item": "699d635324"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "0148f888c390bc3f904b558a736105a1_p15_v21",
+   "pred": "Điện thoại: 022-268-6260",
+   "judge": 1,
+   "item": "d54c032aec"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "04520097db669156861e11f50b026e22_p33_v97",
+   "pred": "3 năm",
+   "judge": 1,
+   "item": "b836e8cbd6"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p10_v32",
+   "pred": "13",
+   "judge": 0,
+   "item": "b8d2344638"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "5b4061b063061b24b157354229099206_p1_v3",
+   "pred": "Mục tiêu hàng đầu của chương trình trại hè Anh ngữ Destination Canada là đem lại cho học viên môi trường học tập kết hợp giữa giáo dục, giải trí và du lịch trong cùng một nơi an toàn và thoải mái.",
+   "judge": 1,
+   "item": "3cb3728bbd"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p2_v7",
+   "pred": "Theo Công văn số 15177/CTHN-TTHT ngày 11/5/2021 của Cục thuế HN, trường hợp Liên đoàn A là đơn vị sự nghiệp công lập, nộp thuế GTGT theo phương pháp khấu trừ thuế có thu nhập từ việc thực hiện các đề tài nghiên cứu khoa học phù hợp với hướng dẫn tại Luật Khoa học và công nghệ bằng nguồn kinh phí ngân sách Nhà nước theo quy định của Luật Ngân sách Nhà nước thì việc thực hiện đề tài nghiên cứu khoa học không thuộc đối tượng điều chỉnh của Luật thuế GTGT. Liên đoàn phải lập hóa đơn GTGT khi thực hiện đề tài nghiên cứu khoa học, trên hóa đơn GTGT chỉ ghi dòng giá bán là giá thanh toán, dòng thuế suất, số thuế GTGT không ghi và gạch bỏ.",
+   "judge": 1,
+   "item": "b2919b271d"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "04520097db669156861e11f50b026e22_p5_v16",
+   "pred": "24. Mục bay đường dài (Cruising level): Mục bay được duy trì trong suốt hành trình chuyến bay.",
+   "judge": 0,
+   "item": "44c5fffac2"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "5b4061b063061b24b157354229099206_p0_v1",
+   "pred": "Trường Đại Học Carleton",
+   "judge": 1,
+   "item": "e3d18609b7"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "1225fe01034696face7a22142703a29c_p2_v8",
+   "pred": "Bên ngoài chỉ mở được bằng chìa cơ, không mở được bằng thẻ từ hoặc mã số. Kéo cần gạt bên trong sang màu đỏ.",
+   "judge": 1,
+   "item": "04396e5d46"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p1_v4",
+   "pred": "Công ty TNHH Vita Signature cam kết hoàn toàn chịu trách nhiệm về tính chính xác của những thông tin nêu trên.",
+   "judge": 1,
+   "item": "900fd211a1"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "04520097db669156861e11f50b026e22_p29_v83",
+   "pred": "Thời gian thiết lập liên lạc không chậm quá 05 phút.",
+   "judge": 1,
+   "item": "e85147e308"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p10_v30",
+   "pred": "5 chi vàng 9999",
+   "judge": 1,
+   "item": "140528d81b"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "04520097db669156861e11f50b026e22_p16_v48",
+   "pred": "Điều 20. Thống kê số liệu khí hậu hàng không\n\n1. Số liệu khí hậu hàng không gồm bảng số liệu và bảng tổng kết khí hậu của cảng hàng không, sân bay Việt Nam, đường bay, trong vùng trời Việt Nam và phần vùng thông báo bay trên biển quốc tế do Việt Nam quản lý; các số liệu này được thống kê dựa trên chuỗi số liệu quan trắc liên tục tại một vị trí tối thiểu từ 05 năm trở lên.\n\n2. Bảng số liệu khí hậu hàng không gồm:\n\n   a) Giá trị trung bình, cực đại, cực tiểu của các yếu tố khí tượng;\n   \n   b) Tần suất xuất hiện các hiện tượng thời tiết nguy hiểm đến hoạt động bay tại cảng hàng không, sân bay;\n   \n   c) Tần suất xuất hiện các giá trị xác định của một hay kết hợp hai hay nhiều yếu tố khí tượng; bảng khí hậu hàng không cảng hàng không, sân bay bao gồm các tin tức về gió mặt đất, mặt biển, tầm nhìn ngang, tầm nhìn đường cắt hạ cánh, lượng, loại, độ cao chân mây, nhiệt độ không khí, nhiệt độ điểm sương, khí áp, các hiện tượng thời tiết, vị trí và thời gian xuất hiện của từng hiện tượng; bảng số liệu khí hậu hàng không bao gồm những thông tin cần thiết để thuận tiện cho việc tổng kết khí hậu.",
+   "judge": 1,
+   "item": "0cb023e154"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "04520097db669156861e11f50b026e22_p3_v11",
+   "pred": "World Meteorological Organisation",
+   "judge": 1,
+   "item": "926ec9d699"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p4_v12",
+   "pred": "DUONG DH 64, AP BINH HIEP A DongThap",
+   "judge": 1,
+   "item": "51cdd77ef3"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "0148f888c390bc3f904b558a736105a1_p9_v13",
+   "pred": "- Học sinh không được đi xe đạp tới trường, phải đi bộ tới trường.\n- Ngoài mục đích học tập, dọn dẹp - vệ sinh thì không được ra ban công, không được vào nhà thể dục, phòng học đặc biệt.\n- Từ nhà đến trường, từ trường về nhà phải đi theo tuyến đường quy định.\n- Trong các tòa nhà trong trường học phải đi giày chuyên đi trong nhà.\n- Học sinh phải đeo bảng tên. Tùy từng trường, cũng có trường hợp khi từ nhà đến trường, từ trường về nhà không cần phải đeo bảng tên.\n- Không được mang những đồ như sau đến trường: Số tiền không cần thiết, đồ ăn không cần thiết, đồ chơi, đồ trang sức...",
+   "judge": 0,
+   "item": "6286240b89"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "04520097db669156861e11f50b026e22_p32_v92",
+   "pred": "Trong quá trình thẩm định, kiểm tra, Cục Hàng không Việt Nam có quyền yêu cầu người nộp hồ sơ bổ sung những tài liệu liên quan hoặc giải trình trực tiếp.",
+   "judge": 1,
+   "item": "e88a70bed1"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p13_v41",
+   "pred": "500: 0; 501: 0; 502: 0; 503: 0; 504: 0; 505: 0; 506: 0; 507: 0; 508: 0; 509: 0; 510: 0; 511: 0; 512: 0; 513: 0; 514: 0",
+   "judge": 0,
+   "item": "1526b3598e"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "04520097db669156861e11f50b026e22_p17_v52",
+   "pred": "Các bản sao tài liệu, tin tức khí tượng đã cung cấp được lưu trữ tại CSCCDV khí tượng hàng không, sân bay ít nhất 30 ngày kể từ ngày phát hành.",
+   "judge": 1,
+   "item": "867ec3613f"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "04520097db669156861e11f50b026e22_p6_v18",
+   "pred": "33. Tầm nhìn thịnh hành (Prevailing visibility): Là trị số tầm nhìn chiếm bằng hoặc hơn nửa vòng tròn nằm ngang hoặc một nửa bề mặt cảng hàng không, sân bay. Vùng này có thể là những phân khu liên tục hoặc không liên tục.",
+   "judge": 1,
+   "item": "755918937d"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "04520097db669156861e11f50b026e22_p0_v0",
+   "pred": "Quyết định này có hiệu lực kể từ ngày đăng Công báo.",
+   "judge": 0,
+   "item": "2920a3d02f"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "0148f888c390bc3f904b558a736105a1_p5_v7",
+   "pred": "Cá nhân phụ trách",
+   "judge": 1,
+   "item": "b236c26add"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "04520097db669156861e11f50b026e22_p8_v26",
+   "pred": "Giá trị RVR được sử dụng cho tiêu chuẩn CAT II là ở sân bay.",
+   "judge": 0,
+   "item": "d8a1d97b98"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p3_v10",
+   "pred": "Nếu khung không đủ độ bền thì cần phải điều chỉnh chiều cao khuôn thường xuyên.",
+   "judge": 0,
+   "item": "ce473b5e4b"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p19_v58",
+   "pred": "CÔNG TY TNHH VITA SIGNATURE",
+   "judge": 1,
+   "item": "736203a82f"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "1225fe01034696face7a22142703a29c_p2_v6",
+   "pred": "Bằng mã số: nhập mã số rồi nhấn phím *",
+   "judge": 1,
+   "item": "76a234850b"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C4",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p7_v22",
+   "pred": "Theo Điều 8 Mục 2 Chương II Thông tư số 103/2014/TT-BTC, trường hợp nhà thầu nước ngoài không đáp ứng được một trong các điều kiện nêu tại Điều 8 Mục 2 Chương II Thông tư số 103/2014/TT-BTC thì bên Việt Nam nộp thay thuế cho Nhà thầu nước ngoài theo phương pháp tỷ lệ trên doanh thu.",
+   "judge": 0,
+   "item": "059ae5a17f"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "04520097db669156861e11f50b026e22_p6_v19",
+   "pred": "Cơ quan quản lý nhà nước về hàng không dân dụng hoặc CSCCDV",
+   "judge": 1,
+   "item": "d01025acdf"
+  },
+  {
+   "group": "b",
+   "pair": null,
+   "branch": "C5",
+   "qid": "04520097db669156861e11f50b026e22_p26_v78",
+   "pred": "1. Hệ thống kỹ thuật, trang bị, thiết bị khí tượng, phương tiện thông tin liên lạc để dự báo, cảnh báo thời tiết.\n2. CSCCDV khí tượng tại cảng hàng không quốc tế phải được trang bị hệ thống đo đạc, cảnh báo hiện tượng gió đứt tầng thấp, hệ thống này đo đạc hướng và tốc độ gió theo phương thẳng đứng tại khu vực cảng hàng không, sân bay; số liệu đo đạc hướng và tốc độ gió được phân tích để cảnh báo hiện tượng gió đứt theo phương thẳng đứng trong khu vực sân bay.\n3. CSCCDV khí tượng tại cảng hàng không quốc tế phải được trang bị hệ thống rada thời tiết giám sát và phát hiện các điều kiện thời tiết nguy hiểm xảy ra trong khu vực trách nhiệm; số liệu rada thời tiết là cơ sở số liệu để quan trắc mây, vùng mưa và đề lập bản tin dự báo, cảnh báo hiện tượng thời tiết nguy hiểm thay vì những nơi có trạm quan trắc thưa.\n4. CSCCDV khí tượng tại cảng hàng không quốc tế, CSCCDV cảnh báo thời tiết trong vùng trời Việt Nam và phần vùng thông báo bay trên biển quốc tế do Việt Nam quản lý phải được trang bị hệ thống thu hoặc hệ thống thông tin mạng để tiếp nhận và xử lý số liệu GTS; số liệu GTS là cơ sở để lập bản đồ, giảm đồ dự báo thời tiết.\n5. CSCCDV khí tượng tại cảng hàng không quốc tế, CSCCDV cảnh báo thời tiết trong vùng trời Việt Nam và phần vùng thông báo bay trên biển quốc tế do Việt Nam quản lý phải được trang bị hệ thống thiết bị để thu nhận các sản phẩm dự báo thời tiết toàn cầu từ WAFC làm cơ sở để",
+   "judge": 1,
+   "item": "7de6ad1994"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_0",
+   "branch": "B0",
+   "qid": "04520097db669156861e11f50b026e22_p21_v63",
+   "pred": "CSCCDV khi tương có trách nhiệm cung cấp dịch vụ khí tượng cho CSCCDV không lưu theo \"Hợp đồng cung cấp dịch vụ khí tượng\" được ký kết giữa hai bên.",
+   "judge": 0,
+   "item": "a9bede0b8f"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_0",
+   "branch": "C5",
+   "qid": "04520097db669156861e11f50b026e22_p21_v63",
+   "pred": "CSCCDV khí tượng có trách nhiệm cung cấp dịch vụ khí tượng cho CSCCDV không lưu theo \"Hợp đồng cung cấp dịch vụ khí tượng\" được ký kết giữa hai bên.",
+   "judge": 1,
+   "item": "6821b41c75"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_1",
+   "branch": "B0",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p8_v24",
+   "pred": "05 chỉ vàng 9999 trúng",
+   "judge": 1,
+   "item": "9bea91940e"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_1",
+   "branch": "C5",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p8_v24",
+   "pred": "5 chi vàng",
+   "judge": 0,
+   "item": "e0e0a31541"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_2",
+   "branch": "B0",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p12_v36",
+   "pred": "1",
+   "judge": 0,
+   "item": "34ccbfea95"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_2",
+   "branch": "C5",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p12_v36",
+   "pred": "3",
+   "judge": 1,
+   "item": "f4aa3cdb8d"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_3",
+   "branch": "B0",
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p3_v10",
+   "pred": "Nếu khung không đủ độ bền thì cần phải điều chỉnh chiều cao cho phù hợp với phạm vi trọng lượng của sản phẩm.",
+   "judge": 1,
+   "item": "9615c0b44f"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_3",
+   "branch": "C5",
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p3_v10",
+   "pred": "Nếu khung không đủ độ bền thì cần phải điều chỉnh chiều cao khuôn thường xuyên.",
+   "judge": 0,
+   "item": "ce473b5e4b"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_4",
+   "branch": "B0",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p5_v16",
+   "pred": "Theo Công văn số 92/2015/TT-BTC ngày 15/6/2015 của Bộ Tài chính.",
+   "judge": 0,
+   "item": "ff6aa5bd68"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_4",
+   "branch": "C5",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p5_v16",
+   "pred": "Theo hướng dẫn tại Thông tư số 92/2015/TT-BTC ngày 15/6/2015 của Bộ Tài chính.",
+   "judge": 1,
+   "item": "b306ae4d12"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_5",
+   "branch": "B0",
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p0_v1",
+   "pred": "2800 TON",
+   "judge": 0,
+   "item": "547911f6d5"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_5",
+   "branch": "C5",
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p0_v1",
+   "pred": "2000 TON",
+   "judge": 1,
+   "item": "02d30de77d"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_6",
+   "branch": "B0",
+   "qid": "1225fe01034696face7a22142703a29c_p2_v6",
+   "pred": "Bằng thẻ từ: quét thẻ từ.\nBằng mã số: nhập mã số rồi nhấn phím #.",
+   "judge": 0,
+   "item": "de25666cb0"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_6",
+   "branch": "C5",
+   "qid": "1225fe01034696face7a22142703a29c_p2_v6",
+   "pred": "Bằng mã số: nhập mã số rồi nhấn phím *",
+   "judge": 1,
+   "item": "76a234850b"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_7",
+   "branch": "B0",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p0_v2",
+   "pred": "ĐT: 024 3556836",
+   "judge": 0,
+   "item": "ce84dec871"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_7",
+   "branch": "C5",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p0_v2",
+   "pred": "ĐT: 024 35568636 * Website : acacvn.com",
+   "judge": 1,
+   "item": "f2f1b30273"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_8",
+   "branch": "B0",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p4_v13",
+   "pred": "2",
+   "judge": 0,
+   "item": "a3deef49f8"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_8",
+   "branch": "C5",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p4_v13",
+   "pred": "4",
+   "judge": 1,
+   "item": "3bc49a117b"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_9",
+   "branch": "B0",
+   "qid": "0148f888c390bc3f904b558a736105a1_p15_v23",
+   "pred": "Miayagi-ken, Sendai-shi, Aoba-ku, Ichiban-cho 3-3-20, 6F",
+   "judge": 0,
+   "item": "e13712d7e1"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_9",
+   "branch": "C5",
+   "qid": "0148f888c390bc3f904b558a736105a1_p15_v23",
+   "pred": "Miyagi-ken, Sendai-shi, Aoba-ku, Ichiban-cho 3-3-20, 6F",
+   "judge": 1,
+   "item": "9573ab14f7"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_10",
+   "branch": "B0",
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p0_v2",
+   "pred": "Máy ép dập NSC có thể vận hành với lượng khí tiêu thụ ít hơn 30% so với máy ép dập 2000 tấn của công ty khác.",
+   "judge": 1,
+   "item": "21693bfa90"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_10",
+   "branch": "C5",
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p0_v2",
+   "pred": "2800TON - 1600TON = 1200TON",
+   "judge": 0,
+   "item": "49ac84a00d"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_11",
+   "branch": "B0",
+   "qid": "5b4061b063061b24b157354229099206_p1_v5",
+   "pred": "Học viên và giảng viên người Canada có bảng chuyên môn, được đào tạo chuyên sâu và có nhiều kinh nghiệm thực tiễn trong lĩnh vực giảng dạy tiếng Anh.",
+   "judge": 0,
+   "item": "7638a9b485"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_11",
+   "branch": "C5",
+   "qid": "5b4061b063061b24b157354229099206_p1_v5",
+   "pred": "Các buổi học và hoạt động đều do giảng viên người Canada tổ chức.",
+   "judge": 1,
+   "item": "a35c824740"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_12",
+   "branch": "B0",
+   "qid": "04520097db669156861e11f50b026e22_p29_v84",
+   "pred": "Có tài liệu khai thác, bảo dưỡng, sửa chữa phù hợp; có biên bản bàn giao, nghiệm thu kỹ thuật; có thiết bị dự phòng.",
+   "judge": 0,
+   "item": "0363dd44a9"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_12",
+   "branch": "C5",
+   "qid": "04520097db669156861e11f50b026e22_p29_v84",
+   "pred": "1. Hệ thống kỹ thuật, thiết bị khí tượng hàng không sau đây chỉ được đưa vào khai thác chính thức khi có Giấy phép khai thác do Cục Hàng không Việt Nam cấp:\n   - Hệ thống quan trắc khí tượng;\n   - Hệ thống đo đạc, cảnh báo hiện tượng gió đứt;\n   - Hệ thống radar thời tiết;\n   - Hệ thống thu ảnh mây vệ tinh khí tượng;\n   - Hệ thống thu thập, xử lý số liệu khí tượng cơ bản GTS;\n   - Hệ thống thu sản phẩm dự báo thời tiết toàn cầu WAFS;\n   - Hệ thống cơ sở dữ liệu khí tượng hàng không (CSDL);\n   - Các thiết bị thông dụng tại vườn quan trắc khí tượng.",
+   "judge": 1,
+   "item": "497e7b361d"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_13",
+   "branch": "B0",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p5_v16",
+   "pred": "KIQT 23, CHO HOA XUAN Danang-CamLe",
+   "judge": 0,
+   "item": "6528c7ceb6"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_13",
+   "branch": "C5",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p5_v16",
+   "pred": "KIOT 23, CHO HOA XUAN DaNang-CamLe",
+   "judge": 1,
+   "item": "e62e7c2d75"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_14",
+   "branch": "B0",
+   "qid": "0148f888c390bc3f904b558a736105a1_p7_v10",
+   "pred": "Học sinh lớp 4 trở lên có cùng sở thích sẽ tập trung sinh hoạt với nhau không phân biệt khối, lớp.",
+   "judge": 1,
+   "item": "c8a6fd2d9e"
+  },
+  {
+   "group": "c",
+   "pair": "c_C5_14",
+   "branch": "C5",
+   "qid": "0148f888c390bc3f904b558a736105a1_p7_v10",
+   "pred": "Học sinh lớp 5, lớp 6 sẽ tham gia hoạt động câu lạc bộ.",
+   "judge": 0,
+   "item": "769511f173"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_0",
+   "branch": "B0",
+   "qid": "0148f888c390bc3f904b558a736105a1_p9_v13",
+   "pred": "- Khi vắng mặt, đi muộn, về sớm hoặc nghỉ học môn thể dục, học sinh phải làm theo các quy định sau:\n1. Học sinh không được đi xe đạp tới trường, phải đi bộ tới trường.\n2. Ngoài mục đích học tập, dọn dẹp - vệ sinh thì không được ra ban công, không được vào nhà thể dục, phòng học đặc biệt.\n3. Từ nhà đến trường, từ trường về nhà phải đi theo tuyến đường quy định.\n4. Trong các tòa nhà trong trường học phải đi giày chuyên đi trong nhà.\n5. Học sinh phải đeo băng tần. Tùy từng trường, cũng có trường hợp khi từ nhà đến trường, từ trường về nhà không cần phải đeo băng tần.\n6. Không được mang những đồ như sau đến trường: Số tiền không cần thiết, đồ ăn không cần thiết, đồ chơi, đồ trang sức...",
+   "judge": 0,
+   "item": "2b4a2facb4"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_0",
+   "branch": "C7v2",
+   "qid": "0148f888c390bc3f904b558a736105a1_p9_v13",
+   "pred": "hãy liên lạc với nhà trường trong buổi sáng",
+   "judge": 1,
+   "item": "4019b5ff74"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_1",
+   "branch": "B0",
+   "qid": "04520097db669156861e11f50b026e22_p14_v44",
+   "pred": "1. Dựa trên Điều 17 của Công bố số 272 + 273/17-4-2007/VBQPPL/QD-BGTVT/420, điều kiện cần có tại trạm quan trắc khí tượng cảng hàng không nội địa là:\n\n- Có đủ hệ thống kỹ thuật, trang bị, thiết bị khí tượng, phương tiện thông tin liên lạc để khai thác, trao đổi số liệu khí tượng hàng không.\n\n- Trạm quan trắc khí tượng cảng hàng không, sân bay nội địa phải có đủ phương tiện thông tin liên lạc, thiết bị đầu cuối hệ thống thông tin nối mạng cơ sở dữ liệu (CSDL) khi tương để khai thác, trao đổi số liệu khí tượng quy định tại các điểm b, c và d khoản 2 Điều này.",
+   "judge": 1,
+   "item": "fc85f107ae"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_1",
+   "branch": "C7v2",
+   "qid": "04520097db669156861e11f50b026e22_p14_v44",
+   "pred": "đủ phương tiện thông tin liên lạc, thiết bị đầu cuối hệ thống thông tin nối mạng cơ sở dữ liệu (CSDL) khi tương để khai thác, trao đổi số liệu khí tượng quy định tại các điểm b, c và d khoản 2 Điều này",
+   "judge": 0,
+   "item": "1458156328"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_2",
+   "branch": "B0",
+   "qid": "04520097db669156861e11f50b026e22_p17_v51",
+   "pred": "1. Doanh nghiệp sử dụng dịch vụ khí tượng hàng không phải ký kết văn bản \"Hợp đồng cung cấp dịch vụ khí tượng\" với doanh nghiệp tham gia cung cấp dịch vụ.\n2. Phải lập kế hoạch bay và thông tin cần thiết trước khi lập kế hoạch bay.",
+   "judge": 0,
+   "item": "604cc31c64"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_2",
+   "branch": "C7v2",
+   "qid": "04520097db669156861e11f50b026e22_p17_v51",
+   "pred": "ký kết văn bản \"Hợp đồng cung cấp dịch vụ khí tượng\" với doanh nghiệp tham gia cung cấp dịch vụ khí tượng hàng không",
+   "judge": 1,
+   "item": "16831722ee"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_3",
+   "branch": "B0",
+   "qid": "0148f888c390bc3f904b558a736105a1_p15_v23",
+   "pred": "Miayagi-ken, Sendai-shi, Aoba-ku, Ichiban-cho 3-3-20, 6F",
+   "judge": 0,
+   "item": "e13712d7e1"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_3",
+   "branch": "C7v2",
+   "qid": "0148f888c390bc3f904b558a736105a1_p15_v23",
+   "pred": "Miyagi-ken, Sendai-shi, Aoba-ku, Ichiban-cho 3-3-20, 6F",
+   "judge": 1,
+   "item": "9573ab14f7"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_4",
+   "branch": "B0",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p8_v25",
+   "pred": "0",
+   "judge": 0,
+   "item": "fbe5407fca"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_4",
+   "branch": "C7v2",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p8_v25",
+   "pred": "02 chỉ vàng",
+   "judge": 1,
+   "item": "49dbe1d690"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_5",
+   "branch": "B0",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p16_v48",
+   "pred": "13",
+   "judge": 0,
+   "item": "bc16347003"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_5",
+   "branch": "C7v2",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p16_v48",
+   "pred": "90",
+   "judge": 1,
+   "item": "fd48e3961e"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_6",
+   "branch": "B0",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p5_v16",
+   "pred": "Theo Công văn số 92/2015/TT-BTC ngày 15/6/2015 của Bộ Tài chính.",
+   "judge": 0,
+   "item": "ff6aa5bd68"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_6",
+   "branch": "C7v2",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p5_v16",
+   "pred": "Thông tư số 92/2015/TT-BTC ngày 15/6/2015 của Bộ Tài chính",
+   "judge": 1,
+   "item": "ee50c5f643"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_7",
+   "branch": "B0",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p12_v37",
+   "pred": "20 NGỌC THI NHAM, P. HÒA KHANH BẮC ĐÀ NẴNG",
+   "judge": 0,
+   "item": "f14db6b3c0"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_7",
+   "branch": "C7v2",
+   "qid": "939060208f76fb5bda354d5a46b7980e_p12_v37",
+   "pred": "20 NGỌ THỊ NHAM, P. HÒA KHANH BÀC ĐÀ NẴNG",
+   "judge": 1,
+   "item": "b3fe369fc9"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_8",
+   "branch": "B0",
+   "qid": "04520097db669156861e11f50b026e22_p37_v107",
+   "pred": "1. Ký, tiếp nhận đầy đủ và kịp thời hồ sơ khí tượng trước khi khởi hành tại một cảng hàng không, sân bay Việt Nam;\n2. Thực hiện quan trắc và báo cáo khí tượng từ tàu bay AIREP trong khi bay;\n3. Cung cấp các tin tức khí tượng sau khi bay theo quy định.",
+   "judge": 0,
+   "item": "a9f59f27e7"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_8",
+   "branch": "C7v2",
+   "qid": "04520097db669156861e11f50b026e22_p37_v107",
+   "pred": "tình trạng hệ thống kỹ thuật, trang bị, thiết bị khí tượng và công tác quan trắc, đảm bảo bay",
+   "judge": 1,
+   "item": "dcc253715d"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_9",
+   "branch": "B0",
+   "qid": "04520097db669156861e11f50b026e22_p28_v81",
+   "pred": "1. Trong vùng trời Việt Nam và phần vùng thông báo bay trên biển quốc tế do Việt Nam quản lý;",
+   "judge": 1,
+   "item": "568894580b"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_9",
+   "branch": "C7v2",
+   "qid": "04520097db669156861e11f50b026e22_p28_v81",
+   "pred": "Phương tiện liên lạc bằng điện thoại, ACC, CSCCDV khí tượng cảng hàng không quốc tế",
+   "judge": 0,
+   "item": "8d70cba248"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_10",
+   "branch": "B0",
+   "qid": "04520097db669156861e11f50b026e22_p20_v61",
+   "pred": "Trong trường hợp tổ lái đã làm xong thủ tục tiếp nhận dịch vụ khí tượng nhưng tàu bay còn chưa khởi hành, nếu nhận được tin tức mới có khác biệt so với các tin tức đã được cung cấp trước đó, thì nhân viên khí tượng trực sẽ thông báo bổ sung.",
+   "judge": 0,
+   "item": "62cb7dcf4f"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_10",
+   "branch": "C7v2",
+   "qid": "04520097db669156861e11f50b026e22_p20_v61",
+   "pred": "trong trường hợp tổ lái đã nhận hồ sơ khí tượng nhưng chuyến bay bị hoãn khởi hành quá 03 giờ so với kế hoạch ban đầu",
+   "judge": 1,
+   "item": "d0c7dfa96b"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_11",
+   "branch": "B0",
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p0_v1",
+   "pred": "2800 TON",
+   "judge": 0,
+   "item": "547911f6d5"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_11",
+   "branch": "C7v2",
+   "qid": "4d7e1420bcc5167e36ef372aa8f2c813_p0_v1",
+   "pred": "2000 tấn",
+   "judge": 1,
+   "item": "44ce060299"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_12",
+   "branch": "B0",
+   "qid": "04520097db669156861e11f50b026e22_p9_v27",
+   "pred": "5. Quan trắc nhiệt độ không khí, nhiệt độ điểm sương đặc trưng cho đường cất hạ cánh và được làm tròn thành số nguyên °C.",
+   "judge": 0,
+   "item": "7d04b1777b"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_12",
+   "branch": "C7v2",
+   "qid": "04520097db669156861e11f50b026e22_p9_v27",
+   "pred": "nhân viên quan trắc thực hiện bằng mắt",
+   "judge": 1,
+   "item": "ec582a21e4"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_13",
+   "branch": "B0",
+   "qid": "04520097db669156861e11f50b026e22_p3_v11",
+   "pred": "WMO viết tắt cho Tổ chức Khi thay thế Thế giới.",
+   "judge": 0,
+   "item": "084b844079"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_13",
+   "branch": "C7v2",
+   "qid": "04520097db669156861e11f50b026e22_p3_v11",
+   "pred": "World Meteorological Organisation",
+   "judge": 1,
+   "item": "926ec9d699"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_14",
+   "branch": "B0",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p7_v22",
+   "pred": "Theo Điều 8 Mục 2 Chương II Thông tư số 103/2014/TT-BTC thì bên Việt Nam nộp thay thuế cho Nhà thầu nước ngoài theo phương pháp tỷ lệ trên doanh thu.",
+   "judge": 0,
+   "item": "0fb37b7354"
+  },
+  {
+   "group": "c",
+   "pair": "c_C7v2_14",
+   "branch": "C7v2",
+   "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p7_v22",
+   "pred": "Incoterm là người bán chịu nài ro liên quan đến hàng hóa vào đến lãnh thổ Việt Nam thì thu được đối tượng chịu thuế nhà thầu theo quy định tại Điều 1 Thông tư số 103/2014/TT-BTC",
+   "judge": 1,
+   "item": "50f0e266a7"
+  }
+ ]
+}

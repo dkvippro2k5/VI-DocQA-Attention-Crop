@@ -101,7 +101,7 @@ def main():
         return re.sub(r"[\s;,.:]+", " ", t).strip()
     g = defaultdict(dict)
     for f in Path("results").glob("*/dev*.jsonl"):
-        if f.name.endswith("_judge.jsonl"):
+        if f.name.endswith("_judge.jsonl") or f.parent.name == "REF_models":  # báo cáo tuần 7 chưa có mốc tham chiếu
             continue
         for r in read_jsonl(f):
             if "pred" in r and "question" in r:

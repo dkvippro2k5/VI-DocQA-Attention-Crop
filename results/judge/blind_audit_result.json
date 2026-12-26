@@ -1,0 +1,82 @@
+{
+ "date": "2026-12-26",
+ "judge_model": "Qwen3.8-27B-UD-Q4_K_M",
+ "n_flip_C4_C5": 0,
+ "groups": {
+  "a": {
+   "n": 0,
+   "unsure": 0
+  },
+  "b": {
+   "n": 30,
+   "unsure": 5,
+   "agreement": 0.96,
+   "kappa": 0.8649,
+   "disagreements": [
+    {
+     "qid": "04520097db669156861e11f50b026e22_p26_v78",
+     "branch": "C5",
+     "pred": "1. Hệ thống kỹ thuật, trang bị, thiết bị khí tượng, phương tiện thông tin liên lạc để dự báo, cảnh báo thời tiết.\n2. CSCCDV khí tượng tại cảng hàng không quốc tế phải được trang bị hệ thống đo đạc, cảnh báo hiện tượng gió đứt tầng thấp, hệ thống này đo đạc hướng và tốc độ gió theo phương thẳng đứng tại khu vực cảng hàng không, sân bay; số liệu đo đạc hướng và tốc độ gió được phân tích để cảnh báo hiện tượng gió đứt theo phương thẳng đứng trong khu vực sân bay.\n3. CSCCDV khí tượng tại cảng hàng không quốc tế phải được trang bị hệ thống rada thời tiết giám sát và phát hiện các điều kiện thời tiết nguy hiểm xảy ra trong khu vực trách nhiệm; số liệu rada thời tiết là cơ sở số liệu để quan trắc mây, vùng mưa và đề lập bản tin dự báo, cảnh báo hiện tượng thời tiết nguy hiểm thay vì những nơi có trạm quan trắc thưa.\n4. CSCCDV khí tượng tại cảng hàng không quốc tế, CSCCDV cảnh báo thời tiết trong vùng trời Việt Nam và phần vùng thông báo bay trên biển quốc tế do Việt Nam quản lý phải được trang bị hệ thống thu hoặc hệ thống thông tin mạng để tiếp nhận và xử lý số liệu GTS; số liệu GTS là cơ sở để lập bản đồ, giảm đồ dự báo thời tiết.\n5. CSCCDV khí tượng tại cảng hàng không quốc tế, CSCCDV cảnh báo thời tiết trong vùng trời Việt Nam và phần vùng thông báo bay trên biển quốc tế do Việt Nam quản lý phải được trang bị hệ thống thiết bị để thu nhận các sản phẩm dự báo thời tiết toàn cầu từ WAFC làm cơ sở để",
+     "judge": 1,
+     "human": 0,
+     "note": "có chứa đáp án nhưng chỉ rất ít "
+    }
+   ]
+  },
+  "c": {
+   "n": 60,
+   "unsure": 13,
+   "agreement": 0.9149,
+   "kappa": 0.8236,
+   "disagreements": [
+    {
+     "qid": "45ce2a7723986470bb8bebf85fe4e7cb_p0_v2",
+     "branch": "B0",
+     "pred": "ĐT: 024 3556836",
+     "judge": 0,
+     "human": 1,
+     "note": ""
+    },
+    {
+     "qid": "5b4061b063061b24b157354229099206_p1_v5",
+     "branch": "B0",
+     "pred": "Học viên và giảng viên người Canada có bảng chuyên môn, được đào tạo chuyên sâu và có nhiều kinh nghiệm thực tiễn trong lĩnh vực giảng dạy tiếng Anh.",
+     "judge": 0,
+     "human": 1,
+     "note": ""
+    },
+    {
+     "qid": "04520097db669156861e11f50b026e22_p14_v44",
+     "branch": "C7v2",
+     "pred": "đủ phương tiện thông tin liên lạc, thiết bị đầu cuối hệ thống thông tin nối mạng cơ sở dữ liệu (CSDL) khi tương để khai thác, trao đổi số liệu khí tượng quy định tại các điểm b, c và d khoản 2 Điều này",
+     "judge": 0,
+     "human": 1,
+     "note": ""
+    },
+    {
+     "qid": "939060208f76fb5bda354d5a46b7980e_p12_v37",
+     "branch": "C7v2",
+     "pred": "20 NGỌ THỊ NHAM, P. HÒA KHANH BÀC ĐÀ NẴNG",
+     "judge": 1,
+     "human": 0,
+     "note": "sai BÀC và NGỌ THỊ (tự ý thêm dấu so với đáp án)"
+    }
+   ],
+   "pairs": 30,
+   "pair_direction_same": 14,
+   "pair_direction_n": 17,
+   "net_by_branch": {
+    "C5": {
+     "judge_net": 7,
+     "human_net": 5,
+     "n": 9
+    },
+    "C7v2": {
+     "judge_net": 8,
+     "human_net": 7,
+     "n": 8
+    }
+   }
+  }
+ }
+}

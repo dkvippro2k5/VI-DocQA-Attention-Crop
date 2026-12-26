@@ -10,6 +10,26 @@
    "new": "phần vùng",
    "evidence": "ảnh trang 23, vùng evidence_bbox: '...trong vùng trời Việt Nam và phần vùng thông báo bay trên biển quốc tế...'",
    "found_by": "người dùng (case atlas), đối chiếu ảnh"
+  },
+  {
+   "qid": "40ecb63b58aeae84ea801536d4583c6b_p39_v112",
+   "split": "test",
+   "date": "2026-12-26",
+   "field": "answer",
+   "old": "vốn huy động; từ các tổ chức, cá nhân",
+   "new": "vốn huy động từ các tổ chức, cá nhân",
+   "evidence": "ảnh trang 39, mục 9a: 'vốn huy động.....từ các tổ chức, cá nhân............' là một ý, nhãn tách thành hai",
+   "found_by": "Claude soát 100 câu test (chưa chạy model nào trên test), người dùng quyết định"
+  },
+  {
+   "qid": "40ecb63b58aeae84ea801536d4583c6b_p24_v68",
+   "split": "test",
+   "date": "2026-12-26",
+   "field": "answer",
+   "old": "công trình xây dựng; cung cấp hồ sơ cho bên mua",
+   "new": "công trình xây dựng hoặc cung cấp hồ sơ cho bên mua",
+   "evidence": "ảnh trang 24, khoản 3: '...mua nhà ở, công trình xây dựng hoặc cung cấp hồ sơ cho bên mua để tự đi đăng ký'",
+   "found_by": "Claude soát 100 câu test (chưa chạy model nào trên test), người dùng quyết định"
   }
  ]
 }

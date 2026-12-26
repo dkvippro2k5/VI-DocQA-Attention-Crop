@@ -23,7 +23,7 @@ from datetime import date
 from pathlib import Path
 
 from src.crop.run_dev import read_jsonl
-from src.eval.judge import item_key
+from src.eval.judge import GUIDE_VI, item_key
 from src.eval.stats import JUDGE_SELECTION, load_judge_labels
 
 SEED = 0
@@ -118,10 +118,10 @@ input.note{flex:1;min-width:200px;font:inherit;padding:4px 8px;border:1px solid 
 <label class="n"><input type="checkbox" id="todo"> chỉ hiện câu chưa chấm</label>
 <button id="exp">Tải file quyết định (.json)</button></header>
 <main>
-<div class="card n">Chấm theo cùng tiêu chí với judge: dự đoán <b>đúng</b> nếu nêu đúng nội dung đáp án chuẩn (chấp nhận khác
-cách viết, thừa chữ không làm sai nghĩa; câu nhiều ý phải đủ ý). Không biết dự đoán thuộc nhánh nào, không thấy nhãn judge.
+<div class="card n">""" + GUIDE_VI + """
+<p>Không biết dự đoán thuộc nhánh nào, không thấy nhãn judge.
 Phím tắt cho câu đang trỏ chuột: <b>1</b> đúng, <b>2</b> sai, <b>3</b> không chắc. Quyết định lưu trong trình duyệt; chấm xong bấm
-"Tải file quyết định".</div>
+"Tải file quyết định".</p></div>
 <div id="list"></div></main>
 <script>
 const ITEMS=""" + data + """;
