@@ -1,0 +1,28 @@
+{
+ "model": "erax-7b",
+ "repo": "erax-ai/EraX-VL-7B-V1.5",
+ "revision": "665b1fd8f8f87b293599d867d9ad60aa3e40efe3",
+ "role": "tinh chỉnh tiếng Việt, lớn hơn model của đồ án",
+ "base": "qwen2vl-7b",
+ "mode": "same",
+ "dtype": "fp16",
+ "vision_dtype": "fp32",
+ "split": "dev",
+ "prompt": "p2",
+ "max_new_tokens": 384,
+ "generation": {
+  "do_sample": false,
+  "pad_token_id": 151643,
+  "bos_token_id": 151643,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "transformers_version": "5.20.2",
+  "attn_implementation": "flash_attention_2",
+  "max_pixels": 802816
+ },
+ "torch": "2.11.0+cu130",
+ "transformers": "5.20.2",
+ "date": "2026-12-26"
+}

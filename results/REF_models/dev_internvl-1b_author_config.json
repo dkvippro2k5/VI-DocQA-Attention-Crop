@@ -1,0 +1,24 @@
+{
+ "model": "internvl-1b",
+ "repo": "OpenGVLab/InternVL2_5-1B",
+ "revision": "9d423ea1ae9f893897ee3f7493141073f5afcf22",
+ "role": "bản gốc của vintern-1b",
+ "base": null,
+ "mode": "author",
+ "dtype": "fp32",
+ "vision_dtype": "fp32",
+ "split": "dev",
+ "prompt": "chỉ câu hỏi",
+ "max_new_tokens": 384,
+ "generation": {
+  "do_sample": false,
+  "num_beams": 3,
+  "repetition_penalty": 2.5,
+  "max_num": 6,
+  "template": "internvl2_5",
+  "system_message": "你是书生·万象，英文名是InternVL，是由上海人工智能实验室、清华大学及多家合作单位联合开发的多模态大语言模型。"
+ },
+ "torch": "2.11.0+cu130",
+ "transformers": "4.49.0",
+ "date": "2026-12-25"
+}

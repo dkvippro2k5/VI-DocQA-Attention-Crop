@@ -1,0 +1,24 @@
+{
+ "model": "vintern-3b",
+ "repo": "5CD-AI/Vintern-3B-beta",
+ "revision": "2ea170c5ce3f1b8992fd7a0df72a71d80c37dc54",
+ "role": "tinh chỉnh tiếng Việt (ghép Qwen2.5-3B với InternViT, không có bản gốc)",
+ "base": null,
+ "mode": "same",
+ "dtype": "fp16",
+ "vision_dtype": "fp32",
+ "split": "dev",
+ "prompt": "p2",
+ "max_new_tokens": 384,
+ "generation": {
+  "do_sample": false,
+  "num_beams": 1,
+  "repetition_penalty": 1.0,
+  "max_num": 4,
+  "template": "Hermes-2",
+  "system_message": "Bạn là một mô hình trí tuệ nhân tạo đa phương thức Tiếng Việt có tên gọi là Vintern, được phát triển bởi người Việt. Bạn là một trợ lý trí tuệ nhân tạo hữu ích và không gây hại."
+ },
+ "torch": "2.11.0+cu130",
+ "transformers": "4.49.0",
+ "date": "2026-12-25"
+}

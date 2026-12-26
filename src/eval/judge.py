@@ -366,7 +366,8 @@ def cmd_pack(a) -> None:
     files = {f for f in (ROOT / "src").rglob("*.py") if "__pycache__" not in f.parts}
     for b in a.branches:
         for f in (ROOT / "results" / b).glob("*.jsonl"):
-            if f.stem.startswith(("dev_", "test_")) and not f.stem.endswith("_judge"):
+            if f.stem.startswith(tuple(f"{x}_" for x in a.splits)) and not f.stem.endswith("_judge") \
+                    and (not a.datasets or any(f.stem.endswith(f"_{d}") for d in a.datasets)):
                 files.add(f)
     files |= set(CACHE_DIR.glob("cache_*.jsonl"))
     # quyết định chọn judge (judge_selection.json): notebook dùng để chấm tiếp, không chọn lại, và ghim commit llama.cpp
@@ -466,6 +467,8 @@ def main() -> None:
     s.add_argument("--form", default="short", help="dạng đáp án lấy mẫu; để trống = mọi dạng")
     pk = sub.add_parser("pack")
     pk.add_argument("--branches", nargs="+", default=["B0_base"], help="thư mục nhánh trong results/ cần chấm")
+    pk.add_argument("--splits", nargs="+", choices=["dev", "test"], default=["dev", "test"])
+    pk.add_argument("--datasets", nargs="*", default=[], help="chỉ các bộ này, ví dụ visr_bench_vi; trống = mọi bộ")
     pg = sub.add_parser("page")
     pg.add_argument("--codex", default=None, help="jsonl đề xuất của Codex (qid, verdict, confidence, reason)")
     k = sub.add_parser("kappa")
