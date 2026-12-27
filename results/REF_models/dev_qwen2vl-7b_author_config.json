@@ -1,0 +1,28 @@
+{
+ "model": "qwen2vl-7b",
+ "repo": "Qwen/Qwen2-VL-7B-Instruct",
+ "revision": "eed13092ef92e448dd6875b2a00151bd3f7db0ac",
+ "role": "bản gốc của erax-7b",
+ "base": null,
+ "mode": "author",
+ "dtype": "fp16",
+ "vision_dtype": "fp32",
+ "split": "dev",
+ "prompt": "chỉ câu hỏi",
+ "max_new_tokens": 384,
+ "generation": {
+  "do_sample": false,
+  "repetition_penalty": 1.06,
+  "pad_token_id": 151643,
+  "bos_token_id": 151643,
+  "eos_token_id": [
+   151645,
+   151643
+  ],
+  "transformers_version": "5.20.2",
+  "max_pixels": 1003520
+ },
+ "torch": "2.11.0+cu130",
+ "transformers": "5.20.2",
+ "date": "2026-12-26"
+}

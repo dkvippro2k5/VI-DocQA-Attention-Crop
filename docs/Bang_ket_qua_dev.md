@@ -69,29 +69,34 @@ Không phải phương pháp của đồ án. Cùng câu hỏi và judge. *same*
 
 | Model | Chế độ | Vai trò | TextVQA | DocVQA | ViTextVQA | VisR-Bench | Gộp | Số từ (trung vị) |
 |---|---|---|---|---|---|---|---|---|
-| vintern-1b | same | tinh chỉnh tiếng Việt | – | – | – | 34,3 | – | 5 |
-| vintern-3b | same | tinh chỉnh tiếng Việt (ghép Qwen2.5-3B với InternViT, không có bản gốc) | – | – | – | 38,6 | – | 3 |
-| internvl-1b | same | bản gốc của vintern-1b | – | – | – | 6,8 | – | 4 |
-| erax-2b | same | tinh chỉnh tiếng Việt | – | – | – | 37,8 | – | 16 |
-| qwen2vl-2b | same | bản gốc của erax-2b | – | – | – | 17,9 | – | 4 |
-| vintern-1b | author | tinh chỉnh tiếng Việt | – | – | – | 49,8 | – | 10 |
-| vintern-3b | author | tinh chỉnh tiếng Việt (ghép Qwen2.5-3B với InternViT, không có bản gốc) | – | – | – | 54,2 | – | 10 |
-| erax-2b | author | tinh chỉnh tiếng Việt | – | – | – | 40,6 | – | 11 |
-| internvl-1b | author | bản gốc của vintern-1b | – | – | – | 11,6 | – | 12 |
-| qwen2vl-2b | author | bản gốc của erax-2b | – | – | – | 21,9 | – | 15 |
-| erax-7b | same | tinh chỉnh tiếng Việt, lớn hơn model của đồ án | – | – | – | 57,8 | – | 6 |
+| vintern-1b | same | tinh chỉnh tiếng Việt | 50,3 | 65,0 | 64,7 | 34,3 | 54,4 | 5 |
+| vintern-3b | same | tinh chỉnh tiếng Việt (ghép Qwen2.5-3B với InternViT, không có bản gốc) | 64,0 | 71,7 | 75,0 | 38,6 | 63,3 | 3 |
+| internvl-1b | same | bản gốc của vintern-1b | 55,3 | 73,0 | 38,7 | 6,8 | 45,0 | 4 |
+| erax-2b | same | tinh chỉnh tiếng Việt | 62,0 | 73,3 | 42,3 | 37,8 | 54,6 | 16 |
+| qwen2vl-2b | same | bản gốc của erax-2b | 74,3 | 76,7 | 39,3 | 17,9 | 53,5 | 4 |
+| vintern-1b | author | tinh chỉnh tiếng Việt | 70,3 | 73,7 | 74,7 | 49,8 | 67,9 | 10 |
+| vintern-3b | author | tinh chỉnh tiếng Việt (ghép Qwen2.5-3B với InternViT, không có bản gốc) | 70,7 | 76,7 | 76,7 | 54,2 | 70,2 | 10 |
+| erax-2b | author | tinh chỉnh tiếng Việt | – | 74,7 | 64,7 | 40,6 | – | 11 |
+| internvl-1b | author | bản gốc của vintern-1b | 72,0 | 79,0 | 50,7 | 11,6 | 55,1 | 12 |
+| qwen2vl-2b | author | bản gốc của erax-2b | 76,3 | 87,0 | 38,0 | 21,9 | 57,3 | 15 |
+| erax-7b | same | tinh chỉnh tiếng Việt, lớn hơn model của đồ án | 82,7 | 90,3 | 74,0 | 57,8 | 77,0 | 6 |
+| qwen2vl-7b | same | bản gốc của erax-7b | 85,7 | 92,7 | 65,7 | 42,2 | 72,8 | 3 |
+| erax-7b | author | tinh chỉnh tiếng Việt, lớn hơn model của đồ án | 84,3 | 87,7 | 74,3 | 64,5 | 78,3 | 10 |
+| qwen2vl-7b | author | bản gốc của erax-7b | 85,7 | 92,7 | 58,3 | 47,0 | 71,9 | 13 |
 
 Mức tăng so với chính bản gốc (điểm %), đặt cạnh các nhánh của đồ án:
 
 | So sánh | TextVQA | DocVQA | ViTextVQA | VisR-Bench |
 |---|---|---|---|---|
-| vintern-1b − internvl-1b (same) | – | – | – | +27,5 |
-| erax-2b − qwen2vl-2b (same) | – | – | – | +19,9 |
-| vintern-1b − internvl-1b (author) | – | – | – | +38,2 |
-| erax-2b − qwen2vl-2b (author) | – | – | – | +18,7 |
+| vintern-1b − internvl-1b (same) | -5,0 | -8,0 | +26,0 | +27,5 |
+| erax-2b − qwen2vl-2b (same) | -12,3 | -3,3 | +3,0 | +19,9 |
+| vintern-1b − internvl-1b (author) | -1,7 | -5,3 | +24,0 | +38,2 |
+| erax-2b − qwen2vl-2b (author) | – | -12,3 | +26,7 | +18,7 |
+| erax-7b − qwen2vl-7b (same) | -3,0 | -2,3 | +8,3 | +15,5 |
+| erax-7b − qwen2vl-7b (author) | -1,3 | -5,0 | +16,0 | +17,5 |
 | C5 − B0 | +4,0 | +3,0 | +7,7 | +13,5 |
 | C7 v2 − B0 | +7,0 | +1,7 | +0,0 | +8,0 |
 
-Kiểm judge trên cách trả lời của các model này: Gemma 4 12B chấm lại cùng 50 câu VisR-Bench đáp án ngắn. Số câu hai judge đồng ý: B0 49/50; vintern-1b/same 47/50; vintern-3b/same 47/50; erax-2b/same 43/50; vintern-1b/author 47/50; vintern-3b/author 49/50; erax-2b/author 48/50; erax-7b/same 49/50.
+Kiểm judge trên cách trả lời của các model này: Gemma 4 12B chấm lại cùng 50 câu VisR-Bench đáp án ngắn. Số câu hai judge đồng ý: B0 49/50; vintern-1b/same 47/50; vintern-3b/same 47/50; erax-2b/same 43/50; vintern-1b/author 47/50; vintern-3b/author 49/50; erax-2b/author 48/50; erax-7b/same 49/50; erax-7b/author 48/50.
 
-Chưa chấm đủ bốn bộ: vintern-1b/same (đã có VisR-Bench), vintern-3b/same (đã có VisR-Bench), internvl-1b/same (đã có VisR-Bench), erax-2b/same (đã có VisR-Bench), qwen2vl-2b/same (đã có VisR-Bench), vintern-1b/author (đã có VisR-Bench), vintern-3b/author (đã có VisR-Bench), erax-2b/author (đã có VisR-Bench), internvl-1b/author (đã có VisR-Bench), qwen2vl-2b/author (đã có VisR-Bench), erax-7b/same (đã có VisR-Bench), qwen2vl-7b/same, erax-7b/author, qwen2vl-7b/author.
+Chưa chấm đủ bốn bộ: erax-2b/author (đã có DocVQA, ViTextVQA, VisR-Bench).

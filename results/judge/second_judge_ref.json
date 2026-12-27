@@ -1,5 +1,5 @@
 {
- "date": "2026-12-26",
+ "date": "2026-12-27",
  "main": "Qwen3.8-27B-UD-Q4_K_M",
  "second": "gemma-4-12b-it-qat-q4_0",
  "seed": 0,
@@ -312,6 +312,33 @@
       "điều chỉnh chiều cao cho phù hợp với phạm vi trọng lượng của sản phẩm"
      ],
      "pred": "Nếu khung không đủ độ bền thì sẽ cần phải điều chỉnh chiều cao khuôn cho phù hợp với trọng lượng của sản phẩm.",
+     "main": 0,
+     "second": 1
+    }
+   ]
+  },
+  "erax-7b/author": {
+   "n": 50,
+   "agree": 48,
+   "kappa": 0.9008,
+   "main_correct": 36,
+   "second_correct": 36,
+   "disagreements": [
+    {
+     "qid": "04520097db669156861e11f50b026e22_p6_v19",
+     "gold": [
+      "cơ quan quản lý nhà nước về hàng không dân dụng hoặc CSCCDV được ủy quyền"
+     ],
+     "pred": "Tài liệu của Tập thông báo tin tức hàng không được phát hành bởi cơ quan quản lý nhà nước về hàng không dân dụng hoặc CSCCDV.",
+     "main": 1,
+     "second": 0
+    },
+    {
+     "qid": "939060208f76fb5bda354d5a46b7980e_p8_v24",
+     "gold": [
+      "05 chỉ vàng 9999"
+     ],
+     "pred": "Giải đặc biệt 05 chỉ vàng.",
      "main": 0,
      "second": 1
     }
