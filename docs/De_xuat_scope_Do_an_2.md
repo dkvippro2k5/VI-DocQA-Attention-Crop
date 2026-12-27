@@ -27,6 +27,7 @@
   - chạy thử C7 song song với các nhánh crop ở tuần 6–7 (mục 11).
 - 20/11/2026, trước khi chạy bất kỳ nhánh crop nào trên dev 4 bộ: thêm mục 6.2, gồm cách định nghĩa kích thước crop, lưới kích thước, quy tắc chọn s* và cách dựng B1a, R, O.
 - 24/11/2026, trước khi train C6/C7 và trước khi có kết quả nào của hai nhánh này (**tạm chốt, chờ GVHD đồng ý**): dữ liệu train C6/C7 thêm trang tài liệu dày chữ và ChartTableViVQA (mục 7.2). Nhãn Computer Science là LLM viết, người duyệt một mẫu. RQ4 viết lại (mục 4).
+- 28/12/2026, sau khi mở test: thêm mục 6.6 ghi kết quả test. Không đổi cấu hình, nhánh hay chỉ số.
 
 ---
 
@@ -340,6 +341,75 @@ So sánh chính vẫn là C5 vs C4. Nhóm so sánh phụ hiệu chỉnh Holm tr�
 - Lượt chấm: judge chính tái lập 50/50 câu mẫu; Gemma đồng ý 49/50 câu với Vintern-3B `author`, thấp nhất là 43/50 với EraX-2B `same`.
 - Đã ghi vào `results/test_run_lock.json`. Chạy test bằng `notebooks/reference_test.ipynb`: diễn tập 40 câu dev (10 câu đầu mỗi bộ) phải trùng hẳn đáp án dev đã lưu rồi mới đọc câu test.
 - Judge chấm test năm nhánh có thể chạy trước khi model tham chiếu chạy xong test, vì model và chế độ đã khóa.
+
+### 6.6. Kết quả test (ghi 28/12/2026, sau khi mở test)
+
+Test chạy một lần với cấu hình đã khóa (chữ ký `ac1479d51a99`): 2.080 câu cho mỗi nhánh. Judge chính tái lập 50/50 câu mẫu và chấm đủ mọi câu test. Từ thời điểm này không đổi cấu hình, danh sách nhánh, chỉ số chính hay nhãn dựa trên kết quả test.
+
+**Tỉ lệ đúng theo LLM-judge (%).** Cột đầu là chỉ số chính đã khai báo.
+
+| Nhánh | Thay đổi so với model gốc | VisR `short` (387) | VisR mọi dạng (580) | ViTextVQA (500) | TextVQA (500) | DocVQA (500) |
+|---|---|---|---|---|---|---|
+| B0 | Không | 72,6 | 64,5 | 61,4 | 75,6 | 89,6 |
+| B1a | Gấp đôi `max_pixels` | 77,8 | 68,4 | 62,6 | 76,4 | 89,8 |
+| C4 | Thêm ảnh crop; head chọn bằng ảnh chẩn đoán tiếng Anh | 79,3 | 70,2 | 68,2 | 78,4 | 91,4 |
+| C5 | Như C4; head chọn bằng ảnh chẩn đoán tiếng Việt có dấu | 78,8 | 69,7 | 68,8 | 78,4 | 91,6 |
+| C7 v2 | LoRA trên 36 layer; không crop | 76,0 | 63,4 | 65,2 | 79,0 | 89,4 |
+| Vintern-3B `author` | Model khác, đã tinh chỉnh tiếng Việt; chỉ tham chiếu | 73,1 | 60,7 | 77,2 | 73,8 | 77,2 |
+
+**So sánh chính, C5 với C4 (VisR `short`): không phát hiện khác biệt.** Hiệu −0,5 điểm %, CI 95% [−1,8; +0,8], McNemar 2/4, p = 0,69.
+
+- Bốn cột còn lại của bảng cho cùng kết luận (hiệu từ −0,5 đến +0,6 điểm %).
+- Bỏ lần lượt từng tài liệu, hiệu nằm trong khoảng −0,6 đến −0,3 điểm %.
+- Hai nhánh cắt đúng cùng một cửa sổ ở 487/580 câu VisR (84%) và trả lời giống hệt nhau ở 544/580 câu. Đổi bộ ảnh chẩn đoán vì vậy ít khi đổi được đầu vào của model.
+
+**So sánh phụ trên VisR `short`** (hiệu theo điểm %, CI bootstrap theo câu, p McNemar đã hiệu chỉnh Holm trong nhóm 7 so sánh):
+
+| So sánh | Hiệu | CI 95% | Đúng thêm / mất đi | p Holm |
+|---|---|---|---|---|
+| C4 − B0 | +6,7 | [+3,1; +10,3] | 40 / 14 | **0,004** |
+| C5 − B0 | +6,2 | [+2,6; +10,1] | 40 / 16 | **0,011** |
+| C7 v2 − B0 | +3,4 | [−1,3; +8,0] | 46 / 33 | 0,88 |
+| C4 − B1a | +1,6 | [−2,6; +5,4] | 34 / 28 | 1,00 |
+| C5 − B1a | +1,0 | [−2,8; +4,9] | 30 / 26 | 1,00 |
+| C7 v2 − B1a | −1,8 | [−6,7; +2,8] | 41 / 48 | 1,00 |
+| C7 v2 − C5 | −2,8 | [−7,2; +1,8] | 33 / 44 | 1,00 |
+
+**Trên các bộ khác, so sánh phụ có ý nghĩa sau Holm (hiệu chỉnh riêng trong từng bộ):**
+
+- ViTextVQA: C4 và C5 hơn B0 (+6,8 và +7,4; p = 0,001 và < 0,001) và hơn B1a (+5,6 và +6,2; p = 0,011 và 0,004).
+- VisR mọi dạng: C4 và C5 hơn B0 (+5,7 và +5,2; p = 0,003 và 0,011); C7 v2 kém C5 (−6,2; p = 0,011).
+- TextVQA, DocVQA: không so sánh nào có ý nghĩa.
+
+**Trả lời các câu hỏi nghiên cứu**
+
+- **RQ1:** mức tăng của crop so với B0 lớn hơn ở hai bộ tiếng Việt (5,2–7,4 điểm %) so với hai bộ tiếng Anh (1,8–2,8). Đây là mô tả, chưa kiểm định tương tác. Các bộ còn khác nhau về nguồn ảnh, cách đặt câu hỏi và điểm xuất phát, nên không quy hết chênh lệch cho ngôn ngữ. Phần ViCrop (C3) chỉ có kết quả dev.
+- **RQ2:** crop cải thiện model gốc trên tài liệu tiếng Việt. Chưa chứng minh được crop hơn cách đơn giản là tăng số pixel trên VisR; trên ảnh cảnh tiếng Việt thì crop hơn.
+- **RQ3: kết quả âm.** Chọn head bằng ảnh tiếng Việt có dấu không cho câu trả lời tốt hơn chọn bằng ảnh tiếng Anh.
+- **RQ4:** C7 v2 chưa cho thấy cải thiện so với B0 trên tài liệu tiếng Việt. So sánh C6 với C7 chỉ có kết quả dev.
+
+**C7 v2 theo dạng đáp án trên VisR (mô tả, không kiểm định)**
+
+| Dạng | Số câu | B0 | C7 v2 | Số từ trả lời trung vị, B0 → C7 v2 |
+|---|---|---|---|---|
+| `short` | 387 | 72,6 | 76,0 | 12 → 5 |
+| `list` | 158 | 46,8 | 36,7 | 63 → 31 |
+| `long` | 35 | 54,3 | 45,7 | 57 → 31 |
+
+- Trên `short`, EM của C7 v2 là 43,7% so với 23,3% của B0, trong khi judge chỉ tăng 3,4 điểm % và chưa có ý nghĩa. Phần lớn mức tăng EM đến từ câu trả lời gọn hơn.
+- Đọc 25 câu `list` mà B0 đúng còn C7 v2 sai, Claude phân loại sơ bộ, chưa có người duyệt: 12 câu thiếu ý, 9 câu chung chung hoặc lạc ý, 4 câu chỉ sai vài ký tự.
+- Mức tăng ở `list` trên dev (5 câu đúng thêm, 3 câu mất đi trên 69 câu) không lặp lại trên test (9 và 25 trên 158 câu).
+
+**Thời gian trung bình mỗi câu (gộp bốn bộ, T4):** B0 3,5 giây; B1a 5,2; C4 và C5 8,5 (gồm 2,4 giây lấy attention); C7 v2 3,3. C4 và C5 đo trong cùng một lượt lấy attention.
+
+**Giới hạn**
+
+- VisR test chỉ có 11 tài liệu, 3 tài liệu lớn nhất chiếm 62% số câu `short`. Bootstrap theo tài liệu cho C4 − B0 [+1,4; +12,0] và C5 − B0 [+0,6; +12,0]: vẫn dương nhưng gần 0 hơn. Các p bootstrap tương ứng (0,016 và 0,035) chưa hiệu chỉnh Holm và sẽ không còn dưới 0,05 nếu hiệu chỉnh cho 7 so sánh. McNemar giả định các câu độc lập. Bỏ lần lượt từng tài liệu, C5 − B0 vẫn dương (+4,3 đến +8,7).
+- "Không phát hiện khác biệt" không đồng nghĩa với "bằng nhau". Với C5 − B1a, CI vẫn chứa mức chênh tới khoảng 5 điểm %.
+- Scope không khai báo trước cách gộp Holm giữa các bộ. Ở đây hiệu chỉnh trong từng bộ; kết luận chính dựa vào VisR `short`.
+- Vintern-3B hơn mọi nhánh trên ViTextVQA nhưng chưa kiểm tra model này có được huấn luyện trên ViTextVQA hay không. Kết quả chỉ để tham chiếu.
+
+File kiểm định: `results/stats/test_*.json`.
 
 ## 7. Dataset
 
