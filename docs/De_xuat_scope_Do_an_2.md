@@ -398,7 +398,7 @@ Test chạy một lần với cấu hình đã khóa (chữ ký `ac1479d51a99`):
 
 - Trên `short`, EM của C7 v2 là 43,7% so với 23,3% của B0, trong khi judge chỉ tăng 3,4 điểm % và chưa có ý nghĩa. Phần lớn mức tăng EM đến từ câu trả lời gọn hơn.
 - Đọc 25 câu `list` mà B0 đúng còn C7 v2 sai, Claude phân loại sơ bộ, chưa có người duyệt: 12 câu thiếu ý, 9 câu chung chung hoặc lạc ý, 4 câu chỉ sai vài ký tự.
-- Mức tăng ở `list` trên dev (5 câu đúng thêm, 3 câu mất đi trên 69 câu) không lặp lại trên test (9 và 25 trên 158 câu).
+- Mức tăng ở `list` trên dev (10 câu đúng thêm, 5 câu mất đi trên 69 câu; bản ghi đầu ngày 28/12 ghi nhầm 5 và 3, là số của công thức DT) không lặp lại trên test (9 và 25 trên 158 câu).
 
 **Thời gian trung bình mỗi câu (gộp bốn bộ, T4):** B0 3,5 giây; B1a 5,2; C4 và C5 8,5 (gồm 2,4 giây lấy attention); C7 v2 3,3. C4 và C5 đo trong cùng một lượt lấy attention.
 
@@ -407,6 +407,7 @@ Test chạy một lần với cấu hình đã khóa (chữ ký `ac1479d51a99`):
 - VisR test chỉ có 11 tài liệu, 3 tài liệu lớn nhất chiếm 62% số câu `short`. Bootstrap theo tài liệu cho C4 − B0 [+1,4; +12,0] và C5 − B0 [+0,6; +12,0]: vẫn dương nhưng gần 0 hơn. Các p bootstrap tương ứng (0,016 và 0,035) chưa hiệu chỉnh Holm và sẽ không còn dưới 0,05 nếu hiệu chỉnh cho 7 so sánh. McNemar giả định các câu độc lập. Bỏ lần lượt từng tài liệu, C5 − B0 vẫn dương (+4,3 đến +8,7).
 - "Không phát hiện khác biệt" không đồng nghĩa với "bằng nhau". Với C5 − B1a, CI vẫn chứa mức chênh tới khoảng 5 điểm %.
 - Scope không khai báo trước cách gộp Holm giữa các bộ. Ở đây hiệu chỉnh trong từng bộ; kết luận chính dựa vào VisR `short`.
+- Trên ViTextVQA, 357/500 ảnh test đã nhỏ hơn `max_pixels` của B0, nên B1a gần như trùng B0 (422/500 câu trả lời giống hệt). Nhánh crop thì phóng to vùng cắt. Vì vậy mức C4, C5 hơn B1a ở bộ này lẫn cả tác dụng của việc phóng to ảnh, chưa tách được khỏi việc chọn đúng vùng (cần B1b, chưa chạy). Bổ sung khi viết báo cáo tổng kết, 28/12/2026.
 - Vintern-3B hơn mọi nhánh trên ViTextVQA nhưng chưa kiểm tra model này có được huấn luyện trên ViTextVQA hay không. Kết quả chỉ để tham chiếu.
 
 File kiểm định: `results/stats/test_*.json`.
